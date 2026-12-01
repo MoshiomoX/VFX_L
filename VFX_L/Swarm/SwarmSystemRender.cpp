@@ -3,6 +3,14 @@
 // 描画の本体（RenderOpaque / RenderOverlay）と死骸・液面・Sprite の描画。
 // ============================================================
 #include "Swarm/SwarmSystem.h"
+#include "Swarm/SwarmOrbLooks.h"
+#include "Swarm/SwarmGroundMarks.h"
+#include "Swarm/SwarmEnemyOverlay.h"
+#include "Swarm/SwarmKindProps.h"
+#include "Swarm/SwarmListLooks.h"
+#include "Swarm/SwarmCorpses.h"
+#include "Swarm/SwarmReadback.h"
+#include "Swarm/SwarmDrawInputs.h"
 #include "Graphics/Shader/ComputeShader.h"
 #include "Particle/GPUParticleSystem.h"
 #include "Graphics/Shader/VertexShader.h"
@@ -23,77 +31,6 @@
 
 using namespace DirectX::SimpleMath;
 using Microsoft::WRL::ComPtr;
-
-// ============================================================
-// 砕け散る部品を描く。雑魚と同じ網・同じ PS・同じテクスチャの切り替え（自爆兵は自分のテクスチャ、幽霊は半透明）。
-// VS だけ SwarmCorpseVS に差し替え、submesh（部品）毎に CorpseCB.part を入れて間接描画
-// ============================================================
-void SwarmSystem::RenderCorpses(const Matrix& view, const Matrix& proj)
-{
-    if (!corpse.enabled || !m_CorpseVS || !m_EnemyMaterial || !m_EnemyModel || m_CorpseDrawArgs[0].empty()) return;
-
-    ID3D11SamplerState* samp = RenderStates::Get().LinearWrap();
-    MVPBuffer cb;   // World は単位行列のまま
-    cb.View = view;
-    cb.Projection = proj;
-    // Material::Bind は VS も入れ直すので、その後で砕け散りの VS に差し替える
-    auto bindVS = [&]()
-        {
-            m_EnemyMaterial->Bind(m_Context);
-            m_Context->PSSetSamplers(0, 1, &samp);
-            m_CorpseVS->Bind(m_Context);
-            m_CorpseVS->WriteBuffer(m_Context, 0, &cb);
-            m_CorpseVS->WriteBuffer(m_Context, 2, &m_CachedAICB);     // 体の大きさ
-            m_CorpseVS->WriteBuffer(m_Context, 5, &m_CachedKindCB); // エリート・Boss の倍率、幽霊の見た目
-            m_CorpseVS->SetSRV(m_Context, "corpses", m_CorpseSRV.Get());
-        };
-    bindVS();
-
-    CorpseCB ccb;
-    ccb.time = m_AnimClock;
-    ccb.life = corpse.life;
-    ccb.gravity = corpse.gravity;
-    ccb.fling = corpse.fling;
-    ccb.up = corpse.up;
-    ccb.spin = corpse.spin;
-    ccb.bounce = corpse.bounce;
-    ccb.flash = corpse.flash;
-    ccb.flashTime = corpse.flashTime;
-    ccb.shrinkStart = corpse.shrinkStart;
-    for (int p = 0; p < 8; ++p) ccb.pivot[p] = m_PartPivots[p];
-
-    const auto& subs = m_EnemyModel->GetSubMeshes();
-    for (uint32_t k = 0; k < Swarm::kEnemyKinds; ++k)
-    {
-        if (k == Swarm::kDrawListGhost)
-        {
-            bindVS();   // 雑魚のテクスチャに戻す
-            const float bf[4] = { 0, 0, 0, 0 };
-            m_Context->OMSetBlendState(RenderStates::Get().AlphaBlend(), bf, 0xFFFFFFFF);
-        }
-        else if (Texture* albedo = ListAlbedo(k))
-            m_EnemyPS->SetTexture(m_Context, 0, albedo);
-        else if (k != Swarm::kDrawListMob)
-            bindVS();   // 自分のテクスチャが無い種類は雑魚のテクスチャに戻す
-        m_CorpseVS->SetSRV(m_Context, "corpseList", m_CorpseListSRV[k].Get());
-
-        for (size_t i = 0; !m_ListHideBody[k] && i < subs.size() && i < m_CorpseDrawArgs[k].size(); ++i)   // 飾りだけの敵は体を砕かない
-        {
-            if (!subs[i].mesh || !m_CorpseDrawArgs[k][i]) continue;
-            ccb.part = (uint32_t)i;
-            m_CorpseVS->WriteBuffer(m_Context, 4, &ccb);
-            subs[i].mesh->DrawIndexedInstancedIndirect(m_Context, m_CorpseDrawArgs[k][i].Get(), 0);
-        }
-        RenderCorpseDecorations(k, ccb);   // 部品に付いた飾りも一緒に飛ぶ
-        if (k == Swarm::kDrawListGhost)
-        {
-            const float bf[4] = { 0, 0, 0, 0 };
-            m_Context->OMSetBlendState(RenderStates::Get().Opaque(), bf, 0xFFFFFFFF);
-        }
-    }
-    // 次のフレームの Compute が UAV として使うので外す
-    m_CorpseVS->UnbindSRVs(m_Context);
-}
 
 // ============================================================
 // 液溜まり（GPU の範囲の Liquid entry）
@@ -240,6 +177,7 @@ void SwarmSystem::Render(CameraBase* camera, const LightBuffer& light)
 void SwarmSystem::RenderOpaque(CameraBase* camera, const LightBuffer& light)
 {
     if (!camera || !m_EnemyMaterial || !m_EnemyModel) return;
+    const SwarmDrawInputs parts = MakeDrawInputs(camera->GetViewMatrix(), camera->GetProjectionMatrix());
 
     // ---- 活きスロットの一覧 → 描画 instance 数 ----
     // 描画の直前に作る（Flush 後の state が確定している）。
@@ -274,36 +212,18 @@ void SwarmSystem::RenderOpaque(CameraBase* camera, const LightBuffer& light)
         m_LodActive = DispatchLodSplit(camera->GetPosition());
 
         // Boss の様子を staging へ（読むのは 2 フレーム後の Flush）
-        m_BossStaging.Copy(m_Context, m_BossInfoBuffer.Get());
+        m_Readback->CopyBossInfo(m_Context, m_BossInfoBuffer.Get());
 
         // 種類毎の一覧の長さ → その種類の submesh 毎の InstanceCount
         for (uint32_t k = 0; k < Swarm::kEnemyKinds; ++k)
             for (auto& args : m_EnemyDrawArgs[k])
                 if (args) m_Context->CopyStructureCount(args.Get(), sizeof(uint32_t) * 1, m_KindListUAV[k].Get());
         if (m_LodActive) CopyLodCounts();   // 雑魚の部品毎の引数を近い方の長さで上書き + 遠い方
-        // HP バーも同じ数だけ（DrawInstancedIndirect の InstanceCount も 2 番目 = 4 バイト目）
-        if (m_HpBarArgs)
-            m_Context->CopyStructureCount(m_HpBarArgs.Get(), sizeof(uint32_t) * 1, m_AliveListUAV.Get());
-        if (m_BomberRingArgs)
-            m_Context->CopyStructureCount(m_BomberRingArgs.Get(), sizeof(uint32_t) * 1,
-                m_KindListUAV[Swarm::kDrawListBomber].Get());
-        if (m_DashBomberRingArgs)   // 突撃爆弾兵の警告の輪
-            m_Context->CopyStructureCount(m_DashBomberRingArgs.Get(), sizeof(uint32_t) * 1,
-                m_KindListUAV[Swarm::kDrawListDashBomber].Get());
-        // 突撃兵の予告の帯・盾兵の盾も一覧の長さだけ
-        if (m_ChargeLineArgs)
-            m_Context->CopyStructureCount(m_ChargeLineArgs.Get(), sizeof(uint32_t) * 1,
-                m_KindListUAV[Swarm::kDrawListCharger].Get());
-        for (auto& args : m_ShieldDrawArgs)
-            if (args) m_Context->CopyStructureCount(args.Get(), sizeof(uint32_t) * 1,
-                m_KindListUAV[Swarm::kDrawListShield].Get());
-        for (auto& args : m_SpikeBallDrawArgs)   // トゲ玉の球
-            if (args) m_Context->CopyStructureCount(args.Get(), sizeof(uint32_t) * 1, m_SpikeBallListUAV.Get());
-        for (auto& args : m_MoundDrawArgs)   // 砂潜りの砂の山
-            if (args) m_Context->CopyStructureCount(args.Get(), sizeof(uint32_t) * 1, m_KindListUAV[Swarm::kDrawListBurrower].Get());
-        for (auto& args : m_IceDrawArgs)     // 凍った敵の氷：生きている敵だけ（凍っていない分は VS が畳む）
-            if (args) m_Context->CopyStructureCount(args.Get(), sizeof(uint32_t) * 1, m_AliveListUAV.Get());
-        CopyListDecoCounts();   // 描画リスト毎の飾り（面の Boss・遺跡の敵）と遺跡の敵の予告の帯
+        // 部品（HP バーと影・地面の印・種類ごとの小物）の数も一覧の長さから
+        m_EnemyOverlay->CopyCounts(parts);
+        m_GroundMarks->CopyCounts(parts);
+        m_KindProps->CopyCounts(parts);
+        m_ListLooks->CopyCounts(m_Context, m_KindListUAV);   // 描画リスト毎の飾り（面の Boss・遺跡の敵）
     }
 
     // sampler は雑魚とオーブで共通。Material::Bind は sampler を触らないので自分で入れる
@@ -360,7 +280,7 @@ void SwarmSystem::RenderOpaque(CameraBase* camera, const LightBuffer& light)
     {
         const bool lodMob = m_LodActive && k == Swarm::kDrawListMob;
         m_EnemyVS->SetSRV(m_Context, "aliveList", lodMob ? m_LodNearSRV.Get() : m_KindListSRV[k].Get());
-        if (Texture* albedo = ListAlbedo(k))
+        if (Texture* albedo = m_ListLooks->Albedo(k))
             m_EnemyPS->SetTexture(m_Context, 0, albedo);
         else if (k != Swarm::kDrawListMob && k != Swarm::kDrawListGhost)
         {
@@ -377,7 +297,7 @@ void SwarmSystem::RenderOpaque(CameraBase* camera, const LightBuffer& light)
             m_Context->OMSetBlendState(RenderStates::Get().AlphaBlend(), bf, 0xFFFFFFFF);
         }
 
-        for (size_t i = 0; !m_ListHideBody[k] && i < subs.size() && i < m_EnemyDrawArgs[k].size(); ++i)   // 飾りだけの敵は体を描かない
+        for (size_t i = 0; !m_ListLooks->HideBody(k) && i < subs.size() && i < m_EnemyDrawArgs[k].size(); ++i)   // 飾りだけの敵は体を描かない
         {
             if (!subs[i].mesh || !m_EnemyDrawArgs[k][i]) continue;
             // VS b4: どの部品を描いているか（部品アニメの表の列）
@@ -386,7 +306,7 @@ void SwarmSystem::RenderOpaque(CameraBase* camera, const LightBuffer& light)
             subs[i].mesh->DrawIndexedInstancedIndirect(m_Context, m_EnemyDrawArgs[k][i].Get(), 0);
         }
         if (lodMob) RenderLodFar();   // 遠い雑魚は合わせた網で 1 回
-        RenderListDecorations(k);   // 体と同じ VS で、部品に付いた飾り・体の周りを回る岩・翼（Boss・遺跡の敵）
+        m_ListLooks->Render(m_Context, k, *m_EnemyVS, *m_EnemyPS, m_EnemyAnim);   // 体と同じ VS で、部品に付いた飾り・体の周りを回る岩・翼（Boss・遺跡の敵）
         if (k == Swarm::kDrawListGhost)
         {
             const float bf[4] = { 0, 0, 0, 0 };
@@ -398,56 +318,34 @@ void SwarmSystem::RenderOpaque(CameraBase* camera, const LightBuffer& light)
     // 盾兵の盾（敵の一部なのでステンシル 2 のまま。赤い陣営の縁取りが盾まで回る）
     if (indirect)
     {
-        RenderShields(cb.View, cb.Projection);
-        RenderSpikeBalls(cb.View, cb.Projection);   // トゲ玉の体
-        RenderMounds(cb.View, cb.Projection);       // 砂潜りの砂の山
+        m_KindProps->RenderBodies(parts);   // 盾 → トゲ玉の体 → 砂潜りの砂の山
         // 砂旋の体は CPU のエフェクト（Enemy/SandTornadoFx）が描くので、ここでは描かない
     }
     m_Context->OMSetDepthStencilState(RenderStates::Get().DepthDefault(), 0);   // 砕け散り・オーブはステンシル無し
 
     // ---- 死んだ敵の砕け散り（同じ網・同じ PS。VS だけ差し替え）----
-    RenderCorpses(cb.View, cb.Projection);
+    {
+        SwarmCorpses::RenderInputs rin;
+        rin.view = cb.View;
+        rin.proj = cb.Projection;
+        rin.ai = &m_CachedAICB;
+        rin.kind = &m_CachedKindCB;
+        rin.material = m_EnemyMaterial.get();
+        rin.model = m_EnemyModel.get();
+        rin.ps = m_EnemyPS.get();
+        rin.looks = m_ListLooks.get();
+        rin.pivots = m_PartPivots;
+        rin.clock = m_AnimClock;
+        m_Corpses->Render(m_Context, rin);
+    }
 
     // ---- 経験値オーブ（自発光の宝石）----
-    // 全スロットを DrawInstanced し、死んだ物は VS が潰す
-    if (m_OrbMaterial && m_OrbModel)
-    {
-        m_OrbMaterial->Bind(m_Context);
-        m_Context->PSSetSamplers(0, 1, &samp);
-        m_OrbVS->WriteBuffer(m_Context, 0, &cb);   // 同じ row_major View/Proj
-
-        const auto& ol = orbLook;
-        OrbLookCB look = {
-            m_AnimClock, ol.scale, ol.bobHeight, ol.bobSpeed,
-            ol.spinSpeed, ol.pulseAmount, ol.pulseSpeed, ol.fullPullSpeed,
-            ol.stretchPerSpeed, ol.stretchMax, ol.tiltMax, ol.pullGlow,
-            ol.idleColor, ol.pullColor };
-        m_OrbVS->WriteBuffer(m_Context, 4, &look);
-
-        // PS b0: 太陽の向き・カメラ・霧（雑魚と同じ l）、b1: 光り方
-        OrbShadeCB shade = {
-            ol.emissive, ol.facet, ol.rimGain, ol.rimPower,
-            ol.glintGain, ol.glintPower, { 0.0f, 0.0f },
-            ol.rimColor };
-        m_OrbPS->WriteBuffer(m_Context, 0, &l);
-        m_OrbPS->WriteBuffer(m_Context, 1, &shade);
-
-        m_OrbVS->SetSRV(m_Context, "orbs", m_OrbSRV.Get());
-        m_OrbVS->SetSRV(m_Context, "orbStates", m_OrbStateSRV.Get());
-
-        for (const auto& sub : m_OrbModel->GetSubMeshes())
-        {
-            if (sub.mesh)
-                sub.mesh->DrawInstanced(m_Context, Swarm::kMaxOrbs);
-        }
-
-        m_OrbVS->UnbindSRVs(m_Context);
-    }
+    m_OrbLooks->Render(m_Context, cb, l, samp, m_AnimClock, m_OrbSRV.Get(), m_OrbStateSRV.Get());
 
     // ---- 凍った敵の氷（半透明。深度は読むだけなので不透明物の一番最後）----
     // 生きている敵の一覧から描くので、一覧を作った時だけ（敵の体と同じ）
     if (indirect)
-        RenderIce(cb.View, cb.Projection);
+        m_KindProps->RenderIce(parts);
 }
 
 // ============================================================
@@ -466,15 +364,11 @@ void SwarmSystem::RenderOverlay(CameraBase* camera, const LightBuffer& light)
     RenderLiquids(camera, l);
     PointLightManager::Get().UnbindPS(m_Context);
 
-    // ---- 足元の丸い影 → 足元の警告の輪 → 頭上の HP バー（雑魚の後。深度は読むだけ）----
+    // ---- 足元の丸い影 → 地面の予告の印 → 頭上の HP バー（雑魚の後。深度は読むだけ）----
+    const SwarmDrawInputs parts = MakeDrawInputs(camera->GetViewMatrix(), camera->GetProjectionMatrix());
     if (indirect)
-        RenderBlobShadows(camera);
+        m_EnemyOverlay->RenderBlobShadows(parts);
+    m_GroundMarks->Render(parts, indirect);
     if (indirect)
-        RenderBomberRings(camera);
-    if (indirect)
-        RenderChargeLines(camera);
-    RenderDropRings(camera);
-    RenderWarnRings(camera);
-    if (indirect)
-        RenderHpBars(camera);
+        m_EnemyOverlay->RenderHpBars(parts);
 }

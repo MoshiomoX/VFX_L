@@ -3,6 +3,7 @@
 // 生成リクエストのアップロード（UploadSpawns）と固定ステップ 1 回分の dispatch（DispatchStep）。
 // ============================================================
 #include "Swarm/SwarmSystem.h"
+#include "Swarm/SwarmKindProps.h"
 #include "Graphics/Shader/ComputeShader.h"
 #include "Particle/GPUParticleSystem.h"
 #include "Graphics/Shader/VertexShader.h"
@@ -287,7 +288,7 @@ void SwarmSystem::DispatchStep()
     if (m_EnemyMoveCS)
     {
         // トゲ玉の転がり：体格 1 の玉が 1m で回る角度（見た目の半径・倍率は spikeBallLook）
-        m_CachedKindCB.spikeBallRollPerMeter = spikeBallLook.rollRate / (std::max)(spikeBallLook.radius, 1e-3f);
+        m_CachedKindCB.spikeBallRollPerMeter = m_KindProps->spikeBallLook.rollRate / (std::max)(m_KindProps->spikeBallLook.radius, 1e-3f);
         m_EnemyMoveCS->WriteBuffer(m_Context, 0, &m_CachedFrameCB);
         m_EnemyMoveCS->WriteBuffer(m_Context, 1, &m_CachedAICB);
         m_EnemyMoveCS->WriteBuffer(m_Context, 3, &m_CachedKindCB);   // 種類の体格（壁から体半径を離す）

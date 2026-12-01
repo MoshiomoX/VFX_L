@@ -4,6 +4,8 @@
 // バックパック・三択・一時停止の間は呼ばれない（Update が GameUI::ShouldPauseGame を見る）
 // ============================================================
 #include "Scene/CollisionTestScene.h"
+#include "Swarm/SwarmReadback.h"
+#include "Swarm/SwarmSystem.h"
 #include "Component/TransformComponent.h"
 #include "Component/ColliderComponent.h"
 #include "Component/RigidbodyComponent.h"
@@ -36,8 +38,8 @@ void CollisionTestScene::UpdateGameplay(float dt)
     m_LevelUpSystem.runMinutes = Rarity::RunMinutes(m_RunPos, m_RunTime);   // 稀有度の率は経過時間で決まる
 
     // ---- 負荷テスト（自動補充と小分けの生成）----
-    m_Stress.Update(dt, m_Registry, m_Player, m_Swarm);
-    m_SpellLab.Update(m_Registry, m_Player, m_Swarm, m_Mobs, m_Grid);   // 実験モードの間：MP 無限・経験値 0・群れの残り
+    m_Stress.Update(dt, m_Registry, m_Player, *m_Swarm);
+    m_SpellLab.Update(m_Registry, m_Player, *m_Swarm, m_Mobs, m_Grid);   // 実験モードの間：MP 無限・経験値 0・群れの残り
 
     // ============================================================
     // System の実行順（固定）
@@ -61,21 +63,21 @@ void CollisionTestScene::UpdateGameplay(float dt)
         // ---- 湧き管理（雑魚は GPU。数えるのは GPU の生存数）----
         if (const Vector3* pp = PlayerPos())
         {
-            m_Mobs.Update(m_Grid, *pp, dt, m_RunTime, m_Swarm);
+            m_Mobs.Update(m_Grid, *pp, dt, m_RunTime, *m_Swarm);
             {
                 // 砂旋の本体（Enemy/SandTornadoFx）：生まれた砂旋を同じ直線で追いかけて砂色の柱を描く。全消しで消す
                 static std::vector<MobSpawner::TornadoBirth> s_TornadoBirths;
                 m_Mobs.ConsumeTornadoBirths(s_TornadoBirths);
                 for (const MobSpawner::TornadoBirth& b : s_TornadoBirths)
-                    m_SandTornadoes.Spawn(m_AreaVFX, m_VFXContext, b.pos, b.yaw, b.speed, m_Swarm.GetKindParams().tornadoLife);
-                if (m_Swarm.GetKillAllCount() != m_SandTornadoKillSerial)
+                    m_SandTornadoes.Spawn(m_AreaVFX, m_VFXContext, b.pos, b.yaw, b.speed, m_Swarm->GetKindParams().tornadoLife);
+                if (m_Swarm->GetKillAllCount() != m_SandTornadoKillSerial)
                 {
-                    m_SandTornadoKillSerial = m_Swarm.GetKillAllCount();
+                    m_SandTornadoKillSerial = m_Swarm->GetKillAllCount();
                     m_SandTornadoes.Clear(m_AreaVFX);
                 }
                 m_SandTornadoes.Update(dt, m_AreaVFX, [this](float x, float z) { return m_Grid.SampleHeight(x, z); });
             }
-            m_Stage.Update(m_Grid, *pp, m_RunTime, dt, m_Mobs, m_Swarm);   // 時間で起きる出来事（エリート・最終ウェーブ・Boss）
+            m_Stage.Update(m_Grid, *pp, m_RunTime, dt, m_Mobs, *m_Swarm);   // 時間で起きる出来事（エリート・最終ウェーブ・Boss）
             UpdateBossAttacks(dt, *pp);                                    // Boss の技（CollisionTestSceneBoss.cpp）
             UpdateRuinsFoes(dt, *pp);                                      // 遺跡の敵の出来事・鎖（CollisionTestSceneRuins.cpp）
             UpdateElites(dt, *pp);                                         // 面の固定エリートの技・宝箱（CollisionTestSceneElites.cpp。Boss の輪の後）
@@ -169,7 +171,7 @@ void CollisionTestScene::UpdateGameplay(float dt)
         else if (m_Crates.ConsumeDenied())
             AudioSystem::Get().Play("gold_deny");    // 金貨が足りない（鍵が開かない音）
         else if (const Vector3* pp = PlayerPos())
-            m_Stage.TryUsePortal(m_Registry, used, m_Grid, *pp, m_Mobs, m_Swarm, m_Interaction);
+            m_Stage.TryUsePortal(m_Registry, used, m_Grid, *pp, m_Mobs, *m_Swarm, m_Interaction);
         UpdatePropBlocks();   // 消えた門の柱の下のマスを雑魚に戻す
 
         // 門が使われた（Boss を呼んだ。パネルの「Summon Boss Now」も含めて、門から使える印が消えた）ら渦を止める
@@ -194,7 +196,7 @@ void CollisionTestScene::UpdateGameplay(float dt)
 
         // 磁石（触れたら場の経験値オーブを全部吸い寄せる）
         if (const Vector3* pp = PlayerPos(); pp && !IsPlayerDead())
-            m_Pickups.Update(m_Registry, m_Grid, *pp, dt, m_RunTime, m_Swarm);
+            m_Pickups.Update(m_Registry, m_Grid, *pp, dt, m_RunTime, *m_Swarm);
     }
 
     // ---- 被弾とレベルアップの反応（揺れ・斬撃・レベルアップの光）----
@@ -204,7 +206,7 @@ void CollisionTestScene::UpdateGameplay(float dt)
         auto& dn = m_GameUI.Damage();
         dn.Update(dt);
         std::vector<Swarm::DamageText> texts;
-        m_Swarm.ConsumeDamageTexts(texts);
+        m_Swarm->Readback().ConsumeDamageTexts(texts);
         int shatterFx = 0;   // 砕氷の見た目はフレームあたりこの数まで（扇で一度に何十体も砕ける）
         for (const auto& d : texts)
         {
@@ -232,7 +234,7 @@ void CollisionTestScene::UpdateGameplay(float dt)
     }
     // ---- 吸血：印の付いた敵が失った HP の 3% を、1 秒あたり最大 HP の 2% まで戻す ----
     {
-        const float stolen = m_Swarm.ConsumeLifesteal();
+        const float stolen = m_Swarm->Readback().ConsumeLifesteal();
         if (m_Registry.Has<HealthComponent>(m_Player))
         {
             auto& hp = m_Registry.Get<HealthComponent>(m_Player);
@@ -292,7 +294,7 @@ void CollisionTestScene::UpdateGameplay(float dt)
     }
     m_SpellFx.Update(dt, m_WeaponSystem.GetTriggeredFx(),                                // アイススパイクの氷のトゲ（地面の高さに 1 本ずつ）
         [this](float x, float z) { return m_Grid.SampleHeight(x, z); });
-    OnExplosions(m_Swarm.ConsumeShakeAreas());   // 爆発・光線だけ（命中の火花・土煙では揺らさない）
+    OnExplosions(m_Swarm->Readback().ConsumeShakeAreas());   // 爆発・光線だけ（命中の火花・土煙では揺らさない）
     if (const float s = m_WeaponSystem.ConsumeOutletShake(); s > 0.0f) m_Camera.Camera().RaiseTrauma(s);   // 出口の繋がりが発動した
     // リザルトの背景：爆発の山場を写す（生きている間だけ。実験場では撮らない）
     if (!m_LabScene && !IsPlayerDead() && !m_Stage.IsCleared() && m_Highlight.ShouldCapture(m_RunTime))
@@ -307,7 +309,7 @@ void CollisionTestScene::UpdateGameplay(float dt)
     {
         BattleCamera::SmartInput smart;
         smart.enabled = GameSettings::Get().smartCamera && !m_LabScene && !IsPlayerDead() && !m_BossIntro.Active();
-        smart.nearEnemies = (int)m_Swarm.GetNearEnemyCount();
+        smart.nearEnemies = (int)m_Swarm->Readback().GetNearEnemyCount();
         smart.bossAlive = m_Stage.IsBossAlive();
         smart.bossPos = m_Stage.BossPos();
         smart.finalWave = m_Stage.FinalSwarmLevel() > 0;
@@ -341,22 +343,22 @@ void CollisionTestScene::UpdateGameplay(float dt)
 
         // プレイヤーの体格は PlayerStats が持つ。接触判定用に毎フレーム GPU 側へ渡す
         if (m_Registry.Has<PlayerStatsComponent>(m_Player))
-            m_Swarm.GetAIParams().playerCapsuleHalf =
+            m_Swarm->GetAIParams().playerCapsuleHalf =
             m_Registry.Get<PlayerStatsComponent>(m_Player).height * 0.5f;
 
         {
             PROFILE_SCOPE_GPU("Swarm Flush (GPU gameplay)");
-            m_Swarm.Flush(ptf.position, playerRadius, playerAlive, dt, m_TotalTime);
+            m_Swarm->Flush(ptf.position, playerRadius, playerAlive, dt, m_TotalTime);
         }
 
         // GPU 上で受けたダメージを CPU のプレイヤーへ反映
-        const float gpuDamage = m_Swarm.ConsumePlayerDamage();
+        const float gpuDamage = m_Swarm->ConsumePlayerDamage();
         if (gpuDamage > 0.0f)
             PlayerStateSystem::TryApplyHit(m_Registry, m_Player, gpuDamage);
         // ノックバック（打撃の向きは別のリードバック。ダメージと前後して届くことがある）。
         // 無敵中は下がらない。ただし無敵が始まったばかり（この打撃のダメージが先に届いた）なら下がる。
         // 同じフレームに爆発があれば爆発の方（遠く・少し浮く）
-        const auto hits = m_Swarm.ConsumePlayerHits();
+        const auto hits = m_Swarm->Readback().ConsumePlayerHits();
         if ((hits.melee > 0 || hits.blasts > 0 || hits.spikes > 0 || hits.winds > 0) && playerAlive && m_Registry.Has<PlayerStateComponent>(m_Player))
         {
             const auto& st = m_Registry.Get<PlayerStateComponent>(m_Player);
@@ -372,7 +374,7 @@ void CollisionTestScene::UpdateGameplay(float dt)
         }
         // GPU 上で拾った経験値を CPU のプレイヤーへ反映。
         // レベルアップの判定は LevelUpSystem（次フレーム頭）に任せて、ここは足すだけ
-        const float gpuExp = m_Swarm.ConsumeExp() * m_ExpMul;   // Tier の経験値倍率。金貨も同じ値から
+        const float gpuExp = m_Swarm->ConsumeExp() * m_ExpMul;   // Tier の経験値倍率。金貨も同じ値から
         if (gpuExp > 0.0f) m_ExpGained += gpuExp;   // 戦績用
         if (gpuExp > 0.0f) m_Feedback.OnExpPicked(ptf.position);   // 拾った時のきらめき
         if (gpuExp > 0.0f && m_Registry.Has<LevelComponent>(m_Player))
@@ -411,10 +413,10 @@ void CollisionTestScene::UpdateGameplay(float dt)
         m_ParticleSystem.Flush(dt, m_TotalTime);
 
         // 点光源: CPU 側の VFX（範囲・エリート）はもう積み終わっている。弾と範囲の分を GPU で追記
-        m_Swarm.CollectLights();
+        m_Swarm->CollectLights();
         {   // TEMP-TEST crowd
             static int f = 0;
-            if (f++ % 120 == 0) { Vector3 np, nv; float nd = 0; m_Swarm.GetAimTarget(np, nv, nd); std::cout << "[crowd] fps=" << Application::Get().GetTimer().GetFPS() << " alive=" << m_Swarm.GetCounters().aliveEnemies << " nearest=" << nd << " flushMs=" << m_Stress.GetFlushMsAvg() << std::endl; }
+            if (f++ % 120 == 0) { Vector3 np, nv; float nd = 0; m_Swarm->GetAimTarget(np, nv, nd); std::cout << "[crowd] fps=" << Application::Get().GetTimer().GetFPS() << " alive=" << m_Swarm->GetCounters().aliveEnemies << " nearest=" << nd << " flushMs=" << m_Stress.GetFlushMsAvg() << std::endl; }
         }
 
         auto t1 = std::chrono::high_resolution_clock::now();

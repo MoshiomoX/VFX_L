@@ -4,6 +4,7 @@
 // 型毎の技は EliteMoves.cpp、アフィックスは EliteAffixes.cpp、調整パネルは EliteAttacksPanel.cpp
 // ============================================================
 #include "Enemy/Elite/EliteAttacks.h"
+#include "Swarm/SwarmReadback.h"
 #include "Audio/AudioSystem.h"
 #include "Swarm/AreaVFXPlayer.h"
 #include "Swarm/SwarmSystem.h"
@@ -256,11 +257,11 @@ void EliteAttacks::Track(const SwarmSystem& swarm, float dt)
         return;
     }
     for (Elite& e : m_Elites) e.wait += dt;
-    const uint32_t serial = swarm.GetEliteInfoSerial();
+    const uint32_t serial = swarm.Readback().GetEliteInfoSerial();
     if (serial == m_LastSerial) return;
     m_LastSerial = serial;
     if (m_IgnoreReads > 0) { --m_IgnoreReads; return; }   // 消す前の古い様子（消した敵がまだ居る）
-    const Swarm::EliteInfoBlock& info = swarm.GetEliteInfo();
+    const Swarm::EliteInfoBlock& info = swarm.Readback().GetEliteInfo();
     const uint32_t n = (std::min)(info.count, Swarm::kMaxEliteInfo);
 
     bool used[Swarm::kMaxEliteInfo] = {};

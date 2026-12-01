@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // LightClusters.cpp
 // ============================================================
 #include "Graphics/Light/LightClusters.h"
@@ -143,11 +143,11 @@ void LightClusters::UnbindPS(ID3D11DeviceContext* ctx)
 
 void LightClusters::DrawImGui()
 {
-    ImGui::Checkbox("Clustered (Forward+)##lc", &m_Settings.enabled);
+    ImGui::Checkbox("クラスタ分け (Forward+)##lc", &m_Settings.enabled);
     ImGui::SameLine();
-    ImGui::Checkbox("Heat map##lc", &m_Settings.debugView);
-    ImGui::DragFloatRange2("Slices near / far (m)##lc", &m_Settings.zNear, &m_Settings.zFar, 0.5f, 0.1f, 2000.0f);
-    ImGui::TextDisabled("%u x %u x %u clusters, %u mask words each%s", kX, kY, kZ, m_Words,
-        m_Built ? "" : "  (not built this frame: full loop)");
-    ImGui::TextDisabled("heat map: lights a pixel visits, blue 1 / green 4 / red 16+");
+    ImGui::Checkbox("ヒートマップ##lc", &m_Settings.debugView);
+    ImGui::DragFloatRange2("奥行き分割 手前 / 奥 (m)##lc", &m_Settings.zNear, &m_Settings.zFar, 0.5f, 0.1f, 2000.0f);
+    ImGui::TextDisabled("クラスタ %u x %u x %u、各 %u ワードのマスク%s", kX, kY, kZ, m_Words,
+        m_Built ? "" : "  (このフレームは未構築: 全ライトを走査)");
+    ImGui::TextDisabled("ヒートマップ: 1 ピクセルが調べるライト数。青 1 / 緑 4 / 赤 16 以上");
 }

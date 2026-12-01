@@ -6,6 +6,7 @@
 // 色と籠手と宣言 = EliteLooksCommon.h。ここに残るのは Apply（面毎に A / B の飾りと皮を入れる所）
 // ============================================================
 #include "Enemy/Elite/EliteLooks.h"
+#include "Swarm/SwarmListLooks.h"
 #include "Enemy/Elite/EliteLooksCommon.h"
 #include "Swarm/SwarmSystem.h"
 #include "Manager/ResourceManager.h"
@@ -27,7 +28,7 @@ void EliteLooks::Apply(int stage, ID3D11Device* device, SwarmSystem& swarm)
     const Vec3 pivR = armR.Valid() ? swarm.GetPartPivot((uint32_t)armR.index) : Vec3::Zero;
     const Vec3 pivL = armL.Valid() ? swarm.GetPartPivot((uint32_t)armL.index) : Vec3::Zero;
 
-    using Deco = SwarmSystem::BossDecoration;
+    using Deco = Swarm::BossDecoration;
     auto add = [](std::vector<Deco>& list, std::shared_ptr<Model> m, uint32_t part, float orbit = 0.0f)
         {
             if (!m) return;
@@ -66,7 +67,7 @@ void EliteLooks::Apply(int stage, ID3D11Device* device, SwarmSystem& swarm)
         add(b, LibrarianTorso(device, torso), T);
         add(b, LibrarianArm(device, armR, pivR), R);
         add(b, LibrarianBookArm(device, armL, pivL), L);
-        add(b, OrbitBooks(device, *model), SwarmSystem::kDecoOrbit, 0.8f);
+        add(b, OrbitBooks(device, *model), Swarm::kDecoOrbit, 0.8f);
         texA = Res::Tex::EliteShadeAlbedo;
         texB = Res::Tex::EliteLibrarianAlbedo;
     }
@@ -81,7 +82,7 @@ void EliteLooks::Apply(int stage, ID3D11Device* device, SwarmSystem& swarm)
         add(b, ArcherArm(device, armR, pivR), R);
         add(b, ArcherBowArm(device, armL, pivL), L);
     }
-    swarm.SetListLook(Swarm::kDrawListEliteA, rm.LoadTexture(texA), std::move(a));
-    swarm.SetListLook(Swarm::kDrawListEliteB, rm.LoadTexture(texB), std::move(b));
+    swarm.ListLooks().Set(Swarm::kDrawListEliteA, rm.LoadTexture(texA), std::move(a));
+    swarm.ListLooks().Set(Swarm::kDrawListEliteB, rm.LoadTexture(texB), std::move(b));
     std::cout << "[EliteLooks] stage " << stage << " decorations set" << std::endl;
 }

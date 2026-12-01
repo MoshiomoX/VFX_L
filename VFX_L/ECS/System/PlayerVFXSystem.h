@@ -23,7 +23,7 @@
 #include "ECS/Entity.h"
 #include "ECS/System/WeaponSystem.h"
 #include "ECS/System/CastCircles.h"
-#include "VFX_Editor/VFXId.h"
+#include "VFX_Editor/VFXIdFwd.h"
 #include <SimpleMath.h>
 #include <cstdint>
 #include <vector>

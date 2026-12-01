@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // MobSpawnerRuins.cpp
 // 遺跡の敵（呪いの鎧・石像ガーゴイル・死霊術師・鎖の番人）の CPU 側。
 //   ・呪いの鎧：1 回目の死は GPU の敵の出来事の環に「崩れた」が届く → armorReviveDelay 秒後に同じ所へ蘇った鎧（HP 半分、紫に脈打つ）
@@ -210,98 +210,98 @@ void MobSpawner::DrawRuinsImGui(SwarmSystem& swarm)
     auto drawRamp = [](const char* label, KindRamp& r)
         {
             ImGui::PushID(label);
-            ImGui::DragFloat("Start (s)", &r.start, 5.0f, 0.0f, 1.0e9f);
-            ImGui::DragFloat("Ratio Start", &r.ratioStart, 0.01f, 0.0f, 1.0f);
-            ImGui::DragFloat("Ratio End", &r.ratioEnd, 0.01f, 0.0f, 1.0f);
-            ImGui::DragFloat("Ramp End (s)", &r.rampEnd, 5.0f, 0.0f, 3600.0f);
+            ImGui::DragFloat("出現開始 (s)", &r.start, 5.0f, 0.0f, 1.0e9f);
+            ImGui::DragFloat("割合 (開始時)", &r.ratioStart, 0.01f, 0.0f, 1.0f);
+            ImGui::DragFloat("割合 (増加後)", &r.ratioEnd, 0.01f, 0.0f, 1.0f);
+            ImGui::DragFloat("増加終了 (s)", &r.rampEnd, 5.0f, 0.0f, 3600.0f);
             ImGui::PopID();
         };
-    if (!ImGui::CollapsingHeader("Ruins enemies (GPU)")) return;
-    ImGui::Text("ratio now  armor %.2f  gargoyle %.2f  necro %.2f  warden %.2f", m_ArmorRatio, m_GargoyleRatio, m_NecroRatio, m_WardenRatio);
-    ImGui::Text("revived %u  wakes %u  dives %u  skeletons %u  chains %u  (pending: armor %zu, raise %zu, corpses %zu)",
+    if (!ImGui::CollapsingHeader("遺跡の敵 (GPU)##Ruins enemies (GPU)")) return;
+    ImGui::Text("現在の割合  呪いの鎧 %.2f  ガーゴイル %.2f  死霊術師 %.2f  鎖の番人 %.2f", m_ArmorRatio, m_GargoyleRatio, m_NecroRatio, m_WardenRatio);
+    ImGui::Text("蘇り %u  目覚め %u  急降下 %u  骸骨 %u  鎖 %u  (待機中: 鎧 %zu, 起き上がり %zu, 死体 %zu)",
         m_ArmorsRevived, m_GargoyleWakes, m_GargoyleDives, m_SkeletonsRaised, m_ChainThrowsSeen,
         m_ArmorPending.size(), m_RaisePending.size(), m_RecentKills.size());
 
-    if (ImGui::TreeNode("Cursed Armor"))
+    if (ImGui::TreeNode("呪いの鎧##Cursed Armor"))
     {
         drawRamp("armor", armorMix);
         ImGui::DragFloat("HP", &m_ArmorHp, 1.0f, 1.0f, 2000.0f);
-        ImGui::DragFloat("Speed", &m_ArmorSpeed, 0.1f, 0.0f, 20.0f);
-        ImGui::DragFloat("Revive Delay (s)", &armorReviveDelay, 0.1f, 0.0f, 20.0f);
-        ImGui::DragFloat("Revive HP x", &armorReviveHpFrac, 0.05f, 0.05f, 2.0f);
-        ImGui::DragFloat("Scale", &bomb.armorScale, 0.01f, 0.2f, 3.0f);
-        ImGui::DragFloat("Damage x", &bomb.armorDamageMul, 0.05f, 0.0f, 10.0f);
-        ImGui::DragFloat("Exp x (1st life)", &bomb.armorExpMul, 0.05f, 0.0f, 20.0f);
-        ImGui::DragFloat("Exp x (revived)", &bomb.armorRevivedExpMul, 0.05f, 0.0f, 20.0f);
-        if (ImGui::Button("Spawn 5 Armors Nearby")) QueueDebugRuins(Swarm::kEnemyKindArmor, 5);
+        ImGui::DragFloat("速度", &m_ArmorSpeed, 0.1f, 0.0f, 20.0f);
+        ImGui::DragFloat("蘇るまでの時間 (s)", &armorReviveDelay, 0.1f, 0.0f, 20.0f);
+        ImGui::DragFloat("蘇った後の HP 倍率", &armorReviveHpFrac, 0.05f, 0.05f, 2.0f);
+        ImGui::DragFloat("スケール", &bomb.armorScale, 0.01f, 0.2f, 3.0f);
+        ImGui::DragFloat("ダメージ倍率", &bomb.armorDamageMul, 0.05f, 0.0f, 10.0f);
+        ImGui::DragFloat("経験値倍率 (1 回目)", &bomb.armorExpMul, 0.05f, 0.0f, 20.0f);
+        ImGui::DragFloat("経験値倍率 (蘇った後)", &bomb.armorRevivedExpMul, 0.05f, 0.0f, 20.0f);
+        if (ImGui::Button("近くに呪いの鎧を 5 体出す")) QueueDebugRuins(Swarm::kEnemyKindArmor, 5);
         ImGui::TreePop();
     }
-    if (ImGui::TreeNode("Stone Gargoyle"))
+    if (ImGui::TreeNode("石像ガーゴイル##Stone Gargoyle"))
     {
         drawRamp("gargoyle", gargoyleMix);
         ImGui::DragFloat("HP", &m_GargoyleHp, 1.0f, 1.0f, 2000.0f);
-        ImGui::DragFloat("Fly Speed", &m_GargoyleSpeed, 0.1f, 0.0f, 20.0f);
-        ImGui::DragFloat("Statue Min (m)", &gargoyleSpawnMin, 0.5f, 0.0f, 60.0f);
-        ImGui::DragFloat("Statue Max (m)", &gargoyleSpawnMax, 0.5f, 0.0f, 60.0f);
-        ImGui::DragFloat("Scale", &bomb.gargoyleScale, 0.01f, 0.2f, 3.0f);
-        ImGui::DragFloat("Damage x (landed)", &bomb.gargoyleDamageMul, 0.05f, 0.0f, 10.0f);
-        ImGui::DragFloat("Dive Damage x", &bomb.gargoyleDiveDamageMul, 0.05f, 0.0f, 10.0f);
-        ImGui::DragFloat("Exp x", &bomb.gargoyleExpMul, 0.05f, 0.0f, 20.0f);
-        ImGui::DragFloat("Wake Dist (m)", &bomb.gargoyleWakeDist, 0.1f, 0.0f, 40.0f);
-        ImGui::DragFloat("Auto Wake (s)", &bomb.gargoyleAutoWake, 0.5f, 0.0f, 120.0f);
-        ImGui::DragFloat("Wake Time (s)", &bomb.gargoyleWakeTime, 0.05f, 0.1f, 5.0f);
-        ImGui::DragFloat("Hover (m)", &bomb.gargoyleHover, 0.05f, 0.0f, 8.0f);
-        ImGui::DragFloat("Dive Range (m)", &bomb.gargoyleDiveRange, 0.1f, 0.0f, 30.0f);
-        ImGui::DragFloat("Dive Wind-up (s)", &bomb.gargoyleDiveWindup, 0.05f, 0.0f, 3.0f);
-        ImGui::DragFloat("Dive Speed", &bomb.gargoyleDiveSpeed, 0.5f, 1.0f, 60.0f);
-        ImGui::DragFloat("Dive Time (s)", &bomb.gargoyleDiveTime, 0.05f, 0.05f, 3.0f);
-        ImGui::DragFloat("Land Time (s)", &bomb.gargoyleLandTime, 0.05f, 0.0f, 10.0f);
-        ImGui::DragFloat("Fly Min (s)", &bomb.gargoyleFlyMin, 0.05f, 0.0f, 10.0f);
-        ImGui::DragFloat("Wing Flap", &bomb.gargoyleFlap, 0.02f, 0.0f, 2.0f);
-        if (ImGui::Button("Spawn 5 Gargoyles Nearby")) QueueDebugRuins(Swarm::kEnemyKindGargoyle, 5);
+        ImGui::DragFloat("飛行速度", &m_GargoyleSpeed, 0.1f, 0.0f, 20.0f);
+        ImGui::DragFloat("石像を置く距離 最小 (m)", &gargoyleSpawnMin, 0.5f, 0.0f, 60.0f);
+        ImGui::DragFloat("石像を置く距離 最大 (m)", &gargoyleSpawnMax, 0.5f, 0.0f, 60.0f);
+        ImGui::DragFloat("スケール", &bomb.gargoyleScale, 0.01f, 0.2f, 3.0f);
+        ImGui::DragFloat("ダメージ倍率 (着地中)", &bomb.gargoyleDamageMul, 0.05f, 0.0f, 10.0f);
+        ImGui::DragFloat("急降下のダメージ倍率", &bomb.gargoyleDiveDamageMul, 0.05f, 0.0f, 10.0f);
+        ImGui::DragFloat("経験値倍率", &bomb.gargoyleExpMul, 0.05f, 0.0f, 20.0f);
+        ImGui::DragFloat("目覚める距離 (m)", &bomb.gargoyleWakeDist, 0.1f, 0.0f, 40.0f);
+        ImGui::DragFloat("自然に目覚めるまで (s)", &bomb.gargoyleAutoWake, 0.5f, 0.0f, 120.0f);
+        ImGui::DragFloat("目覚めにかかる時間 (s)", &bomb.gargoyleWakeTime, 0.05f, 0.1f, 5.0f);
+        ImGui::DragFloat("滞空の高さ (m)", &bomb.gargoyleHover, 0.05f, 0.0f, 8.0f);
+        ImGui::DragFloat("急降下する距離 (m)", &bomb.gargoyleDiveRange, 0.1f, 0.0f, 30.0f);
+        ImGui::DragFloat("急降下の予備動作 (s)", &bomb.gargoyleDiveWindup, 0.05f, 0.0f, 3.0f);
+        ImGui::DragFloat("急降下の速度", &bomb.gargoyleDiveSpeed, 0.5f, 1.0f, 60.0f);
+        ImGui::DragFloat("急降下の時間 (s)", &bomb.gargoyleDiveTime, 0.05f, 0.05f, 3.0f);
+        ImGui::DragFloat("着地している時間 (s)", &bomb.gargoyleLandTime, 0.05f, 0.0f, 10.0f);
+        ImGui::DragFloat("最短の飛行時間 (s)", &bomb.gargoyleFlyMin, 0.05f, 0.0f, 10.0f);
+        ImGui::DragFloat("羽ばたき", &bomb.gargoyleFlap, 0.02f, 0.0f, 2.0f);
+        if (ImGui::Button("近くにガーゴイルを 5 体出す")) QueueDebugRuins(Swarm::kEnemyKindGargoyle, 5);
         ImGui::TreePop();
     }
-    if (ImGui::TreeNode("Necromancer + Skeleton"))
+    if (ImGui::TreeNode("死霊術師 + 骸骨##Necromancer + Skeleton"))
     {
         drawRamp("necro", necroMix);
         ImGui::DragFloat("HP", &m_NecroHp, 1.0f, 1.0f, 2000.0f);
-        ImGui::DragFloat("Speed", &m_NecroSpeed, 0.1f, 0.0f, 20.0f);
-        ImGui::DragInt("Raise Count", &necroRaiseCount, 1, 0, 12);
-        ImGui::DragFloat("Raise Radius (m)", &necroRaiseRadius, 0.5f, 0.0f, 60.0f);
-        ImGui::DragFloat("Raise Delay (s)", &necroRaiseDelay, 0.05f, 0.0f, 5.0f);
-        ImGui::DragFloat("Corpse Memory (s)", &corpseMemory, 0.5f, 0.0f, 120.0f);
-        ImGui::DragFloat("Scale", &bomb.necroScale, 0.01f, 0.2f, 3.0f);
-        ImGui::DragFloat("Exp x", &bomb.necroExpMul, 0.05f, 0.0f, 20.0f);
-        ImGui::DragFloat("Keep Min (m)", &bomb.necroKeepMin, 0.5f, 0.0f, 40.0f);
-        ImGui::DragFloat("Keep Max (m)", &bomb.necroKeepMax, 0.5f, 0.0f, 40.0f);
-        ImGui::DragFloat("Cast Range (m)", &bomb.necroCastRange, 0.5f, 0.0f, 60.0f);
-        ImGui::DragFloat("Wind-up (s)", &bomb.necroWindup, 0.05f, 0.1f, 5.0f);
-        ImGui::DragFloat("Cooldown (s)", &bomb.necroCooldown, 0.1f, 0.0f, 60.0f);
-        ImGui::DragFloat("Skeleton HP", &m_SkeletonHp, 0.5f, 1.0f, 500.0f);
-        ImGui::DragFloat("Skeleton Speed", &m_SkeletonSpeed, 0.1f, 0.0f, 20.0f);
-        ImGui::DragFloat("Skeleton Scale", &bomb.skeletonScale, 0.01f, 0.2f, 3.0f);
-        ImGui::DragFloat("Skeleton Damage x", &bomb.skeletonDamageMul, 0.05f, 0.0f, 10.0f);
-        ImGui::DragFloat("Skeleton Exp x", &bomb.skeletonExpMul, 0.05f, 0.0f, 20.0f);
-        if (ImGui::Button("Spawn 3 Necromancers Nearby")) QueueDebugRuins(Swarm::kEnemyKindNecro, 3);
+        ImGui::DragFloat("速度", &m_NecroSpeed, 0.1f, 0.0f, 20.0f);
+        ImGui::DragInt("起こす数", &necroRaiseCount, 1, 0, 12);
+        ImGui::DragFloat("死体を探す半径 (m)", &necroRaiseRadius, 0.5f, 0.0f, 60.0f);
+        ImGui::DragFloat("起き上がるまでの時間 (s)", &necroRaiseDelay, 0.05f, 0.0f, 5.0f);
+        ImGui::DragFloat("死体を覚えておく時間 (s)", &corpseMemory, 0.5f, 0.0f, 120.0f);
+        ImGui::DragFloat("スケール", &bomb.necroScale, 0.01f, 0.2f, 3.0f);
+        ImGui::DragFloat("経験値倍率", &bomb.necroExpMul, 0.05f, 0.0f, 20.0f);
+        ImGui::DragFloat("保つ距離 最小 (m)", &bomb.necroKeepMin, 0.5f, 0.0f, 40.0f);
+        ImGui::DragFloat("保つ距離 最大 (m)", &bomb.necroKeepMax, 0.5f, 0.0f, 40.0f);
+        ImGui::DragFloat("詠唱する距離 (m)", &bomb.necroCastRange, 0.5f, 0.0f, 60.0f);
+        ImGui::DragFloat("詠唱の予備動作 (s)", &bomb.necroWindup, 0.05f, 0.1f, 5.0f);
+        ImGui::DragFloat("クールダウン (s)", &bomb.necroCooldown, 0.1f, 0.0f, 60.0f);
+        ImGui::DragFloat("骸骨 HP", &m_SkeletonHp, 0.5f, 1.0f, 500.0f);
+        ImGui::DragFloat("骸骨の速度", &m_SkeletonSpeed, 0.1f, 0.0f, 20.0f);
+        ImGui::DragFloat("骸骨のスケール", &bomb.skeletonScale, 0.01f, 0.2f, 3.0f);
+        ImGui::DragFloat("骸骨のダメージ倍率", &bomb.skeletonDamageMul, 0.05f, 0.0f, 10.0f);
+        ImGui::DragFloat("骸骨の経験値倍率", &bomb.skeletonExpMul, 0.05f, 0.0f, 20.0f);
+        if (ImGui::Button("近くに死霊術師を 3 体出す")) QueueDebugRuins(Swarm::kEnemyKindNecro, 3);
         ImGui::SameLine();
-        if (ImGui::Button("Spawn 5 Skeletons")) QueueDebugRuins(Swarm::kEnemyKindSkeleton, 5);
+        if (ImGui::Button("骸骨を 5 体出す")) QueueDebugRuins(Swarm::kEnemyKindSkeleton, 5);
         ImGui::TreePop();
     }
-    if (ImGui::TreeNode("Chain Warden"))
+    if (ImGui::TreeNode("鎖の番人##Chain Warden"))
     {
         drawRamp("warden", wardenMix);
         ImGui::DragFloat("HP", &m_WardenHp, 1.0f, 1.0f, 2000.0f);
-        ImGui::DragFloat("Speed", &m_WardenSpeed, 0.1f, 0.0f, 20.0f);
-        ImGui::DragFloat("Scale", &bomb.wardenScale, 0.01f, 0.2f, 3.0f);
-        ImGui::DragFloat("Damage x (melee, chain)", &bomb.wardenDamageMul, 0.05f, 0.0f, 10.0f);
-        ImGui::DragFloat("Exp x", &bomb.wardenExpMul, 0.05f, 0.0f, 20.0f);
-        ImGui::DragFloat("Keep Min (m)", &bomb.wardenKeepMin, 0.5f, 0.0f, 40.0f);
-        ImGui::DragFloat("Keep Max (m)", &bomb.wardenKeepMax, 0.5f, 0.0f, 40.0f);
-        ImGui::DragFloat("Chain Range (m)", &bomb.wardenRange, 0.5f, 1.0f, 40.0f);
-        ImGui::DragFloat("Wind-up (s)", &bomb.wardenWindup, 0.05f, 0.1f, 5.0f);
-        ImGui::DragFloat("Hold (s)", &bomb.wardenHold, 0.05f, 0.0f, 5.0f);
-        ImGui::DragFloat("Cooldown (s)", &bomb.wardenCooldown, 0.1f, 0.0f, 60.0f);
-        if (ImGui::Button("Spawn 3 Wardens Nearby")) QueueDebugRuins(Swarm::kEnemyKindWarden, 3);
+        ImGui::DragFloat("速度", &m_WardenSpeed, 0.1f, 0.0f, 20.0f);
+        ImGui::DragFloat("スケール", &bomb.wardenScale, 0.01f, 0.2f, 3.0f);
+        ImGui::DragFloat("ダメージ倍率 (近接・鎖)", &bomb.wardenDamageMul, 0.05f, 0.0f, 10.0f);
+        ImGui::DragFloat("経験値倍率", &bomb.wardenExpMul, 0.05f, 0.0f, 20.0f);
+        ImGui::DragFloat("保つ距離 最小 (m)", &bomb.wardenKeepMin, 0.5f, 0.0f, 40.0f);
+        ImGui::DragFloat("保つ距離 最大 (m)", &bomb.wardenKeepMax, 0.5f, 0.0f, 40.0f);
+        ImGui::DragFloat("鎖の届く距離 (m)", &bomb.wardenRange, 0.5f, 1.0f, 40.0f);
+        ImGui::DragFloat("投げる前の予備動作 (s)", &bomb.wardenWindup, 0.05f, 0.1f, 5.0f);
+        ImGui::DragFloat("鎖を保持する時間 (s)", &bomb.wardenHold, 0.05f, 0.0f, 5.0f);
+        ImGui::DragFloat("クールダウン (s)", &bomb.wardenCooldown, 0.1f, 0.0f, 60.0f);
+        if (ImGui::Button("近くに鎖の番人を 3 体出す")) QueueDebugRuins(Swarm::kEnemyKindWarden, 3);
         ImGui::TreePop();
     }
 }

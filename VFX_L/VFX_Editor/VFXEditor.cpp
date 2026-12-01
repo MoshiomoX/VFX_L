@@ -1,4 +1,4 @@
-#include "VFX_Editor/VFXEditor.h"
+﻿#include "VFX_Editor/VFXEditor.h"
 #include "VFX_Editor/VFXParticleEntry.h"
 #include "Core/Application.h"
 #include "Particle/ParticleSheets.h"
@@ -23,7 +23,7 @@ namespace
         const int index = (std::max)(0, e.atlasIndex) % (rows * cols);
 
         ImGui::Separator();
-        ImGui::Text("Texture Preview:");
+        ImGui::Text("テクスチャのプレビュー:");
 
         const float cellW = 1.0f / cols;
         const float cellH = 1.0f / rows;
@@ -37,7 +37,7 @@ void VFXEditor::Draw()
 {
     if (!m_Effect) return;
 
-    ImGui::Begin("VFX Editor");
+    ImGui::Begin("VFX エディタ###VFX Editor");
     DrawMenuBar();
     DrawSystemInfo();
     DrawPlaybackControls();
@@ -49,22 +49,22 @@ void VFXEditor::DrawSystemInfo()
 {
     if (m_ParticleSystem)
     {
-        ImGui::Text("Pool : %u", m_ParticleSystem->GetMaxParticles());
-        ImGui::TextDisabled("Alive count lives on the GPU only.");
+        ImGui::Text("プール : %u", m_ParticleSystem->GetMaxParticles());
+        ImGui::TextDisabled("生存数は GPU 側にしかない。");
         ImGui::Separator();
     }
     if (m_MeshRenderer)
-        ImGui::Text("Mesh items : %zu", m_MeshRenderer->GetItemCount());
+        ImGui::Text("メッシュ描画数 : %zu", m_MeshRenderer->GetItemCount());
     // Effect名編集
     char name[128];
     strncpy_s(name, m_Effect->GetName().c_str(), sizeof(name));
-    if (ImGui::InputText("Effect Name", name, sizeof(name)))
+    if (ImGui::InputText("エフェクト名", name, sizeof(name)))
     {
         m_Effect->SetName(name);
         strncpy_s(m_SaveFileName, name, sizeof(m_SaveFileName));
     }
 
-    ImGui::Text("Time: %.2f / %.2f", m_Effect->GetcurrentTime(), m_Effect->GetTotalDuration());
+    ImGui::Text("時間: %.2f / %.2f", m_Effect->GetcurrentTime(), m_Effect->GetTotalDuration());
     ImGui::Separator();
 }
 
@@ -72,18 +72,18 @@ void VFXEditor::DrawPlaybackControls()
 {
     if (m_Effect->IsPlaying())
     {
-        if (ImGui::Button("Stop"))
+        if (ImGui::Button("停止"))
             m_Effect->Stop();
     }
     else
     {
-        if (ImGui::Button("Play"))
+        if (ImGui::Button("再生"))
             m_Effect->Play();
     }
 
     ImGui::SameLine();
     bool loop = m_Effect->IsLooping();
-    if (ImGui::Checkbox("Loop", &loop))
+    if (ImGui::Checkbox("ループ", &loop))
         m_Effect->SetLooping(loop);
 
     ImGui::Separator();
@@ -91,8 +91,8 @@ void VFXEditor::DrawPlaybackControls()
 
 void VFXEditor::DrawTimeline()
 {
-    ImGui::Text("Timeline");
-    ImGui::SliderFloat("Zoom", &m_TimelineScale, 20.0f, 200.0f);
+    ImGui::Text("タイムライン");
+    ImGui::SliderFloat("ズーム", &m_TimelineScale, 20.0f, 200.0f);
 
     float totalDuration = m_Effect->GetTotalDuration();
     if (totalDuration > 100.0f) totalDuration = 10.0f;
@@ -142,7 +142,7 @@ void VFXEditor::DrawTimeline()
     };
 
     const ImU32 selectedColor = IM_COL32(255, 255, 255, 80);
-    const char* typeNames[] = { "Particle", "Sprite", "Trail", "Mesh", "Light", "Sound", "Beam", "Liquid" };
+    const char* typeNames[] = { "パーティクル", "スプライト", "トレイル", "メッシュ", "ライト", "サウンド", "ビーム", "液体" };
 
     float barY = canvasPos.y + 20.0f;
     for (int i = 0; i < m_Effect->GetEntryCount(); i++)
@@ -206,14 +206,14 @@ void VFXEditor::DrawTimeline()
 
 void VFXEditor::DrawEntryList()
 {
-    if (ImGui::Button("+ Add Entry"))
+    if (ImGui::Button("+ エントリを追加"))
     {
         ImGui::OpenPopup("AddEntryType");
     }
 
     if (ImGui::BeginPopup("AddEntryType"))
     {
-        const char* typeNames[] = { "Particle", "Sprite", "Trail", "Mesh", "Light", "Sound", "Beam", "Liquid" };
+        const char* typeNames[] = { "パーティクル", "スプライト", "トレイル", "メッシュ", "ライト", "サウンド", "ビーム", "液体" };
         for (int t = 0; t < 8; t++)
         {
             bool enabled = (t != 5);   // Particle / Sprite / Trail / Mesh / Light / Beam / Liquid（Sound は未実装）
@@ -229,7 +229,7 @@ void VFXEditor::DrawEntryList()
 
     ImGui::Separator();
 
-    const char* typeNames[] = { "Particle", "Sprite", "Trail", "Mesh", "Light", "Sound", "Beam", "Liquid" };
+    const char* typeNames[] = { "パーティクル", "スプライト", "トレイル", "メッシュ", "ライト", "サウンド", "ビーム", "液体" };
     int removeIndex = -1;
 
     for (int i = 0; i < m_Effect->GetEntryCount(); i++)
@@ -240,17 +240,17 @@ void VFXEditor::DrawEntryList()
         ImGui::PushID(i);
 
         int typeIdx = static_cast<int>(entry->GetType());
-        std::string label = "Entry " + std::to_string(i) + " [" + typeNames[typeIdx] + "]";
+        std::string label = "エントリ " + std::to_string(i) + " [" + typeNames[typeIdx] + "]";
 
         if (ImGui::CollapsingHeader(label.c_str()))
         {
 
-            if (ImGui::Button("Delete"))
+            if (ImGui::Button("削除"))
                 removeIndex = i;
 
-            ImGui::DragFloat("Start Time", &entry->startTime, 0.1f, 0.0f, 10.0f);
-            ImGui::DragFloat("Duration", &entry->duration, 0.1f, -1.0f, 10.0f);
-            ImGui::Text("Playing: %s", entry->isPlaying ? "Yes" : "No");
+            ImGui::DragFloat("開始時刻", &entry->startTime, 0.1f, 0.0f, 10.0f);
+            ImGui::DragFloat("持続時間", &entry->duration, 0.1f, -1.0f, 10.0f);
+            ImGui::Text("再生中: %s", entry->isPlaying ? "はい" : "いいえ");
             ImGui::Separator();
 
             if (entry->GetType() == EntryType::Particle)
@@ -275,14 +275,14 @@ void VFXEditor::DrawEntryInspector(int index)
     auto* entry = m_Effect->GetEntry(index);
     if (!entry) return;
 
-    const char* typeNames[] = { "Particle", "Sprite", "Trail", "Mesh", "Light", "Sound", "Beam", "Liquid" };
+    const char* typeNames[] = { "パーティクル", "スプライト", "トレイル", "メッシュ", "ライト", "サウンド", "ビーム", "液体" };
     int typeIdx = static_cast<int>(entry->GetType());
 
-    std::string title = "Inspector - Entry " + std::to_string(index) + " [" + typeNames[typeIdx] + "]";
+    std::string title = "インスペクター - エントリ " + std::to_string(index) + " [" + typeNames[typeIdx] + "]###Inspector - Entry " + std::to_string(index);
     ImGui::Begin(title.c_str());
 
     // 削除ボタン
-    if (ImGui::Button("Delete Entry"))
+    if (ImGui::Button("エントリを削除"))
     {
         m_Effect->RemoveEntry(index);
         m_SelectedEntry = -1;
@@ -290,9 +290,9 @@ void VFXEditor::DrawEntryInspector(int index)
         return;
     }
 
-    ImGui::DragFloat("Start Time", &entry->startTime, 0.1f, 0.0f, 10.0f);
-    ImGui::DragFloat("Duration", &entry->duration, 0.1f, -1.0f, 10.0f);
-    ImGui::Text("Playing: %s", entry->isPlaying ? "Yes" : "No");
+    ImGui::DragFloat("開始時刻", &entry->startTime, 0.1f, 0.0f, 10.0f);
+    ImGui::DragFloat("持続時間", &entry->duration, 0.1f, -1.0f, 10.0f);
+    ImGui::Text("再生中: %s", entry->isPlaying ? "はい" : "いいえ");
     ImGui::Separator();
 
     // 各タイプ固有のImGui
@@ -308,27 +308,27 @@ void VFXEditor::DrawEntryInspector(int index)
 }
 void VFXEditor::DrawMenuBar()
 {
-    if (ImGui::Button("Save"))
+    if (ImGui::Button("保存"))
     {
         ImGui::OpenPopup("SavePopup");
     }
 
     ImGui::SameLine();
 
-    if (ImGui::Button("Load"))
+    if (ImGui::Button("読み込み"))
     {
         ImGui::OpenPopup("LoadPopup");
     }
 
     // エフェクトのデータベース（VFXId.h / VFXDatabase.cpp）の一覧。
     ImGui::SameLine();
-    if (ImGui::Button("Database"))
+    if (ImGui::Button("データベース"))
     {
         ImGui::OpenPopup("DatabasePopup");
     }
     if (ImGui::BeginPopup("DatabasePopup"))
     {
-        ImGui::Text("VFX Database: %d effects (VFX_Editor/VFXId.h). Click = load", VFXDatabase::Count());
+        ImGui::Text("VFX データベース: %d 個のエフェクト (VFX_Editor/VFXId.h)。クリック = 読み込み", VFXDatabase::Count());
         ImGui::Separator();
         std::vector<std::string> registered;
         for (int g = 0; g < (int)VFXDatabase::Group::Count; ++g)
@@ -362,7 +362,7 @@ void VFXEditor::DrawMenuBar()
 
         // フォルダにあるが登録されていない物（エディタの試し用）
         ImGui::Separator();
-        ImGui::TextDisabled("Not in the database (editor tests; the game never plays these):");
+        ImGui::TextDisabled("データベース未登録（エディタでの試し用。ゲームでは再生されない）:");
         WIN32_FIND_DATAA fd;
         HANDLE hFind = FindFirstFileA("Assets/Data/VFXData/*.json", &fd);
         if (hFind != INVALID_HANDLE_VALUE)
@@ -387,9 +387,9 @@ void VFXEditor::DrawMenuBar()
     // Save
     if (ImGui::BeginPopup("SavePopup"))
     {
-        ImGui::InputText("File Name", m_SaveFileName, sizeof(m_SaveFileName));
+        ImGui::InputText("ファイル名", m_SaveFileName, sizeof(m_SaveFileName));
 
-        if (ImGui::Button("Save##confirm"))
+        if (ImGui::Button("保存##confirm"))
         {
             std::string path = "Assets/Data/VFXData/" + std::string(m_SaveFileName) + ".json";
 
@@ -409,8 +409,8 @@ void VFXEditor::DrawMenuBar()
         if (m_ShowOverwriteConfirm)
         {
             ImGui::Separator();
-            ImGui::Text("File already exists. Overwrite?");
-            if (ImGui::Button("Yes"))
+            ImGui::Text("同じ名前のファイルがある。上書きする？");
+            if (ImGui::Button("はい"))
             {
                 std::string path = "Assets/Data/VFXData/" + std::string(m_SaveFileName) + ".json";
                 m_Effect->SaveToFile(path);
@@ -418,7 +418,7 @@ void VFXEditor::DrawMenuBar()
                 ImGui::CloseCurrentPopup();
             }
             ImGui::SameLine();
-            if (ImGui::Button("No"))
+            if (ImGui::Button("いいえ"))
             {
                 m_ShowOverwriteConfirm = false;
             }
@@ -449,7 +449,7 @@ void VFXEditor::DrawMenuBar()
         }
         else
         {
-            ImGui::Text("No files found");
+            ImGui::Text("ファイルが見つからない");
         }
         ImGui::EndPopup();
     }

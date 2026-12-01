@@ -1,7 +1,8 @@
-// ============================================================
+﻿// ============================================================
 // StageDirector.cpp
 // ============================================================
 #include "Enemy/Spawn/StageDirector.h"
+#include "Swarm/SwarmReadback.h"
 #include "Enemy/Elite/EliteAttacks.h"
 #include "Enemy/Spawn/MobSpawner.h"
 #include "Swarm/SwarmSystem.h"
@@ -191,7 +192,7 @@ void StageDirector::Update(const GridWorld& grid, const Vector3& player, float r
     }
 
     // 生死は GPU のリードバックで見る（2〜3 フレーム遅れる）
-    const Swarm::BossInfo& info = swarm.GetBossInfo();
+    const Swarm::BossInfo& info = swarm.Readback().GetBossInfo();
     switch (m_Boss)
     {
     case BossState::Summoned:
@@ -510,46 +511,46 @@ bool StageDirector::OpenExit(Registry& reg, const wchar_t* prompt)
 // ============================================================
 void StageDirector::DrawImGui(SwarmSystem& swarm, float runTime)
 {
-    ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.9f, 1), "Stage");
+    ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.9f, 1), "ステージ");
     const int rem = (int)Remaining(runTime);
-    ImGui::Text("time left %02d:%02d   elites spawned %d (next #%zu)",
+    ImGui::Text("残り時間 %02d:%02d   出現したエリート %d (次 #%zu)",
         rem / 60, rem % 60, m_ElitesSpawned, m_NextElite);
-    ImGui::DragFloat("Stage Time (s)", &stageTime, 1.0f, 10.0f, 3600.0f);
-    ImGui::DragFloat("Elite HP (base)", &eliteHp, 5.0f, 1.0f, 100000.0f);
-    ImGui::DragFloat("Elite Speed", &eliteSpeed, 0.1f, 0.0f, 20.0f);
-    ImGui::DragFloatRange2("Elite Ring", &eliteRingMin, &eliteRingMax, 0.5f, 5.0f, 60.0f);
+    ImGui::DragFloat("ステージの時間 (s)", &stageTime, 1.0f, 10.0f, 3600.0f);
+    ImGui::DragFloat("エリートの HP (基礎)", &eliteHp, 5.0f, 1.0f, 100000.0f);
+    ImGui::DragFloat("エリートの速度", &eliteSpeed, 0.1f, 0.0f, 20.0f);
+    ImGui::DragFloatRange2("エリートの出現距離", &eliteRingMin, &eliteRingMax, 0.5f, 5.0f, 60.0f);
 
     auto& kind = swarm.GetKindParams();   // エリート・Boss の体格などは GPU の定数（KindCB と相乗り）
-    ImGui::DragFloat("Elite Scale", &kind.eliteScale, 0.05f, 1.0f, 5.0f);
-    ImGui::DragFloat("Elite Damage x", &kind.eliteDamageMul, 0.05f, 0.0f, 20.0f);
-    ImGui::DragFloat("Elite Exp x", &kind.eliteExpMul, 0.5f, 0.0f, 200.0f);
-    if (ImGui::Button("Spawn Elite Now")) m_DebugElite = true;
+    ImGui::DragFloat("エリートのスケール", &kind.eliteScale, 0.05f, 1.0f, 5.0f);
+    ImGui::DragFloat("エリートのダメージ倍率", &kind.eliteDamageMul, 0.05f, 0.0f, 20.0f);
+    ImGui::DragFloat("エリートの経験値倍率", &kind.eliteExpMul, 0.5f, 0.0f, 200.0f);
+    if (ImGui::Button("今すぐエリートを出す")) m_DebugElite = true;
 
     DrawWavesImGui(runTime);
-    ImGui::Text("final swarm level %d", m_FinalLevel);
-    ImGui::DragFloat("Final Spawn / s", &finalSpawnRate, 0.5f, 0.0f, 200.0f);
-    ImGui::DragFloat("Final Speed x", &finalSpeedMul, 0.01f, 0.1f, 5.0f);
-    ImGui::DragFloat("Final Step (s)", &finalStepTime, 1.0f, 1.0f, 300.0f);
-    ImGui::DragFloat("Final Step Stat x", &finalStepMul, 0.01f, 1.0f, 5.0f);
-    ImGui::DragInt("Final Cap (first 2 min)", &finalCap, 1, 0, 4096);
-    ImGui::DragInt("Final Cap (later)", &finalCapLate, 1, 0, 4096);
-    ImGui::DragFloat("Final Ghosts / s", &finalGhostRate, 0.1f, 0.0f, 50.0f);
-    ImGui::DragFloat("Final Ghost Step x", &finalGhostStepMul, 0.01f, 1.0f, 5.0f);
-    ImGui::DragFloat("Dark Ghost Start (s after time up)", &finalDarkGhostStart, 1.0f, 0.0f, 600.0f);
-    ImGui::DragFloat("Dark Ghosts / s", &finalDarkGhostRate, 0.05f, 0.0f, 20.0f);
-    ImGui::DragFloat("Dark Ghost Step x", &finalDarkGhostStepMul, 0.01f, 1.0f, 5.0f);
-    ImGui::DragFloat("Ghost Hover", &kind.ghostHover, 0.05f, 0.0f, 3.0f);
-    ImGui::DragFloat("Ghost Alpha", &kind.ghostAlpha, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Ghost Glow", &kind.ghostGlow, 0.05f, 0.0f, 6.0f);
-    ImGui::DragFloat("Ghost Damage x", &kind.ghostDamageMul, 0.05f, 0.0f, 20.0f);
+    ImGui::Text("最終ウェーブの段階 %d", m_FinalLevel);
+    ImGui::DragFloat("最終ウェーブの出現数 / s", &finalSpawnRate, 0.5f, 0.0f, 200.0f);
+    ImGui::DragFloat("最終ウェーブの速度倍率", &finalSpeedMul, 0.01f, 0.1f, 5.0f);
+    ImGui::DragFloat("最終ウェーブの段階間隔 (s)", &finalStepTime, 1.0f, 1.0f, 300.0f);
+    ImGui::DragFloat("最終ウェーブの段階ごとの能力倍率", &finalStepMul, 0.01f, 1.0f, 5.0f);
+    ImGui::DragInt("最終ウェーブの上限 (最初の 2 分)", &finalCap, 1, 0, 4096);
+    ImGui::DragInt("最終ウェーブの上限 (その後)", &finalCapLate, 1, 0, 4096);
+    ImGui::DragFloat("最終ウェーブの幽霊 / s", &finalGhostRate, 0.1f, 0.0f, 50.0f);
+    ImGui::DragFloat("幽霊の段階ごとの倍率", &finalGhostStepMul, 0.01f, 1.0f, 5.0f);
+    ImGui::DragFloat("黒幽霊の開始 (時間切れから s)", &finalDarkGhostStart, 1.0f, 0.0f, 600.0f);
+    ImGui::DragFloat("黒幽霊 / s", &finalDarkGhostRate, 0.05f, 0.0f, 20.0f);
+    ImGui::DragFloat("黒幽霊の段階ごとの倍率", &finalDarkGhostStepMul, 0.01f, 1.0f, 5.0f);
+    ImGui::DragFloat("幽霊の浮く高さ", &kind.ghostHover, 0.05f, 0.0f, 3.0f);
+    ImGui::DragFloat("幽霊の不透明度", &kind.ghostAlpha, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("幽霊の発光", &kind.ghostGlow, 0.05f, 0.0f, 6.0f);
+    ImGui::DragFloat("幽霊のダメージ倍率", &kind.ghostDamageMul, 0.05f, 0.0f, 20.0f);
 
-    static const char* kBossNames[] = { "none", "summoned", "alive", "defeated", "exited" };
-    const Swarm::BossInfo& info = swarm.GetBossInfo();
-    ImGui::Text("boss %s  hp %.0f / %.0f  (gpu alive %u)", kBossNames[(int)m_Boss],
+    static const char* kBossNames[] = { "なし", "召喚済み", "生存", "撃破", "退場" };
+    const Swarm::BossInfo& info = swarm.Readback().GetBossInfo();
+    ImGui::Text("ボス %s  HP %.0f / %.0f  (GPU 上で生存 %u)", kBossNames[(int)m_Boss],
         Swarm::HpFromFixed(info.hp > info.maxHp ? 0u : info.hp), Swarm::HpFromFixed(info.maxHp), info.alive);
-    ImGui::DragFloat("Boss HP (base)", &bossHp, 50.0f, 1.0f, 1000000.0f);
-    ImGui::DragFloat("Boss Speed", &bossSpeed, 0.1f, 0.0f, 20.0f);
-    ImGui::Text("Boss Scale %.2f (set per boss: Boss Attacks > Body Scale)", kind.bossScale);   // Boss 毎（BossAttacks::bodyScale が毎フレーム書く）
-    ImGui::DragFloat("Boss Damage x", &kind.bossDamageMul, 0.05f, 0.0f, 20.0f);
-    if (ImGui::Button("Summon Boss Now")) { m_DebugBoss = true; m_BossSpeedOverride = -1.0f; }
+    ImGui::DragFloat("ボスの HP (基礎)", &bossHp, 50.0f, 1.0f, 1000000.0f);
+    ImGui::DragFloat("ボスの速度", &bossSpeed, 0.1f, 0.0f, 20.0f);
+    ImGui::Text("ボスのスケール %.2f (ボスごとに設定: ボスの技 > 体のスケール)", kind.bossScale);   // Boss 毎（BossAttacks::bodyScale が毎フレーム書く）
+    ImGui::DragFloat("ボスのダメージ倍率", &kind.bossDamageMul, 0.05f, 0.0f, 20.0f);
+    if (ImGui::Button("今すぐボスを召喚")) { m_DebugBoss = true; m_BossSpeedOverride = -1.0f; }
 }

@@ -6,6 +6,7 @@
 // UpdateBossAttacks（CollisionTestSceneBoss.cpp）が両方を呼ぶ
 // ============================================================
 #include "Scene/CollisionTestScene.h"
+#include "Swarm/SwarmSystem.h"
 #include "Audio/AudioSystem.h"
 #include "VFX_Editor/VFXId.h"
 #include "Enemy/Boss/BossBrain.h"
@@ -73,7 +74,7 @@ BossIntro::Frame CollisionTestScene::UpdateBossIntro(float dt)
 void CollisionTestScene::ApplyBossIntroSteer(const BossIntro::Frame& f)
 {
     if (!f.active) return;
-    auto& bomber = m_Swarm.GetKindParams();
+    auto& bomber = m_Swarm->GetKindParams();
     bomber.bossNoContact = 1.0f;   // 出てくる間は体で殴らない
     if (!f.steer) return;
     bomber.bossChargeOn = 1.0f;

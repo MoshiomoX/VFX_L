@@ -2,6 +2,7 @@
 // SwarmVFXTable.cpp
 // ============================================================
 #include "Swarm/SwarmVFXTable.h"
+#include "VFX_Editor/VFXId.h"
 #include "VFX_Editor/VFXEffect.h"
 #include "VFX_Editor/VFXParticleEntry.h"
 #include "VFX_Editor/VFXPointLightEntry.h"

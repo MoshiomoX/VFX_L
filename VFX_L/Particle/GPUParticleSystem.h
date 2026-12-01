@@ -104,7 +104,7 @@ public:
     // 世界の風。風を受ける発射器（GPUParticleEmitter::windResponse）の粒子が UpdateCS で流される。
     // time = 草の風の時計（GrassRenderer::Time）。渡さなければ既定の弱い風（エディタの試し見）
     void SetWind(const WindState& wind, float time) { m_Wind = wind; m_WindTime = time; }
-    // 局所の風源（砂旋など。SwarmSystem::GetWindSourceSRV）。null = 無し。ParticleUpdateCS の t1
+    // 局所の風源（砂旋など。SwarmSystem::Wind().SRV()）。null = 無し。ParticleUpdateCS の t1
     void SetWindSources(ID3D11ShaderResourceView* srv) { m_WindSourceSRV = srv; }
 
     // ParticleUpdateCS の b2 と同じ並び（32B）

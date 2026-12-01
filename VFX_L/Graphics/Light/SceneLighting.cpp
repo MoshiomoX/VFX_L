@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // SceneLighting.cpp
 // ============================================================
 #include "Graphics/Light/SceneLighting.h"
@@ -179,7 +179,7 @@ void SceneLighting::DrawSceneLightGizmo(const GridWorld& grid, CameraBase* camer
     if (m_SceneLightGizmo && allowGizmo)
     {
         Gizmo::Options opt;
-        opt.label = "Light";
+        opt.label = "ライト";
         Gizmo::Translate("scene_light", m_SceneLightPos, opt);
     }
 
@@ -218,20 +218,20 @@ void SceneLighting::DrawSceneLightGizmo(const GridWorld& grid, CameraBase* camer
 // ============================================================
 void SceneLighting::DrawImGui(const Vector3* player)
 {
-    if (!ImGui::CollapsingHeader("Lighting"))
+    if (!ImGui::CollapsingHeader("ライティング"))
         return;
 
     // ---- 太陽（平行光）= 主光 ----
-    ImGui::TextColored(ImVec4(1.0f, 0.95f, 0.8f, 1.0f), "Sun (directional, main light)");
-    ImGui::SliderFloat("Pitch (deg)", &m_SunPitch, 0.0f, 90.0f, "%.0f");   // 0 = 真横、90 = 真上から
-    ImGui::SliderFloat("Yaw (deg)", &m_SunYaw, -180.0f, 180.0f, "%.0f");
-    ImGui::ColorEdit3("Light Color", m_LightColor);
-    ImGui::DragFloat("Intensity", &m_LightIntensity, 0.02f, 0.0f, 5.0f);
-    ImGui::ColorEdit3("Ambient Sky", m_AmbientSky);
-    ImGui::ColorEdit3("Ambient Ground", m_AmbientGround);
-    ImGui::Checkbox("Sun Marker", &m_ShowSunMarker);
+    ImGui::TextColored(ImVec4(1.0f, 0.95f, 0.8f, 1.0f), "太陽 (平行光、メインライト)");
+    ImGui::SliderFloat("ピッチ (deg)", &m_SunPitch, 0.0f, 90.0f, "%.0f");   // 0 = 真横、90 = 真上から
+    ImGui::SliderFloat("ヨー (deg)", &m_SunYaw, -180.0f, 180.0f, "%.0f");
+    ImGui::ColorEdit3("ライトの色", m_LightColor);
+    ImGui::DragFloat("強度", &m_LightIntensity, 0.02f, 0.0f, 5.0f);
+    ImGui::ColorEdit3("環境光 (空)", m_AmbientSky);
+    ImGui::ColorEdit3("環境光 (地面)", m_AmbientGround);
+    ImGui::Checkbox("太陽の目印", &m_ShowSunMarker);
     ImGui::SameLine();
-    if (ImGui::Button("Reset (Unity default)"))
+    if (ImGui::Button("リセット (Unity の初期値)"))
     {
         m_SunPitch = kSunPitchDefault;
         m_SunYaw = kSunYawDefault;
@@ -241,60 +241,60 @@ void SceneLighting::DrawImGui(const Vector3* player)
 
     // ---- シーン光源（位置あり。既定は切）----
     ImGui::Separator();
-    ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.5f, 1.0f), "Scene Point Light (positioned, local)");
-    ImGui::Checkbox("Enabled##scene_light", &m_SceneLightOn);
+    ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.5f, 1.0f), "シーンの点光源 (位置あり、局所)");
+    ImGui::Checkbox("有効##scene_light", &m_SceneLightOn);
     ImGui::SameLine();
-    ImGui::Checkbox("Gizmo##scene_light", &m_SceneLightGizmo);
+    ImGui::Checkbox("ギズモ##scene_light", &m_SceneLightGizmo);
     ImGui::SameLine();
-    ImGui::Checkbox("Marker##scene_light", &m_SceneLightMarker);
-    ImGui::DragFloat3("Position##scene_light", &m_SceneLightPos.x, 0.05f);
-    ImGui::ColorEdit3("Color##scene_light", m_SceneLightColor);
-    ImGui::DragFloat("Radius##scene_light", &m_SceneLightRadius, 0.1f, 0.5f, 100.0f);
-    ImGui::DragFloat("Intensity##scene_light", &m_SceneLightIntensity, 0.02f, 0.0f, 20.0f);
-    if (ImGui::Button("Move Above Player##scene_light") && player)
+    ImGui::Checkbox("目印##scene_light", &m_SceneLightMarker);
+    ImGui::DragFloat3("位置##scene_light", &m_SceneLightPos.x, 0.05f);
+    ImGui::ColorEdit3("色##scene_light", m_SceneLightColor);
+    ImGui::DragFloat("半径##scene_light", &m_SceneLightRadius, 0.1f, 0.5f, 100.0f);
+    ImGui::DragFloat("強度##scene_light", &m_SceneLightIntensity, 0.02f, 0.0f, 20.0f);
+    if (ImGui::Button("プレイヤーの真上へ移動##scene_light") && player)
         m_SceneLightPos = *player + Vector3(0.0f, 4.0f, 0.0f);
-    ImGui::TextDisabled("Gizmo: left-drag the handles (camera is right-drag)");
+    ImGui::TextDisabled("ギズモ: ハンドルを左ドラッグ (カメラは右ドラッグ)");
 
     // ---- 点光源の表とクラスタ分け（Forward+）----
     ImGui::Separator();
-    ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.5f, 1.0f), "Point Light List (clustered)");
-    ImGui::TextDisabled("CPU lights this frame: %d / %u (GPU projectiles / areas add more)",
+    ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.5f, 1.0f), "点光源の一覧 (クラスタ分け)");
+    ImGui::TextDisabled("このフレームの CPU 側の点光源: %d / %u (GPU の弾 / 範囲攻撃の分は別に加わる)",
         PointLightManager::Get().GetCpuCount(), PointLightManager::kMaxLights);
     PointLightManager::Get().Clusters().DrawImGui();
 
     // ---- 空と霧（線形 HDR）----
     ImGui::Separator();
-    ImGui::TextColored(ImVec4(0.6f, 0.8f, 1.0f, 1.0f), "Sky & Fog");
-    ImGui::Checkbox("Sky##sky", &m_SkyOn);
-    ImGui::ColorEdit3("Zenith##sky", m_SkyZenith, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
-    ImGui::ColorEdit3("Horizon##sky", m_SkyHorizon, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
-    ImGui::ColorEdit3("Below##sky", m_SkyBelow, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
-    ImGui::SliderFloat("Zenith Curve##sky", &m_SkyCurve, 0.1f, 2.0f);
-    ImGui::DragFloat("Sun Glow##sky", &m_SunGlow, 0.01f, 0.0f, 3.0f);
-    ImGui::DragFloat("Sun Glow Power##sky", &m_SunGlowPower, 0.5f, 1.0f, 256.0f);
-    ImGui::DragFloat("Sun Disk##sky", &m_SunDisk, 0.1f, 0.0f, 20.0f);
-    ImGui::Checkbox("sRGB Textures##sky", &m_AlbedoSrgb);
+    ImGui::TextColored(ImVec4(0.6f, 0.8f, 1.0f, 1.0f), "空とフォグ");
+    ImGui::Checkbox("空##sky", &m_SkyOn);
+    ImGui::ColorEdit3("天頂##sky", m_SkyZenith, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
+    ImGui::ColorEdit3("地平線##sky", m_SkyHorizon, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
+    ImGui::ColorEdit3("地平線より下##sky", m_SkyBelow, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
+    ImGui::SliderFloat("天頂へのカーブ##sky", &m_SkyCurve, 0.1f, 2.0f);
+    ImGui::DragFloat("太陽の光の広がり##sky", &m_SunGlow, 0.01f, 0.0f, 3.0f);
+    ImGui::DragFloat("太陽の光の鋭さ##sky", &m_SunGlowPower, 0.5f, 1.0f, 256.0f);
+    ImGui::DragFloat("太陽の円盤##sky", &m_SunDisk, 0.1f, 0.0f, 20.0f);
+    ImGui::Checkbox("sRGB テクスチャ##sky", &m_AlbedoSrgb);
     ImGui::SameLine();
-    ImGui::TextDisabled("(model albedo decoded to linear)");
-    ImGui::Checkbox("Fog##fog", &m_FogOn);
+    ImGui::TextDisabled("(モデルのアルベドをリニアに変換)");
+    ImGui::Checkbox("フォグ##fog", &m_FogOn);
     ImGui::SameLine();
-    ImGui::Checkbox("Fog = Horizon##fog", &m_FogUseHorizon);
+    ImGui::Checkbox("フォグ = 地平線の色##fog", &m_FogUseHorizon);
     if (!m_FogUseHorizon)
-        ImGui::ColorEdit3("Fog Color##fog", m_FogColor, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
-    ImGui::DragFloatRange2("Fog Start/End (m)##fog", &m_FogStart, &m_FogEnd, 0.5f, 0.0f, 1000.0f);
-    ImGui::SliderFloat("Fog Max##fog", &m_FogMax, 0.0f, 1.0f);
+        ImGui::ColorEdit3("フォグの色##fog", m_FogColor, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
+    ImGui::DragFloatRange2("フォグの開始 / 終了 (m)##fog", &m_FogStart, &m_FogEnd, 0.5f, 0.0f, 1000.0f);
+    ImGui::SliderFloat("フォグの最大値##fog", &m_FogMax, 0.0f, 1.0f);
 
     // ---- トゥーンの陰影。アウトラインはシーンの Toon 段（Outline）----
     ImGui::Separator();
-    ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.5f, 1.0f), "Toon Shading");
-    ImGui::Checkbox("Toon##toon", &m_ToonOn);
-    ImGui::SliderFloat("Band Border (N.L)##toon", &m_ToonParams.y, 0.0f, 1.0f);
-    ImGui::SliderFloat("Band Softness##toon", &m_ToonParams.z, 0.0f, 0.5f);
-    ImGui::DragFloat("Hard Highlight##toon", &m_ToonParams.w, 0.01f, 0.0f, 5.0f);
-    ImGui::ColorEdit3("Dark Side Tint##toon", &m_ToonShadowTint.x, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
-    ImGui::DragFloat("Lit Side Sun x##toon", &m_ToonShadowTint.w, 0.01f, 0.0f, 3.0f);
-    ImGui::ColorEdit3("Rim Color##toon", &m_ToonRim.x, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
-    ImGui::DragFloat("Rim Strength##toon", &m_ToonRim.w, 0.01f, 0.0f, 3.0f);
+    ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.5f, 1.0f), "トゥーンシェーディング");
+    ImGui::Checkbox("トゥーン##toon", &m_ToonOn);
+    ImGui::SliderFloat("段の境目 (N.L)##toon", &m_ToonParams.y, 0.0f, 1.0f);
+    ImGui::SliderFloat("段の境目のぼかし##toon", &m_ToonParams.z, 0.0f, 0.5f);
+    ImGui::DragFloat("くっきりしたハイライト##toon", &m_ToonParams.w, 0.01f, 0.0f, 5.0f);
+    ImGui::ColorEdit3("暗い側の色味##toon", &m_ToonShadowTint.x, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
+    ImGui::DragFloat("明るい側の太陽倍率##toon", &m_ToonShadowTint.w, 0.01f, 0.0f, 3.0f);
+    ImGui::ColorEdit3("リムの色##toon", &m_ToonRim.x, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
+    ImGui::DragFloat("リムの強さ##toon", &m_ToonRim.w, 0.01f, 0.0f, 3.0f);
 }
 
 // ============================================================

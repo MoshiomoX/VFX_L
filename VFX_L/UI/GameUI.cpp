@@ -719,21 +719,21 @@ void GameUI::DrawDebugUI(Registry& reg, Entity player, BackpackAggregateSystem& 
     // ---------- UI 全体の倍率。変えたら Layout を呼び直す（バックパック・木箱・カード・メニュー）----
     {
         float s = UIDeco::UIScale();
-        if (ImGui::DragFloat("UI Scale (all)", &s, 0.01f, 0.5f, 3.0f))
+        if (ImGui::DragFloat("UI 倍率 (全体)", &s, 0.01f, 0.5f, 3.0f))
         {
             UIDeco::SetUIScale(s);
             Layout(m_ScreenW, m_ScreenH);
         }
     }
 
-    if (ImGui::CollapsingHeader("Damage Numbers")) m_Damage.DrawImGui();
+    if (ImGui::CollapsingHeader("ダメージ数字")) m_Damage.DrawImGui();
 
     // ---------- HUD ----------
     if (ImGui::CollapsingHeader("HUD"))
         m_HUD.DrawDebugUI();
 
     // ---------- Backpack ----------
-    if (!ImGui::CollapsingHeader("Backpack", ImGuiTreeNodeFlags_DefaultOpen))
+    if (!ImGui::CollapsingHeader("バックパック", ImGuiTreeNodeFlags_DefaultOpen))
         return;
 
     if (!reg.IsValid(player)) return;
@@ -747,13 +747,13 @@ void GameUI::DrawDebugUI(Registry& reg, Entity player, BackpackAggregateSystem& 
     // UI スタックの中身
     // 割り込みが正しく積まれ、正しく下りているかを目で確認する
     // ============================================================
-    ImGui::Text("UI Stack :");
+    ImGui::Text("UI スタック :");
     {
         const auto& stack = m_Stack.GetStack();
         if (stack.empty())
         {
             ImGui::SameLine();
-            ImGui::TextDisabled("(empty)");
+            ImGui::TextDisabled("（空）");
         }
         for (size_t i = 0; i < stack.size(); ++i)
         {
@@ -765,14 +765,14 @@ void GameUI::DrawDebugUI(Registry& reg, Entity player, BackpackAggregateSystem& 
         }
     }
 
-    ImGui::Text("Open : %s   (Tab / I / Start)",
-        m_Stack.IsOpen(UILayer::Backpack) ? "YES" : "no");
-    ImGui::Text("Device : %s", m_Pad.IsActive() ? "pad (stick cursor, X fast, A grab/place, B remove, LB/RB rotate, Y jump, Start close)" : "mouse");
-    ImGui::Checkbox("Pause On Open", &m_PauseOnBackpack);
-    ImGui::TextDisabled("Grab from the box, drop on the grid. RMB: remove");
-    ImGui::TextDisabled("Wheel/R: rotate while dragging");
-    ImGui::Text("Rotation : %d   %s", m_Backpack.GetRotation(),
-        m_Backpack.IsDragging() ? "(dragging)" : "");
+    ImGui::Text("開いている : %s   (Tab / I / Start)",
+        m_Stack.IsOpen(UILayer::Backpack) ? "はい" : "いいえ");
+    ImGui::Text("入力デバイス : %s", m_Pad.IsActive() ? "パッド (スティックでカーソル、X で高速、A で掴む / 置く、B で外す、LB/RB で回転、Y でジャンプ、Start で閉じる)" : "マウス");
+    ImGui::Checkbox("開いている間は一時停止", &m_PauseOnBackpack);
+    ImGui::TextDisabled("箱から掴んでグリッドに置く。右クリック: 外す");
+    ImGui::TextDisabled("ホイール / R: ドラッグ中に回転");
+    ImGui::Text("回転 : %d   %s", m_Backpack.GetRotation(),
+        m_Backpack.IsDragging() ? "(ドラッグ中)" : "");
 
     ImGui::Separator();
 
@@ -824,32 +824,32 @@ void GameUI::DrawDebugUI(Registry& reg, Entity player, BackpackAggregateSystem& 
     ImGui::NewLine();
 
     if (!anyShown)
-        ImGui::TextColored(ImVec4(1, 0.7f, 0.3f, 1), "Nothing learned yet");
+        ImGui::TextColored(ImVec4(1, 0.7f, 0.3f, 1), "まだ何も習得していない");
 
-    if (ImGui::Button("Clear Selection")) m_Backpack.ClearSelection();
+    if (ImGui::Button("選択を解除")) m_Backpack.ClearSelection();
 
     // ---- 配置状況 ----
     ImGui::Separator();
-    ImGui::Text("Spells : %zu   Frames : %zu", bp.items.size(), bp.frames.size());
-    ImGui::Text("Box bodies : %d", m_Spellbook.GetBodyCount());
+    ImGui::Text("魔法 : %zu   枠 : %zu", bp.items.size(), bp.frames.size());
+    ImGui::Text("箱の中の物体 : %d", m_Spellbook.GetBodyCount());
 
     // 置けるマス数。枠が無いと魔法は1つも置けない
     const int placeable = bp.PlaceableCount();
     const int total = BackpackComponent::GRID * BackpackComponent::GRID;
-    ImGui::Text("Placeable : %d / %d cells", placeable, total);
+    ImGui::Text("配置可能 : %d / %d マス", placeable, total);
 
     if (placeable == 0)
         ImGui::TextColored(ImVec4(1, 0.4f, 0.4f, 1),
-            "No frame placed -> no spell can be placed");
+            "枠が置かれていない -> 魔法を置けない");
 
-    if (ImGui::Button("Clear Spells"))
+    if (ImGui::Button("魔法をクリア"))
     {
         bp.items.clear();
         BackpackLogic::RebuildOccupancy(bp);
         bp.dirty = true;
     }
     ImGui::SameLine();
-    if (ImGui::Button("Clear Frames"))
+    if (ImGui::Button("枠をクリア"))
     {
         // 枠を消したら、足場を失った魔法も手元へ戻す。
         // ここを忘れると宙に浮いた魔法が残り、集約結果が嘘になる
@@ -859,7 +859,7 @@ void GameUI::DrawDebugUI(Registry& reg, Entity player, BackpackAggregateSystem& 
         bp.dirty = true;
     }
     ImGui::SameLine();
-    if (ImGui::Button("Reset to 3x3"))
+    if (ImGui::Button("3x3 にリセット"))
     {
         bp.items.clear();
         bp.frames.clear();
@@ -876,7 +876,7 @@ void GameUI::DrawDebugUI(Registry& reg, Entity player, BackpackAggregateSystem& 
     if (m_Backpack.GetLastEvicted() > 0)
     {
         ImGui::TextColored(ImVec4(1, 0.7f, 0.3f, 1),
-            "%d spell(s) returned (lost their frame)", m_Backpack.GetLastEvicted());
+            "魔法 %d 個を手元に戻した (枠がなくなった)", m_Backpack.GetLastEvicted());
         ImGui::SameLine();
         if (ImGui::Button("OK")) m_Backpack.ClearLastEvicted();
     }
@@ -886,11 +886,11 @@ void GameUI::DrawDebugUI(Registry& reg, Entity player, BackpackAggregateSystem& 
     // 本来の入手経路はレベルアップの三択。ここは動作確認用。
     // + を押すと次の同期で箱に1個降ってくる
     // ============================================================
-    if (ImGui::TreeNode("Debug: Learn"))
+    if (ImGui::TreeNode("デバッグ: 習得"))
     {
-        ImGui::TextDisabled("Temporary. The level-up choice is the real path.");
-        ImGui::TextDisabled("Reducing below the placed count is allowed;");
-        ImGui::TextDisabled("it just blocks taking new ones out.");
+        ImGui::TextDisabled("一時的なもの。本来の入手はレベルアップの選択。");
+        ImGui::TextDisabled("配置済みの数より減らしてもよい。");
+        ImGui::TextDisabled("その場合は新しく取り出せなくなるだけ。");
 
         for (ItemID id : ItemDatabase::GetAllIDs())
         {
@@ -908,34 +908,34 @@ void GameUI::DrawDebugUI(Registry& reg, Entity player, BackpackAggregateSystem& 
                 ? BackpackLogic::CountPlacedFrames(bp, id)
                 : BackpackLogic::CountPlaced(bp, id);
 
-            ImGui::Text("%-14s owned %d / placed %d", c->name, owned, placedN);
+            ImGui::Text("%-14s 所持 %d / 配置 %d", c->name, owned, placedN);
             ImGui::PopID();
         }
         ImGui::TreePop();
     }
 
     // ---- 表示設定 ----
-    if (ImGui::TreeNode("Display"))
+    if (ImGui::TreeNode("表示"))
     {
-        ImGui::Checkbox("Influence on hover only", &m_Backpack.showInfluenceOnHover);
-        ImGui::TextDisabled("Showing every influence cell at once fills the grid");
-        ImGui::TextDisabled("with color and hides which block affects which.");
+        ImGui::Checkbox("影響マスはホバー時のみ表示", &m_Backpack.showInfluenceOnHover);
+        ImGui::TextDisabled("影響マスを全部同時に出すとグリッドが色で埋まり、");
+        ImGui::TextDisabled("どのブロックがどれに効いているか分からなくなる。");
 
-        ImGui::Checkbox("Highlight influenced blocks", &m_Backpack.highlightInfluenced);
-        ImGui::DragFloat("Drag Alpha", &m_Backpack.dragAlpha, 0.01f, 0.1f, 1.0f);
+        ImGui::Checkbox("影響を受けるブロックを強調", &m_Backpack.highlightInfluenced);
+        ImGui::DragFloat("ドラッグ中のアルファ", &m_Backpack.dragAlpha, 0.01f, 0.1f, 1.0f);
 
         // ---- 魔法書の箱（物理の調整）----
-        ImGui::SeparatorText("Spellbook Box");
-        ImGui::Text("Bodies : %d", m_Spellbook.GetBodyCount());
-        ImGui::DragFloat("Gravity##sb", &m_Spellbook.gravity, 10.0f, 0.0f, 5000.0f);
-        ImGui::DragFloat("Restitution##sb", &m_Spellbook.restitution, 0.01f, 0.0f, 0.9f);
-        ImGui::DragFloat("Friction##sb", &m_Spellbook.friction, 0.01f, 0.0f, 1.5f);
-        ImGui::SliderInt("Iterations##sb", &m_Spellbook.iterations, 1, 30);
-        ImGui::Checkbox("Allow Sleep##sb", &m_Spellbook.allowSleep);
+        ImGui::SeparatorText("魔法書の箱");
+        ImGui::Text("物体 : %d", m_Spellbook.GetBodyCount());
+        ImGui::DragFloat("重力##sb", &m_Spellbook.gravity, 10.0f, 0.0f, 5000.0f);
+        ImGui::DragFloat("反発係数##sb", &m_Spellbook.restitution, 0.01f, 0.0f, 0.9f);
+        ImGui::DragFloat("摩擦##sb", &m_Spellbook.friction, 0.01f, 0.0f, 1.5f);
+        ImGui::SliderInt("反復回数##sb", &m_Spellbook.iterations, 1, 30);
+        ImGui::Checkbox("スリープを許可##sb", &m_Spellbook.allowSleep);
         ImGui::SameLine();
-        ImGui::TextDisabled(m_Spellbook.IsAsleep() ? "(asleep)" : "(awake, %d contacts)", m_Spellbook.GetContactCount());
-        ImGui::DragFloat("Box Scale##sb", &m_Spellbook.boxScale, 0.01f, 0.3f, 1.0f);
-        if (ImGui::Checkbox("Screen edges are the walls (no chest)##sb", &m_Spellbook.screenWalls))
+        ImGui::TextDisabled(m_Spellbook.IsAsleep() ? "(スリープ中)" : "(動作中、接触 %d)", m_Spellbook.GetContactCount());
+        ImGui::DragFloat("箱のスケール##sb", &m_Spellbook.boxScale, 0.01f, 0.3f, 1.0f);
+        if (ImGui::Checkbox("画面の端を壁にする (木箱なし)##sb", &m_Spellbook.screenWalls))
             Layout(m_ScreenW, m_ScreenH);
 
         ImGui::TreePop();
@@ -943,13 +943,13 @@ void GameUI::DrawDebugUI(Registry& reg, Entity player, BackpackAggregateSystem& 
 
     // ---- 集約結果（グリッド から 杖）----
     ImGui::Separator();
-    ImGui::Text("Aggregate (rebuilt %d times)", aggregate.GetRebuildCount());
+    ImGui::Text("集約結果 (再構築 %d 回)", aggregate.GetRebuildCount());
 
     const auto& logs = aggregate.GetLog();
     if (logs.empty())
     {
         ImGui::TextColored(ImVec4(1, 0.7f, 0.3f, 1),
-            "No attack block placed -> wand fires nothing");
+            "攻撃ブロックが置かれていない -> 杖は何も撃たない");
     }
     for (const auto& log : logs)
     {
@@ -957,7 +957,7 @@ void GameUI::DrawDebugUI(Registry& reg, Entity player, BackpackAggregateSystem& 
         if (log.influencedBy.empty())
         {
             ImGui::SameLine();
-            ImGui::TextDisabled("  no influence");
+            ImGui::TextDisabled("  影響なし");
         }
         else
         {
@@ -969,47 +969,47 @@ void GameUI::DrawDebugUI(Registry& reg, Entity player, BackpackAggregateSystem& 
         }
     }
 
-    if (ImGui::Button("Force Rebuild"))
+    if (ImGui::Button("強制的に再構築"))
         aggregate.ForceRebuild(reg, player);
 
     // ---- レイアウト（見た目の調整）----
-    if (ImGui::TreeNode("Layout"))
+    if (ImGui::TreeNode("レイアウト"))
     {
         bool dirty = false;
 
         int anchorIdx = (int)m_Backpack.anchor;
-        const char* anchorNames[] = { "Top Left", "Top Right", "Center",
-                                      "Bottom Left", "Bottom Right" };
-        if (ImGui::Combo("Anchor", &anchorIdx, anchorNames, 5))
+        const char* anchorNames[] = { "左上", "右上", "中央",
+                                      "左下", "右下" };
+        if (ImGui::Combo("アンカー", &anchorIdx, anchorNames, 5))
         {
             m_Backpack.anchor = (BackpackUI::Anchor)anchorIdx;
             dirty = true;
         }
 
-        dirty |= ImGui::DragFloat("Grid Ratio", &m_Backpack.gridScreenRatio, 0.005f, 0.10f, 0.95f);
-        dirty |= ImGui::DragFloat("Gap Ratio", &m_Backpack.cellGapRatio, 0.002f, 0.00f, 0.50f);
-        dirty |= ImGui::DragFloat("Pad Ratio", &m_Backpack.framePadRatio, 0.005f, 0.00f, 1.00f);
-        dirty |= ImGui::DragFloat("Margin Ratio", &m_Backpack.marginRatio, 0.002f, 0.00f, 0.30f);
+        dirty |= ImGui::DragFloat("グリッドの割合", &m_Backpack.gridScreenRatio, 0.005f, 0.10f, 0.95f);
+        dirty |= ImGui::DragFloat("マス間の隙間の割合", &m_Backpack.cellGapRatio, 0.002f, 0.00f, 0.50f);
+        dirty |= ImGui::DragFloat("枠の余白の割合", &m_Backpack.framePadRatio, 0.005f, 0.00f, 1.00f);
+        dirty |= ImGui::DragFloat("外側の余白の割合", &m_Backpack.marginRatio, 0.002f, 0.00f, 0.30f);
 
         // ---- 箱のレイアウト ----
-        dirty |= ImGui::DragFloat("Box Ratio", &m_Spellbook.boxScreenRatio, 0.005f, 0.10f, 0.95f);
-        dirty |= ImGui::DragFloat("Wall Ratio", &m_Spellbook.wallRatio, 0.002f, 0.00f, 0.20f);
+        dirty |= ImGui::DragFloat("箱の割合", &m_Spellbook.boxScreenRatio, 0.005f, 0.10f, 0.95f);
+        dirty |= ImGui::DragFloat("壁の割合", &m_Spellbook.wallRatio, 0.002f, 0.00f, 0.20f);
 
         if (dirty) Layout(m_ScreenW, m_ScreenH);
 
-        ImGui::Text("Screen : %.0f x %.0f", m_ScreenW, m_ScreenH);
-        ImGui::Text("Cell : %.1f px   Gap : %.1f px",
+        ImGui::Text("画面 : %.0f x %.0f", m_ScreenW, m_ScreenH);
+        ImGui::Text("マス : %.1f px   隙間 : %.1f px",
             m_Backpack.GetCellSize(), m_Backpack.GetCellGap());
 
-        ImGui::ColorEdit4("Frame Color", &m_Backpack.frameColor.x);
-        ImGui::ColorEdit4("Cell Color", &m_Backpack.cellColor.x);
-        ImGui::ColorEdit4("Locked Cell", &m_Backpack.lockedCellColor.x);
-        ImGui::ColorEdit4("Chest Frame Tint", &m_Spellbook.frameTint.x);
-        ImGui::ColorEdit4("Chest Back Tint", &m_Spellbook.backTint.x);
-        ImGui::ColorEdit4("Chest Shadow", &m_Spellbook.shadowColor.x);
-        ImGui::DragFloat("Chest Lock Scale", &m_Spellbook.lockScale, 0.01f, 0.0f, 4.0f);
+        ImGui::ColorEdit4("枠の色", &m_Backpack.frameColor.x);
+        ImGui::ColorEdit4("マスの色", &m_Backpack.cellColor.x);
+        ImGui::ColorEdit4("ロック中のマス", &m_Backpack.lockedCellColor.x);
+        ImGui::ColorEdit4("木箱の枠の色味", &m_Spellbook.frameTint.x);
+        ImGui::ColorEdit4("木箱の背面の色味", &m_Spellbook.backTint.x);
+        ImGui::ColorEdit4("木箱の影", &m_Spellbook.shadowColor.x);
+        ImGui::DragFloat("木箱の錠のスケール", &m_Spellbook.lockScale, 0.01f, 0.0f, 4.0f);
 
-        ImGui::Text("Sprites : %u   Draw calls : %u",
+        ImGui::Text("スプライト : %u   ドローコール : %u",
             m_Sprite.GetLastSpriteCount(), m_Sprite.GetLastDrawCalls());
         ImGui::TreePop();
     }

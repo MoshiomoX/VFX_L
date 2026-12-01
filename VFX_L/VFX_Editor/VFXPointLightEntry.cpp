@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // VFXPointLightEntry.cpp
 // ============================================================
 #include "VFX_Editor/VFXPointLightEntry.h"
@@ -53,14 +53,14 @@ void VFXPointLightEntry::Submit(const Vector3& worldOffset, float intensityMul)
 
 void VFXPointLightEntry::OnImGui()
 {
-    ImGui::DragFloat3("Offset", &offset.x, 0.05f);
-    ImGui::ColorEdit3("Color", &color.x, ImGuiColorEditFlags_Float);
-    ImGui::DragFloat("Radius", &radius, 0.1f, 0.1f, 50.0f);
-    ImGui::DragFloat("Intensity Start", &intensityStart, 0.1f, 0.0f, 50.0f);
-    ImGui::DragFloat("Intensity End", &intensityEnd, 0.1f, 0.0f, 50.0f);
-    ImGui::DragFloat("Flicker", &flicker, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Flicker Speed", &flickerSpeed, 0.5f, 0.0f, 60.0f);
-    ImGui::TextDisabled("GPU projectiles use Intensity Start only (no timeline)");
+    ImGui::DragFloat3("オフセット", &offset.x, 0.05f);
+    ImGui::ColorEdit3("色", &color.x, ImGuiColorEditFlags_Float);
+    ImGui::DragFloat("半径", &radius, 0.1f, 0.1f, 50.0f);
+    ImGui::DragFloat("開始時の強度", &intensityStart, 0.1f, 0.0f, 50.0f);
+    ImGui::DragFloat("終了時の強度", &intensityEnd, 0.1f, 0.0f, 50.0f);
+    ImGui::DragFloat("ゆらぎ", &flicker, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("ゆらぎの速さ", &flickerSpeed, 0.5f, 0.0f, 60.0f);
+    ImGui::TextDisabled("GPU の弾では「開始時の強度」だけを使う（時間変化なし）");
 }
 
 std::unique_ptr<VFXEntry> VFXPointLightEntry::Clone() const

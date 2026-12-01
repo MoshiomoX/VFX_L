@@ -3,6 +3,8 @@
 // 雑魚のモデル（候補表から読む）、部品アニメの表、間接描画の引数。
 // ============================================================
 #include "Swarm/SwarmSystem.h"
+#include "Swarm/SwarmListLooks.h"
+#include "Swarm/SwarmCorpses.h"
 #include "Graphics/Shader/ComputeShader.h"
 #include "Particle/GPUParticleSystem.h"
 #include "Graphics/Shader/VertexShader.h"
@@ -43,7 +45,7 @@ bool SwarmSystem::BuildEnemyPartAnim(ID3D11Device* device, const char* modelPath
     size_t partCount)
 {
     using namespace DirectX::SimpleMath;
-    m_EnemyAnim = EnemyAnimCB{};
+    m_EnemyAnim = Swarm::EnemyAnimCB{};
     m_PartAnimSRV.Reset();
     m_PartAnimBuffer.Reset();
     if (partCount == 0) return false;
@@ -175,14 +177,14 @@ std::shared_ptr<Model> SwarmSystem::BuildEnemyModel(ID3D11Device* device)
     auto setKindAlbedos = [this](const EnemyLook& look)
         {
             auto load = [](const wchar_t* path) { return path ? ResourceManager::Get().LoadTexture(path) : nullptr; };
-            m_ListLookAlbedo[Swarm::kDrawListBomber] = load(look.bomberAlbedo);
-            m_ListLookAlbedo[Swarm::kDrawListSplitter] = load(look.splitterAlbedo);
-            m_ListLookAlbedo[Swarm::kDrawListBrute] = load(look.bruteAlbedo);
-            m_ListLookAlbedo[Swarm::kDrawListCharger] = load(look.chargerAlbedo);
-            m_ListLookAlbedo[Swarm::kDrawListShield] = load(look.shieldAlbedo);
-            m_ListLookAlbedo[Swarm::kDrawListBurrower] = load(look.burrowerAlbedo);
-            m_ListLookAlbedo[Swarm::kDrawListSandMage] = load(look.sandMageAlbedo);
-            m_ListLookAlbedo[Swarm::kDrawListDashBomber] = load(look.dashBomberAlbedo);
+            m_ListLooks->SetAlbedo(Swarm::kDrawListBomber, load(look.bomberAlbedo));
+            m_ListLooks->SetAlbedo(Swarm::kDrawListSplitter, load(look.splitterAlbedo));
+            m_ListLooks->SetAlbedo(Swarm::kDrawListBrute, load(look.bruteAlbedo));
+            m_ListLooks->SetAlbedo(Swarm::kDrawListCharger, load(look.chargerAlbedo));
+            m_ListLooks->SetAlbedo(Swarm::kDrawListShield, load(look.shieldAlbedo));
+            m_ListLooks->SetAlbedo(Swarm::kDrawListBurrower, load(look.burrowerAlbedo));
+            m_ListLooks->SetAlbedo(Swarm::kDrawListSandMage, load(look.sandMageAlbedo));
+            m_ListLooks->SetAlbedo(Swarm::kDrawListDashBomber, load(look.dashBomberAlbedo));
         };
     const EnemyLook looks[] =
     {
@@ -342,11 +344,8 @@ bool SwarmSystem::CreateEnemyDrawArgs(ID3D11Device* device)
     for (uint32_t k = 0; k < Swarm::kEnemyKinds; ++k)
         if (!makeList(m_KindListBuffer[k], m_KindListUAV[k], m_KindListSRV[k])) return false;
     if (!makeList(m_SpikeBallListBuffer, m_SpikeBallListUAV, m_SpikeBallListSRV)) return false;   // トゲ玉の一覧
-    // 砕け散り中の尸の一覧（見た目毎。大きさは敵と同じで足りる）
-    for (uint32_t k = 0; k < Swarm::kEnemyKinds; ++k)
-        if (!makeList(m_CorpseListBuffer[k], m_CorpseListUAV[k], m_CorpseListSRV[k])) return false;
 
-    // submesh 毎の間接引数（IndexCount が違う）。生きている敵と尸で別々に持つ
+    // submesh 毎の間接引数（IndexCount が違う）
     auto makeDrawArgs = [&](std::vector<Microsoft::WRL::ComPtr<ID3D11Buffer>>& out) -> bool
         {
             out.clear();
@@ -370,25 +369,8 @@ bool SwarmSystem::CreateEnemyDrawArgs(ID3D11Device* device)
             return true;
         };
     for (uint32_t k = 0; k < Swarm::kEnemyKinds; ++k)
-    {
         if (!makeDrawArgs(m_EnemyDrawArgs[k])) return false;
-        if (!makeDrawArgs(m_CorpseDrawArgs[k])) return false;
-    }
 
-    // HP バー: VertexCountPerInstance, InstanceCount, StartVertex, StartInstance
-    {
-        D3D11_BUFFER_DESC desc = {};
-        desc.ByteWidth = sizeof(uint32_t) * 4;
-        desc.Usage = D3D11_USAGE_DEFAULT;
-        desc.BindFlags = D3D11_BIND_UNORDERED_ACCESS;
-        desc.MiscFlags = D3D11_RESOURCE_MISC_DRAWINDIRECT_ARGS;
-        const uint32_t init[4] = { 6, 0, 0, 0 };
-        D3D11_SUBRESOURCE_DATA sd = {};
-        sd.pSysMem = init;
-        if (FAILED(device->CreateBuffer(&desc, &sd, &m_HpBarArgs))) return false;
-        // 自爆兵の警告の輪も同じ形（InstanceCount は自爆兵の一覧から）。突撃爆弾兵の分はその一覧から
-        if (FAILED(device->CreateBuffer(&desc, &sd, &m_BomberRingArgs))) return false;
-        if (FAILED(device->CreateBuffer(&desc, &sd, &m_DashBomberRingArgs))) return false;
-    }
-    return true;
+    // 砕け散りの一覧と間接引数も同じ網で作る
+    return m_Corpses->CreateDrawLists(device, *m_EnemyModel);
 }

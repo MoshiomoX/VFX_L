@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // BladeField.cpp
 // ============================================================
 #include "ECS/System/BladeField.h"
@@ -181,21 +181,21 @@ void BladeField::Submit(VFXMeshRenderer& renderer, const std::vector<WeaponSyste
 
 void BladeField::DrawImGui()
 {
-    ImGui::Checkbox("Enabled##blades", &enabled);
-    ImGui::DragFloat("Tilt (deg)##blades", &tiltDeg, 0.5f, -90.0f, 90.0f);
-    ImGui::DragFloat("Body alpha##blades", &bodyAlpha, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Body intensity##blades", &bodyIntensity, 0.01f, 0.0f, 4.0f);
-    ImGui::DragFloat("Whiten##blades", &whiten, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Shell scale##blades", &shellScale, 0.01f, 1.0f, 2.0f);
-    ImGui::DragFloat("Shell alpha##blades", &shellAlpha, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Shell intensity##blades", &shellIntensity, 0.01f, 0.0f, 6.0f);
-    ImGui::SliderInt("Trail count##blades", &trailCount, 0, 10);
-    ImGui::DragFloat("Trail step (deg)##blades", &trailStepDeg, 0.5f, 0.0f, 60.0f);
-    ImGui::DragFloat("Trail alpha##blades", &trailAlpha, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Bob (m)##blades", &bob, 0.005f, 0.0f, 0.5f);
-    ImGui::Checkbox("Slash light##blades", &slashLight);
-    ImGui::DragFloat("Slash length (s of spin)##blades", &slashTime, 0.005f, 0.02f, 0.5f);
-    ImGui::DragFloat("Slash alpha##blades", &slashAlpha, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Slash intensity##blades", &slashIntensity, 0.05f, 0.0f, 6.0f);
-    ImGui::DragFloat("Slash whiten##blades", &slashWhiten, 0.01f, 0.0f, 1.0f);
+    ImGui::Checkbox("有効##blades", &enabled);
+    ImGui::DragFloat("傾き (deg)##blades", &tiltDeg, 0.5f, -90.0f, 90.0f);
+    ImGui::DragFloat("本体のアルファ##blades", &bodyAlpha, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("本体の強度##blades", &bodyIntensity, 0.01f, 0.0f, 4.0f);
+    ImGui::DragFloat("白み##blades", &whiten, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("外殻のスケール##blades", &shellScale, 0.01f, 1.0f, 2.0f);
+    ImGui::DragFloat("外殻のアルファ##blades", &shellAlpha, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("外殻の強度##blades", &shellIntensity, 0.01f, 0.0f, 6.0f);
+    ImGui::SliderInt("残像の数##blades", &trailCount, 0, 10);
+    ImGui::DragFloat("残像の間隔 (deg)##blades", &trailStepDeg, 0.5f, 0.0f, 60.0f);
+    ImGui::DragFloat("残像のアルファ##blades", &trailAlpha, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("上下の揺れ (m)##blades", &bob, 0.005f, 0.0f, 0.5f);
+    ImGui::Checkbox("斬撃の光##blades", &slashLight);
+    ImGui::DragFloat("斬撃の長さ (回転の s)##blades", &slashTime, 0.005f, 0.02f, 0.5f);
+    ImGui::DragFloat("斬撃のアルファ##blades", &slashAlpha, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("斬撃の強度##blades", &slashIntensity, 0.05f, 0.0f, 6.0f);
+    ImGui::DragFloat("斬撃の白み##blades", &slashWhiten, 0.01f, 0.0f, 1.0f);
 }

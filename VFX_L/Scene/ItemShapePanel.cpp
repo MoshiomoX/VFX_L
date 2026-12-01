@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // ItemShapePanel.cpp
 // ============================================================
 #include "Scene/ItemShapePanel.h"
@@ -149,12 +149,12 @@ namespace
     {
         switch (c)
         {
-        case ItemCategory::Projectile: return "Projectile";
-        case ItemCategory::Function:   return "Function";
-        case ItemCategory::Area:       return "Area";
-        case ItemCategory::Frame:      return "Frame";
-        case ItemCategory::Stat:       return "Stat";
-        case ItemCategory::Summon:     return "Summon";
+        case ItemCategory::Projectile: return "弾";
+        case ItemCategory::Function:   return "機能";
+        case ItemCategory::Area:       return "範囲攻撃";
+        case ItemCategory::Frame:      return "枠";
+        case ItemCategory::Stat:       return "能力値";
+        case ItemCategory::Summon:     return "召喚";
         default:                       return "?";
         }
     }
@@ -264,8 +264,8 @@ bool ItemShapePanel::SaveItem(ItemID id)
 // ============================================================
 void ItemShapePanel::DrawTab()
 {
-    ImGui::TextDisabled("Pick an item, paint its occupy / influence cells, Save.");
-    ImGui::TextDisabled("Test placement / aggregate / firing: \"Item Test Bench\" window.");
+    ImGui::TextDisabled("アイテムを選び、占有マス / 影響マスを塗って保存する。");
+    ImGui::TextDisabled("試し置き / 集約 / 発射の確認: 「アイテム試し置き」窓。");
 
     DrawItemList();
     ImGui::Separator();
@@ -278,25 +278,25 @@ void ItemShapePanel::DrawTab()
     if (c)
     {
         char label[128];
-        snprintf(label, sizeof(label), "Save \"%s\"", c->name);
+        snprintf(label, sizeof(label), "「%s」を保存", c->name);
         if (ImGui::Button(label))
-            m_Status = SaveItem(m_Item) ? std::string("saved ") + ItemDataFile::PathOf(c->name)
-                                        : std::string("save failed");
+            m_Status = SaveItem(m_Item) ? std::string("保存した: ") + ItemDataFile::PathOf(c->name)
+                                        : std::string("保存に失敗");
     }
     ImGui::SameLine();
     ImGui::BeginDisabled(m_Unsaved.empty());
     char all[64];
-    snprintf(all, sizeof(all), "Save all unsaved (%zu)", m_Unsaved.size());
+    snprintf(all, sizeof(all), "未保存を全て保存 (%zu)", m_Unsaved.size());
     if (ImGui::Button(all))
     {
         int ok = 0;
         const std::vector<ItemID> list = m_Unsaved;   // SaveItem が m_Unsaved を書き換えるので写しを回す
         for (ItemID id : list) if (SaveItem(id)) ++ok;
-        m_Status = "saved " + std::to_string(ok) + " item(s)";
+        m_Status = std::to_string(ok) + " 個のアイテムを保存しました";
     }
     ImGui::EndDisabled();
     if (!m_Status.empty()) ImGui::TextDisabled("%s", m_Status.c_str());
-    ImGui::TextDisabled("-> %s<Name>.json (overrides Items/*.h on next start)", ItemDataFile::kDir);
+    ImGui::TextDisabled("-> %s<名前>.json (次回の起動から Items/*.h より優先)", ItemDataFile::kDir);
 }
 
 // ============================================================
@@ -305,7 +305,7 @@ void ItemShapePanel::DrawTab()
 // ============================================================
 void ItemShapePanel::DrawItemList()
 {
-    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "Items");
+    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "アイテム");
     if (ImGui::BeginListBox("##items", ImVec2(-1, 150)))
     {
         for (ItemID id : ItemDatabase::GetAllIDs())
@@ -319,10 +319,10 @@ void ItemShapePanel::DrawItemList()
             ImGui::SameLine();
 
             char label[160];
-            snprintf(label, sizeof(label), "%s%s   [%s]  occupy %zu / influence %zu%s",
+            snprintf(label, sizeof(label), "%s%s   [%s]  占有 %zu / 影響 %zu%s",
                 IsUnsaved(id) ? "* " : "", c->name, CategoryName(c->category),
                 c->occupyCells.size(), c->influenceCells.size(),
-                ItemDataFile::Exists(c->name) ? "  [file]" : "");
+                ItemDataFile::Exists(c->name) ? "  [ファイル]" : "");
             if (ImGui::Selectable(label, id == m_Item))
             {
                 m_Item = id;
@@ -350,7 +350,7 @@ void ItemShapePanel::DrawShapeGrid()
     std::vector<CellOffset> occ = c->occupyCells;
     std::vector<CellOffset> infl = c->influenceCells;
 
-    ImGui::Text("Preview rotation:");
+    ImGui::Text("表示の回転:");
     for (int r = 0; r < 4; ++r)
     {
         ImGui::SameLine();
@@ -451,16 +451,16 @@ void ItemShapePanel::DrawShapeGrid()
     ImGui::SameLine();
     ImGui::BeginGroup();
     ImGui::TextColored(ImVec4(c->color.x, c->color.y, c->color.z, 1), "%s", c->name);
-    ImGui::TextDisabled("L-click: occupy");
-    if (isFrame) ImGui::TextDisabled("(frame: no influence)");
-    else         ImGui::TextColored(ImVec4(0.3f, 0.8f, 1.0f, 1), "R-click: influence");
-    ImGui::TextDisabled("drag = paint");
-    ImGui::TextDisabled("Ctrl+L = anchor here");
-    ImGui::TextDisabled("white box = anchor");
-    ImGui::TextDisabled("(rotation pivot,");
-    ImGui::TextDisabled(" grab point)");
-    if (onCell) ImGui::Text("cell (%d, %d)", sc.row, sc.col);
-    else        ImGui::TextDisabled("cell -");
+    ImGui::TextDisabled("左クリック: 占有");
+    if (isFrame) ImGui::TextDisabled("(枠: 影響マスなし)");
+    else         ImGui::TextColored(ImVec4(0.3f, 0.8f, 1.0f, 1), "右クリック: 影響");
+    ImGui::TextDisabled("ドラッグ = 塗る");
+    ImGui::TextDisabled("Ctrl+左 = ここをアンカーに");
+    ImGui::TextDisabled("白い枠 = アンカー");
+    ImGui::TextDisabled("(回転の中心、");
+    ImGui::TextDisabled(" つかむ位置)");
+    if (onCell) ImGui::Text("マス (%d, %d)", sc.row, sc.col);
+    else        ImGui::TextDisabled("マス -");
     ImGui::EndGroup();
 }
 
@@ -480,7 +480,7 @@ void ItemShapePanel::DrawShapeTools()
     // ---- 占有マスの雛形 ----
     const auto& presets = Presets();
     m_Preset = std::clamp(m_Preset, 0, (int)presets.size() - 1);
-    ImGui::Text("Occupy preset");
+    ImGui::Text("占有マスのプリセット");
     ImGui::SameLine();
     ImGui::SetNextItemWidth(110.0f);
     if (ImGui::BeginCombo("##preset", presets[m_Preset].name))
@@ -490,7 +490,7 @@ void ItemShapePanel::DrawShapeTools()
         ImGui::EndCombo();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Apply##preset"))
+    if (ImGui::Button("適用##preset"))
     {
         occ = presets[m_Preset].cells;
         infl.erase(std::remove_if(infl.begin(), infl.end(),
@@ -511,7 +511,7 @@ void ItemShapePanel::DrawShapeTools()
             changed = true;
         };
 
-    ImGui::Text("Shift");
+    ImGui::Text("ずらす");
     ImGui::SameLine(); if (ImGui::ArrowButton("##sl", ImGuiDir_Left))  shift(0, -1);
     ImGui::SameLine(); if (ImGui::ArrowButton("##su", ImGuiDir_Up))    shift(-1, 0);
     ImGui::SameLine(); if (ImGui::ArrowButton("##sd", ImGuiDir_Down))  shift(1, 0);
@@ -537,26 +537,26 @@ void ItemShapePanel::DrawShapeTools()
 
     if (!isFrame)
     {
-        ImGui::Text("Influence");
-        ImGui::SameLine(); if (ImGui::Button("Around (4)")) autoInfluence(false);
-        ImGui::SameLine(); if (ImGui::Button("Around (8)")) autoInfluence(true);
-        ImGui::SameLine(); if (ImGui::Button("Clear##infl")) { infl.clear(); changed = true; }
+        ImGui::Text("影響マス");
+        ImGui::SameLine(); if (ImGui::Button("周囲 (4)")) autoInfluence(false);
+        ImGui::SameLine(); if (ImGui::Button("周囲 (8)")) autoInfluence(true);
+        ImGui::SameLine(); if (ImGui::Button("クリア##infl")) { infl.clear(); changed = true; }
     }
 
     // ---- 戻す ----
-    if (ImGui::Button("Revert to code (Items/*.h)"))
+    if (ImGui::Button("コードの形に戻す (Items/*.h)"))
     {
         if (ItemDatabase::GetCodeShape(m_Item, occ, infl)) changed = true;
     }
     ImGui::SameLine();
     ImGui::BeginDisabled(!ItemDataFile::Exists(c->name));
-    if (ImGui::Button("Reload saved file"))
+    if (ImGui::Button("保存ファイルを再読み込み"))
     {
         if (ItemDataFile::LoadShape(c->name, occ, infl))
         {
             ApplyEdit(occ, infl);
             SetUnsaved(m_Item, false);   // ファイルと同じ中身に戻ったので未保存ではない
-            m_Status = "reloaded " + ItemDataFile::PathOf(c->name);
+            m_Status = "再読み込みした: " + ItemDataFile::PathOf(c->name);
         }
     }
     ImGui::EndDisabled();
@@ -568,9 +568,9 @@ void ItemShapePanel::DrawShapeTools()
     c = ItemDatabase::GetCommon(m_Item);
     if (!Has(c->occupyCells, 0, 0))
         ImGui::TextColored(ImVec4(1, 0.7f, 0.3f, 1),
-            "Anchor is not occupied (spellbook grabs the anchor cell)");
+            "アンカーが占有マスになっていない (バックパックではアンカーのマスをつかむ)");
     if (!IsConnected(c->occupyCells))
-        ImGui::TextColored(ImVec4(1, 0.7f, 0.3f, 1), "Occupy cells are not connected");
+        ImGui::TextColored(ImVec4(1, 0.7f, 0.3f, 1), "占有マスがつながっていない");
 }
 
 // ============================================================
@@ -608,16 +608,16 @@ void ItemShapePanel::DrawBench()
     if (!m_Reg.IsValid(m_Caster)) return;
 
     ImGui::SetNextWindowSize(ImVec2(520, 760), ImGuiCond_FirstUseEver);
-    if (!ImGui::Begin("Item Test Bench"))
+    if (!ImGui::Begin("アイテム試し置き###Item Test Bench"))
     {
         ImGui::End();
         return;
     }
 
-    ImGui::TextDisabled("Same path as the game: BackpackLogic -> Aggregate -> WeaponSystem");
+    ImGui::TextDisabled("ゲームと同じ処理: BackpackLogic -> Aggregate -> WeaponSystem");
 
     // ---------- アイテムを選ぶ ----------
-    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "Palette   (rotation %d deg, R = rotate)", m_BenchRot * 90);
+    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "パレット   (回転 %d deg, R = 回す)", m_BenchRot * 90);
     if (ImGui::BeginListBox("##palette", ImVec2(-1, 120)))
     {
         for (ItemID id : ItemDatabase::GetAllIDs())
@@ -629,7 +629,7 @@ void ItemShapePanel::DrawBench()
                 ImGuiColorEditFlags_NoTooltip, ImVec2(12, 12));
             ImGui::SameLine();
             char label[128];
-            snprintf(label, sizeof(label), "%s   [%s]  %zu cell(s)", c->name, CategoryName(c->category),
+            snprintf(label, sizeof(label), "%s   [%s]  %zu マス", c->name, CategoryName(c->category),
                 c->occupyCells.size());
             if (ImGui::Selectable(label, id == m_BenchItem))
                 m_BenchItem = id;
@@ -637,19 +637,19 @@ void ItemShapePanel::DrawBench()
         }
         ImGui::EndListBox();
     }
-    if (ImGui::Button("Rot -")) m_BenchRot = (m_BenchRot + 3) % 4;
+    if (ImGui::Button("回転 -")) m_BenchRot = (m_BenchRot + 3) % 4;
     ImGui::SameLine();
-    if (ImGui::Button("Rot +")) m_BenchRot = (m_BenchRot + 1) % 4;
+    if (ImGui::Button("回転 +")) m_BenchRot = (m_BenchRot + 1) % 4;
 
     // ---------- バックパック ----------
     DrawBenchGrid();
 
     BackpackComponent& bp = Bench();
-    if (ImGui::Button("Fill frames")) FillFrames();
+    if (ImGui::Button("枠で埋める")) FillFrames();
     ImGui::SameLine();
-    if (ImGui::Button("Game start (3x3)")) ResetToGameStart();
+    if (ImGui::Button("ゲーム開始時 (3x3)")) ResetToGameStart();
     ImGui::SameLine();
-    if (ImGui::Button("Clear spells"))
+    if (ImGui::Button("魔法をクリア"))
     {
         bp.items.clear();
         BackpackLogic::RebuildOccupancy(bp);
@@ -658,12 +658,12 @@ void ItemShapePanel::DrawBench()
     if (m_BenchEvicted > 0)
     {
         ImGui::TextColored(ImVec4(1, 0.7f, 0.3f, 1),
-            "%d item(s) returned (shape changed, no longer fit)", m_BenchEvicted);
+            "%d 個のアイテムを戻した (形が変わって入らなくなった)", m_BenchEvicted);
         ImGui::SameLine();
         if (ImGui::SmallButton("OK")) m_BenchEvicted = 0;
     }
 
-    ImGui::Checkbox("Fire at targets (infinite mana)", &m_Fire);
+    ImGui::Checkbox("ターゲットに発射 (MP 無限)", &m_Fire);
 
     // ---------- 集約結果 ----------
     ImGui::Separator();
@@ -759,7 +759,7 @@ void ItemShapePanel::DrawBenchGrid()
             }
         }
 
-        ImGui::SetTooltip("%s\nrot: %d\nR-click: remove",
+        ImGui::SetTooltip("%s\n回転: %d\n右クリック: 外す",
             c ? c->name : "?", src.rotation * 90);
     }
     else if (onCell)
@@ -789,7 +789,7 @@ void ItemShapePanel::DrawBenchGrid()
 // ============================================================
 void ItemShapePanel::DrawBenchResult()
 {
-    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "Aggregate (rebuilds: %d)", m_Aggregate.GetRebuildCount());
+    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "集約結果 (再構築: %d 回)", m_Aggregate.GetRebuildCount());
 
     for (const auto& log : m_Aggregate.GetLog())
     {
@@ -800,14 +800,14 @@ void ItemShapePanel::DrawBenchResult()
             by += n;
         }
         ImGui::BulletText("%s @(%d,%d)  <-  %s", log.sourceName.c_str(), log.row, log.col,
-            by.empty() ? "(none)" : by.c_str());
+            by.empty() ? "（なし）" : by.c_str());
     }
 
     const auto& wand = m_Reg.Get<WandComponent>(m_Caster);
     if (!wand.spells.empty() &&
         ImGui::BeginTable("##spells", 8, ImGuiTableFlags_RowBg | ImGuiTableFlags_Borders))
     {
-        for (const char* h : { "Spell", "count", "spread", "casts", "damage", "speed", "interval", "mana" })
+        for (const char* h : { "魔法", "弾数", "拡散", "詠唱数", "ダメージ", "速度", "間隔", "MP" })
             ImGui::TableSetupColumn(h);
         ImGui::TableHeadersRow();
         for (const auto& s : wand.spells)
@@ -829,7 +829,7 @@ void ItemShapePanel::DrawBenchResult()
     if (!wand.areas.empty() &&
         ImGui::BeginTable("##areas", 7, ImGuiTableFlags_RowBg | ImGuiTableFlags_Borders))
     {
-        for (const char* h : { "Area", "radius", "duration", "tick", "dmg/tick", "interval", "mana" })
+        for (const char* h : { "範囲攻撃", "半径", "持続時間", "tick", "ダメージ/tick", "間隔", "MP" })
             ImGui::TableSetupColumn(h);
         ImGui::TableHeadersRow();
         for (const auto& a : wand.areas)
@@ -848,5 +848,5 @@ void ItemShapePanel::DrawBenchResult()
     }
 
     if (wand.spells.empty() && wand.areas.empty())
-        ImGui::TextDisabled("No attack block placed");
+        ImGui::TextDisabled("攻撃ブロックが置かれていない");
 }

@@ -76,10 +76,10 @@ void StageDirector::UpdateWaves(float runTime, float dt, MobSpawner& mobs)
 
 void StageDirector::DrawWavesImGui(float runTime)
 {
-    ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.4f, 1), "Spawn Waves (surge / lull)");
+    ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.4f, 1), "湧きの波 (押し寄せ / 一息)");
     waves.DrawImGui(runTime);
-    ImGui::DragFloat("Final Warn (s before)", &finalWarnTime, 1.0f, 0.0f, 300.0f);
-    ImGui::DragFloat("Final Warn Spawn x", &finalWarnRateMul, 0.05f, 1.0f, 10.0f);
-    ImGui::DragFloat("Final Spawn Start / s", &finalSpawnRateStart, 0.5f, 0.0f, 200.0f);
-    ImGui::DragFloat("Final Ramp (s)", &finalRampTime, 1.0f, 0.0f, 600.0f);
+    ImGui::DragFloat("最終ウェーブの予告 (何 s 前から)", &finalWarnTime, 1.0f, 0.0f, 300.0f);
+    ImGui::DragFloat("予告中の出現倍率", &finalWarnRateMul, 0.05f, 1.0f, 10.0f);
+    ImGui::DragFloat("最終ウェーブの出現数 開始時 / s", &finalSpawnRateStart, 0.5f, 0.0f, 200.0f);
+    ImGui::DragFloat("最終ウェーブの増加時間 (s)", &finalRampTime, 1.0f, 0.0f, 600.0f);
 }

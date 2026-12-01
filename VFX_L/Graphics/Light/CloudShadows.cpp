@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // CloudShadows.cpp
 // ============================================================
 #include "Graphics/Light/CloudShadows.h"
@@ -59,12 +59,12 @@ void CloudShadows::Clear(Renderer& renderer)
 
 void CloudShadows::DrawImGui()
 {
-    if (!ImGui::CollapsingHeader("Cloud Shadows")) return;
-    ImGui::Checkbox("Enabled##clouds", &m_S.enabled);
-    ImGui::SliderFloat("Strength##clouds", &m_S.strength, 0.0f, 1.0f);
-    ImGui::DragFloat("Size (m)##clouds", &m_S.size, 0.5f, 4.0f, 300.0f);
-    ImGui::SliderFloat("Coverage##clouds", &m_S.coverage, 0.0f, 1.0f);
-    ImGui::SliderFloat("Softness##clouds", &m_S.softness, 0.0f, 0.4f);
-    ImGui::DragFloat("Speed x wind##clouds", &m_S.speedMul, 0.05f, 0.0f, 20.0f);
-    ImGui::Text("offset %.1f, %.1f", m_Offset.x, m_Offset.y);
+    if (!ImGui::CollapsingHeader("雲の影")) return;
+    ImGui::Checkbox("有効##clouds", &m_S.enabled);
+    ImGui::SliderFloat("濃さ##clouds", &m_S.strength, 0.0f, 1.0f);
+    ImGui::DragFloat("サイズ (m)##clouds", &m_S.size, 0.5f, 4.0f, 300.0f);
+    ImGui::SliderFloat("雲の量##clouds", &m_S.coverage, 0.0f, 1.0f);
+    ImGui::SliderFloat("ぼかし##clouds", &m_S.softness, 0.0f, 0.4f);
+    ImGui::DragFloat("風速に対する速度倍率##clouds", &m_S.speedMul, 0.05f, 0.0f, 20.0f);
+    ImGui::Text("オフセット %.1f, %.1f", m_Offset.x, m_Offset.y);
 }

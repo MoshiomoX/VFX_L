@@ -4,6 +4,9 @@
 //   世界の風を配る・突風の風源・報酬の箱 / Boss の門 / 磁石の置き直し・置物の下と袋小路のマスを雑魚用に塞ぐ
 // ============================================================
 #include "Scene/CollisionTestScene.h"
+#include "Swarm/SwarmSystem.h"
+#include "Swarm/SwarmWindSources.h"
+#include "Swarm/SwarmGroundEmit.h"
 #include "Component/TransformComponent.h"
 #include "Component/ColliderComponent.h"
 #include "Component/RigidbodyComponent.h"
@@ -59,9 +62,9 @@ void CollisionTestScene::PushWind()
     m_Grass.SetWind(wind);
     m_ClothChainSystem.wind = wind;
     m_ClothChainSystem.windTime = m_Grass.Time();
-    m_ClothChainSystem.localWind = &m_Swarm.GetLocalWind();   // 竜巻・渦・砂旋・突風にマントも巻かれる
+    m_ClothChainSystem.localWind = &m_Swarm->Wind().Local();   // 竜巻・渦・砂旋・突風にマントも巻かれる
     m_ParticleSystem.SetWind(wind, m_Grass.Time());
-    m_ParticleSystem.SetWindSources(m_Swarm.GetWindSourceSRV());   // 砂旋の風源（煙が周りを回る）
+    m_ParticleSystem.SetWindSources(m_Swarm->Wind().SRV());   // 砂旋の風源（煙が周りを回る）
     m_Debris.SetWind(wind, m_Grass.Time());   // 落ち葉（強い風で舞う）
     m_WindTrees.SetWind(wind, m_Grass.Time());   // 木（草と同じ波）
     m_Clouds.SetBiome((int)m_TerrainConfig.biome);
@@ -86,23 +89,23 @@ void CollisionTestScene::PushWind()
     GroundEmitInput fire;
     CameraBase* cam = GetCamera();
     if (cam && m_GrassFire.FillEmitInput(fire, cam->GetPosition(), m_Grass.GetGroundSRV(), m_Grass.GetHeightSRV()))
-        m_Swarm.SetGrassFire(&fire);
+        m_Swarm->GroundEmit().SetGrassFire(&fire);
     else
-        m_Swarm.SetGrassFire(nullptr);
+        m_Swarm->GroundEmit().SetGrassFire(nullptr);
 
     // 燃えている草は敵を焼く（プレイヤーは傷付かない）。魔法威力が掛かる
     const auto& fs = m_GrassFire.GetSettings();
     float power = 1.0f;
     if (m_Registry.IsValid(m_Player) && m_Registry.Has<PlayerStatsComponent>(m_Player))
         power = m_Registry.Get<PlayerStatsComponent>(m_Player).spellPower;
-    m_Swarm.SetGrassFireDamage(m_GrassFire.GetSRV(), m_GrassFire.MapOrigin(), m_GrassFire.MapSize(),
+    m_Swarm->SetGrassFireDamage(m_GrassFire.GetSRV(), m_GrassFire.MapOrigin(), m_GrassFire.MapSize(),
         fs.fireDps * fs.fireTick * power, fs.fireTick);
-    m_Swarm.SetIceMaps(m_Water.GetIceSRV(), m_Water.GetPondTopSRV());
+    m_Swarm->SetIceMaps(m_Water.GetIceSRV(), m_Water.GetPondTopSRV());
     PushSand();   // 砂漠の砂の面：風・足・陽炎
     PushMiasma(); // 遺跡の瘴気：風・箱の中心
     // 風の格子：プレイヤーの足元を中心に。天気の風の一部で残った風が風下へ流れる
     if (const Vector3* fp = PlayerPos())
-        m_WindGrid.SetCenter(Vector3(fp->x, fp->y - m_Swarm.GetAIParams().centerAboveFeet, fp->z), Vector2(wind.Velocity(m_Grass.Time(), fp->x, fp->z).x, wind.Velocity(m_Grass.Time(), fp->x, fp->z).z));
+        m_WindGrid.SetCenter(Vector3(fp->x, fp->y - m_Swarm->GetAIParams().centerAboveFeet, fp->z), Vector2(wind.Velocity(m_Grass.Time(), fp->x, fp->z).x, wind.Velocity(m_Grass.Time(), fp->x, fp->z).z));
 }
 
 // ============================================================
@@ -112,7 +115,7 @@ void CollisionTestScene::PushWind()
 // ============================================================
 void CollisionTestScene::AddGustWindBurst(const Vector3& pos, const Vector2& dir, float length, float radius, bool self)
 {
-    SwarmSystem::WindBurst b;
+    SwarmWindSources::Burst b;
     const bool hasDir = dir.LengthSquared() > 1e-4f;
     b.pos = hasDir ? pos + Vector3(dir.x, 0.0f, dir.y) * 0.9f : pos;
     // 前へ吹く物の届く距離 = 範囲の半径（突風 3.4m。拡大鏡で広がれば一緒に）
@@ -124,7 +127,7 @@ void CollisionTestScene::AddGustWindBurst(const Vector3& pos, const Vector2& dir
     b.push = hasDir ? 11.0f : 0.0f;
     b.life = 0.8f;
     b.self = self;
-    m_Swarm.AddWindBurst(b);
+    m_Swarm->Wind().AddBurst(b);
 }
 
 void CollisionTestScene::RespawnCrates()
@@ -198,7 +201,7 @@ void CollisionTestScene::BlockPropCells()
             m_PropBlocks.push_back(std::move(b));
         };
     for (Entity e : m_Stage.GetPortalPillars()) block(e);
-    m_Swarm.RefreshWalkable(m_Grid);
+    m_Swarm->RefreshWalkable(m_Grid);
 }
 
 // ============================================================
@@ -213,8 +216,8 @@ void CollisionTestScene::BuildClimbMap()
     if (GetEnvironmentVariableA("VFXL_NO_CLIMB", env, sizeof(env)) > 0)
     {
         m_Grid.ClearClimb();
-        m_Swarm.GetKindParams().climbSpeed = 0.0f;
-        m_Swarm.GetFlowField().allowClimb = false;
+        m_Swarm->GetKindParams().climbSpeed = 0.0f;
+        m_Swarm->GetFlowField().allowClimb = false;
         std::cout << "[Climb] disabled (VFXL_NO_CLIMB)" << std::endl;
         return;
     }
@@ -267,5 +270,5 @@ void CollisionTestScene::UpdatePropBlocks()
         it = m_PropBlocks.erase(it);
         changed = true;
     }
-    if (changed) m_Swarm.RefreshWalkable(m_Grid);
+    if (changed) m_Swarm->RefreshWalkable(m_Grid);
 }

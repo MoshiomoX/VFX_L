@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // IceSpikeField.cpp
 // ============================================================
 #include "ECS/System/IceSpikeField.h"
@@ -187,31 +187,31 @@ void IceSpikeField::Submit(VFXMeshRenderer& renderer)
 
 void IceSpikeField::DrawImGui()
 {
-    ImGui::Checkbox("Enabled##icespike", &enabled);
-    ImGui::Text("Active spikes: %d", ActiveCount());
-    ImGui::DragFloat("Start gap (m)", &startGap, 0.01f, 0.0f, 3.0f);
-    ImGui::DragFloat("Spacing (m)", &spacing, 0.01f, 0.1f, 3.0f);
-    ImGui::DragFloat("Side min (m)", &sideMin, 0.01f, 0.0f, 3.0f);
-    ImGui::DragFloat("Side max (m)", &sideMax, 0.01f, 0.0f, 3.0f);
-    ImGui::DragFloat("Wave speed (m/s)", &waveSpeed, 0.5f, 1.0f, 100.0f);
-    ImGui::DragFloat("Height min (m)", &heightMin, 0.01f, 0.1f, 4.0f);
-    ImGui::DragFloat("Height max (m)", &heightMax, 0.01f, 0.1f, 4.0f);
-    ImGui::DragFloat("Far height x", &growFar, 0.01f, 0.5f, 3.0f);
-    ImGui::DragFloat("Tilt (deg)", &tiltDeg, 0.5f, -60.0f, 60.0f);
-    ImGui::DragFloat("Tilt jitter (deg)", &tiltJitterDeg, 0.5f, 0.0f, 45.0f);
-    ImGui::DragFloat("Max step (m)", &maxStep, 0.05f, 0.0f, 10.0f);
-    ImGui::DragFloat("Fan row step (m)", &fanRowStep, 0.01f, 0.1f, 3.0f);
-    ImGui::DragFloat("Fan side spacing (m)", &fanSideSpacing, 0.01f, 0.1f, 3.0f);
-    ImGui::DragFloat("Fan far height x", &fanGrowFar, 0.01f, 0.5f, 3.0f);
-    ImGui::DragFloat("Rise (s)", &riseTime, 0.005f, 0.01f, 1.0f);
-    ImGui::DragFloat("Hold (s)", &holdTime, 0.01f, 0.0f, 5.0f);
-    ImGui::DragFloat("Sink (s)", &sinkTime, 0.01f, 0.01f, 2.0f);
-    ImGui::DragFloat("Bury (m)", &sink, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Overshoot", &overshoot, 0.01f, 0.0f, 1.0f);
-    ImGui::ColorEdit3("Color (linear)", &color.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
-    ImGui::SliderFloat("Alpha", &alpha, 0.0f, 1.0f);
-    ImGui::DragFloat("Intensity", &intensity, 0.01f, 0.0f, 4.0f);
-    ImGui::SliderFloat("Shade", &shade, 0.0f, 1.0f);
-    ImGui::Checkbox("Toon glass bands", &toon);
-    if (ImGui::Button("Clear##icespike")) Clear();
+    ImGui::Checkbox("有効##icespike", &enabled);
+    ImGui::Text("出ている氷の刺: %d", ActiveCount());
+    ImGui::DragFloat("開始位置の間隔 (m)", &startGap, 0.01f, 0.0f, 3.0f);
+    ImGui::DragFloat("刺の間隔 (m)", &spacing, 0.01f, 0.1f, 3.0f);
+    ImGui::DragFloat("左右のずれ 最小 (m)", &sideMin, 0.01f, 0.0f, 3.0f);
+    ImGui::DragFloat("左右のずれ 最大 (m)", &sideMax, 0.01f, 0.0f, 3.0f);
+    ImGui::DragFloat("伝わる速度 (m/s)", &waveSpeed, 0.5f, 1.0f, 100.0f);
+    ImGui::DragFloat("高さ 最小 (m)", &heightMin, 0.01f, 0.1f, 4.0f);
+    ImGui::DragFloat("高さ 最大 (m)", &heightMax, 0.01f, 0.1f, 4.0f);
+    ImGui::DragFloat("遠くの高さ倍率", &growFar, 0.01f, 0.5f, 3.0f);
+    ImGui::DragFloat("傾き (deg)", &tiltDeg, 0.5f, -60.0f, 60.0f);
+    ImGui::DragFloat("傾きのばらつき (deg)", &tiltJitterDeg, 0.5f, 0.0f, 45.0f);
+    ImGui::DragFloat("最大段差 (m)", &maxStep, 0.05f, 0.0f, 10.0f);
+    ImGui::DragFloat("扇形: 列の間隔 (m)", &fanRowStep, 0.01f, 0.1f, 3.0f);
+    ImGui::DragFloat("扇形: 横の間隔 (m)", &fanSideSpacing, 0.01f, 0.1f, 3.0f);
+    ImGui::DragFloat("扇形: 遠くの高さ倍率", &fanGrowFar, 0.01f, 0.5f, 3.0f);
+    ImGui::DragFloat("せり上がり (s)", &riseTime, 0.005f, 0.01f, 1.0f);
+    ImGui::DragFloat("維持 (s)", &holdTime, 0.01f, 0.0f, 5.0f);
+    ImGui::DragFloat("沈む時間 (s)", &sinkTime, 0.01f, 0.01f, 2.0f);
+    ImGui::DragFloat("埋まる深さ (m)", &sink, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("オーバーシュート", &overshoot, 0.01f, 0.0f, 1.0f);
+    ImGui::ColorEdit3("色 (リニア)", &color.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
+    ImGui::SliderFloat("アルファ", &alpha, 0.0f, 1.0f);
+    ImGui::DragFloat("強度", &intensity, 0.01f, 0.0f, 4.0f);
+    ImGui::SliderFloat("陰影", &shade, 0.0f, 1.0f);
+    ImGui::Checkbox("トゥーンのガラス帯", &toon);
+    if (ImGui::Button("クリア##icespike")) Clear();
 }

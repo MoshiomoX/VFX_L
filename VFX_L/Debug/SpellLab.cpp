@@ -257,7 +257,7 @@ void SpellLab::SpawnTargets(Registry& reg, Entity player, SwarmSystem& swarm, co
         put(0.0f, 8.0f, Swarm::kEnemyKindMob);
         put(-1.5f, 9.0f, Swarm::kEnemyKindMob);
         put(1.5f, 9.0f, Swarm::kEnemyKindMob);
-        snprintf(m_Message, sizeof(m_Message), "3 targets ahead");
+        snprintf(m_Message, sizeof(m_Message), "正面に的を 3 体");
         break;
     case 1:   // 周り 7m の輪に 12 体（範囲魔法・連鎖の見比べ用）
         for (int i = 0; i < 12; ++i)
@@ -265,45 +265,45 @@ void SpellLab::SpawnTargets(Registry& reg, Entity player, SwarmSystem& swarm, co
             const float a = (float)i / 12.0f * DirectX::XM_2PI;
             put(std::sin(a) * 7.0f, std::cos(a) * 7.0f, Swarm::kEnemyKindMob);
         }
-        snprintf(m_Message, sizeof(m_Message), "ring of 12");
+        snprintf(m_Message, sizeof(m_Message), "周りに 12 体の輪");
         break;
-    case 2: put(0.0f, 9.0f, Swarm::kEnemyKindElite); snprintf(m_Message, sizeof(m_Message), "elite"); break;
-    case 3: put(0.0f, 11.0f, Swarm::kEnemyKindBoss); snprintf(m_Message, sizeof(m_Message), "boss"); break;
+    case 2: put(0.0f, 9.0f, Swarm::kEnemyKindElite); snprintf(m_Message, sizeof(m_Message), "エリート"); break;
+    case 3: put(0.0f, 11.0f, Swarm::kEnemyKindBoss); snprintf(m_Message, sizeof(m_Message), "ボス"); break;
     default: break;
     }
 }
 
 void SpellLab::DrawImGui(Registry& reg, Entity player, SwarmSystem& swarm, MobSpawner& mobs, const GridWorld& grid)
 {
-    if (!ImGui::CollapsingHeader("Spell Lab")) return;
+    if (!ImGui::CollapsingHeader("魔法の実験場##Spell Lab")) return;
     bool on = m_Enabled;
-    if (ImGui::Checkbox("Lab Mode (no spawns, invincible, infinite MP, no level-ups)", &on))
+    if (ImGui::Checkbox("実験モード (出現なし、無敵、MP 無限、レベルアップなし)##Lab Mode", &on))
         SetEnabled(reg, player, swarm, mobs, on);
     if (m_Enabled && reg.Has<BackpackComponent>(player) && reg.Has<SpellbookComponent>(player))
     {
-        if (ImGui::Button("Fill 9x9 with frames")) FillFrames(reg, player);
+        if (ImGui::Button("9x9 を設置枠で埋める##Fill 9x9 with frames")) FillFrames(reg, player);
         ImGui::SameLine();
-        if (ImGui::Button("All items into chest")) FillChest(reg, player);
+        if (ImGui::Button("全アイテムを木箱へ##All items into chest")) FillChest(reg, player);
         // ランダムに組む（トレーニングのメニューと同じ。ここは中身 = 全部、8 個固定）
-        if (ImGui::Button("Random backpack (all, 8)"))
+        if (ImGui::Button("ランダムなバックパック (全種、8 個)##Random backpack (all, 8)"))
         {
             RandomBuild(reg, player, 2, 8);
-            snprintf(m_Message, sizeof(m_Message), "random build: %d items placed", (int)reg.Get<BackpackComponent>(player).items.size());
+            snprintf(m_Message, sizeof(m_Message), "ランダム構成: %d 個を配置", (int)reg.Get<BackpackComponent>(player).items.size());
         }
         ImGui::SameLine();
-        if (ImGui::Button("Clear backpack")) snprintf(m_Message, sizeof(m_Message), "cleared %d items", ClearBackpack(reg, player));
+        if (ImGui::Button("バックパックを空にする##Clear backpack")) snprintf(m_Message, sizeof(m_Message), "%d 個を取り外した", ClearBackpack(reg, player));
         // 的（実験場シーンではトレーニングのメニューから。こちらは普通の戦闘の実験モード用）
         ImGui::SetNextItemWidth(110.0f);
-        ImGui::InputFloat("Target HP", &m_TargetHp, 0.0f, 0.0f, "%.0f");
-        if (ImGui::Button("3 ahead")) SpawnTargets(reg, player, swarm, grid, 0, m_TargetHp);
+        ImGui::InputFloat("的の HP##Target HP", &m_TargetHp, 0.0f, 0.0f, "%.0f");
+        if (ImGui::Button("正面に 3 体##3 ahead")) SpawnTargets(reg, player, swarm, grid, 0, m_TargetHp);
         ImGui::SameLine();
-        if (ImGui::Button("Ring of 12")) SpawnTargets(reg, player, swarm, grid, 1, m_TargetHp);
+        if (ImGui::Button("12 体の輪##Ring of 12")) SpawnTargets(reg, player, swarm, grid, 1, m_TargetHp);
         ImGui::SameLine();
-        if (ImGui::Button("Elite")) SpawnTargets(reg, player, swarm, grid, 2, m_TargetHp);
+        if (ImGui::Button("エリート##Elite")) SpawnTargets(reg, player, swarm, grid, 2, m_TargetHp);
         ImGui::SameLine();
-        if (ImGui::Button("Boss (static)")) SpawnTargets(reg, player, swarm, grid, 3, m_TargetHp);
+        if (ImGui::Button("ボス (静止)##Boss (static)")) SpawnTargets(reg, player, swarm, grid, 3, m_TargetHp);
         ImGui::SameLine();
-        if (ImGui::Button("Kill all")) { swarm.KillAll(); snprintf(m_Message, sizeof(m_Message), "killed all"); }
+        if (ImGui::Button("全滅させる##Kill all")) { swarm.KillAll(); snprintf(m_Message, sizeof(m_Message), "全滅させた"); }
         if (m_Message[0]) ImGui::TextDisabled("%s", m_Message);
     }
     DrawBody(reg, player);
@@ -313,10 +313,10 @@ void SpellLab::DrawWindow(Registry& reg, Entity player)
 {
     ImGui::SetNextWindowPos(ImVec2(10.0f, 40.0f), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSize(ImVec2(560.0f, 520.0f), ImGuiCond_FirstUseEver);
-    if (ImGui::Begin("Spell Lab (F7)"))
+    if (ImGui::Begin("魔法の実験場 (F7)###Spell Lab (F7)"))
     {
-        ImGui::TextDisabled("Flat field, no spawns, invincible, infinite MP, no level-ups.");
-        ImGui::TextDisabled("Targets / swarms / boss / items: the in-game Training menu (T or pad RB).");
+        ImGui::TextDisabled("平らなフィールド、出現なし、無敵、MP 無限、レベルアップなし。");
+        ImGui::TextDisabled("的 / 群れ / ボス / アイテム: ゲーム内のトレーニングメニュー (T またはパッド RB)。");
         DrawBody(reg, player);
     }
     ImGui::End();
@@ -326,10 +326,10 @@ void SpellLab::DrawBody(Registry& reg, Entity player)
 {
     if (!reg.IsValid(player) || !reg.Has<BackpackComponent>(player) || !reg.Has<WandComponent>(player))
     {
-        ImGui::TextDisabled("(no player)");
+        ImGui::TextDisabled("(プレイヤーなし)");
         return;
     }
-    ImGui::SeparatorText("Aggregated wand");
+    ImGui::SeparatorText("集約後の杖");
     DrawStats(reg, player);
 }
 
@@ -338,17 +338,17 @@ void SpellLab::DrawStats(Registry& reg, Entity player)
     const auto& bp = reg.Get<BackpackComponent>(player);
     const auto& wand = reg.Get<WandComponent>(player);
 
-    ImGui::Text("%d items placed: %d projectile spells, %d area spells",
+    ImGui::Text("配置済み %d 個: 弾の魔法 %d、範囲攻撃の魔法 %d",
         (int)bp.items.size(), (int)wand.spells.size(), (int)wand.areas.size());
     if (ImGui::BeginTable("##lab_spells", 7, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit))
     {
-        ImGui::TableSetupColumn("spell");
-        ImGui::TableSetupColumn("interval");
+        ImGui::TableSetupColumn("魔法");
+        ImGui::TableSetupColumn("間隔");
         ImGui::TableSetupColumn("MP");
-        ImGui::TableSetupColumn("damage");
-        ImGui::TableSetupColumn("radius");
-        ImGui::TableSetupColumn("count");
-        ImGui::TableSetupColumn("trigger");
+        ImGui::TableSetupColumn("ダメージ");
+        ImGui::TableSetupColumn("半径");
+        ImGui::TableSetupColumn("回数");
+        ImGui::TableSetupColumn("誘発");
         ImGui::TableHeadersRow();
         for (const SpellStats& s : wand.spells)
         {
@@ -361,12 +361,12 @@ void SpellLab::DrawStats(Registry& reg, Entity player)
             ImGui::TableNextColumn(); ImGui::Text("%.3f", s.radius);
             ImGui::TableNextColumn(); ImGui::Text("%d", s.castCount);
             ImGui::TableNextColumn();
-            if (s.storeUnit >= 0) ImGui::Text("stored in orb unit %d", s.storeUnit);
-            else if (s.triggered) ImGui::TextUnformatted("advanced (armed)");
+            if (s.storeUnit >= 0) ImGui::Text("水晶玉 %d に貯蔵", s.storeUnit);
+            else if (s.triggered) ImGui::TextUnformatted("上級魔法 (誘発待ち)");
             else if (s.triggerMask)
             {
                 // 消えた所で連鎖する上級魔法の名前
-                char buf[160] = "drives:";
+                char buf[160] = "誘発先:";
                 for (int k = 0; k < 16; ++k)
                     if (((s.triggerMask >> k) & 1u) && k < (int)wand.spells.size())
                     {
@@ -387,15 +387,15 @@ void SpellLab::DrawStats(Registry& reg, Entity player)
         {
             const ItemCommon* ic = ItemDatabase::GetCommon(a.id);
             ImGui::TableNextRow();
-            ImGui::TableNextColumn(); ImGui::Text("%s (area)", ic ? ic->name : "?");
+            ImGui::TableNextColumn(); ImGui::Text("%s (範囲攻撃)", ic ? ic->name : "?");
             ImGui::TableNextColumn(); ImGui::Text("%.2f", a.castInterval);
             ImGui::TableNextColumn(); ImGui::Text("%.1f", a.manaCost);
             ImGui::TableNextColumn(); ImGui::Text("%.1f /%.2fs x%.1fs", a.damagePerTick, a.tickInterval, a.duration);
             ImGui::TableNextColumn(); ImGui::Text("%.2f", a.radius);
             ImGui::TableNextColumn(); ImGui::TextUnformatted("-");
             ImGui::TableNextColumn();
-            if (a.storeUnit >= 0) ImGui::Text("stored in orb unit %d", a.storeUnit);
-            else ImGui::TextUnformatted(a.triggered ? "advanced (armed)" : "-");
+            if (a.storeUnit >= 0) ImGui::Text("水晶玉 %d に貯蔵", a.storeUnit);
+            else ImGui::TextUnformatted(a.triggered ? "上級魔法 (誘発待ち)" : "-");
         }
         ImGui::EndTable();
     }
@@ -403,7 +403,7 @@ void SpellLab::DrawStats(Registry& reg, Entity player)
     for (size_t u = 0; u < wand.orbs.size(); ++u)
     {
         const OrbUnitStats& o = wand.orbs[u];
-        ImGui::Text("orb unit %d: %d stored, %d orbs x %.1fs every %.1fs, color (%.2f %.2f %.2f)",
+        ImGui::Text("水晶玉 %d: 貯蔵 %d 個、光球 %d 個 x %.1fs、%.1fs ごと、色 (%.2f %.2f %.2f)",
             (int)u, o.storedCount, o.maxOrbs, o.orbLife, o.orbInterval, o.color.x, o.color.y, o.color.z);
     }
 }

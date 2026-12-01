@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // VFXTextureRef.cpp
 // ============================================================
 #include "VFX_Editor/VFXTextureRef.h"
@@ -42,20 +42,20 @@ bool NoiseRecipe::OnImGui()
     bool changed = false;
     const char* names[] = { "Perlin", "Worley", "FBM" };
     int t = (int)type;
-    if (ImGui::Combo("Type", &t, names, 3)) { type = (Type)t; changed = true; }
+    if (ImGui::Combo("種類", &t, names, 3)) { type = (Type)t; changed = true; }
 
     const char* sizes[] = { "64", "128", "256", "512" };
     int sIdx = (size <= 64) ? 0 : (size <= 128) ? 1 : (size <= 256) ? 2 : 3;
-    if (ImGui::Combo("Size", &sIdx, sizes, 4)) { size = 64 << sIdx; changed = true; }
+    if (ImGui::Combo("サイズ", &sIdx, sizes, 4)) { size = 64 << sIdx; changed = true; }
 
-    changed |= ImGui::DragInt("Frequency", &frequency, 1, 1, 64);
+    changed |= ImGui::DragInt("周波数", &frequency, 1, 1, 64);
     if (type == Type::FBM)
     {
-        changed |= ImGui::DragInt("Octaves", &octaves, 1, 1, 8);
-        changed |= ImGui::DragFloat("Persistence", &persistence, 0.01f, 0.1f, 1.0f);
+        changed |= ImGui::DragInt("オクターブ数", &octaves, 1, 1, 8);
+        changed |= ImGui::DragFloat("持続度 (Persistence)", &persistence, 0.01f, 0.1f, 1.0f);
     }
     int seedI = (int)seed;
-    if (ImGui::DragInt("Seed", &seedI, 1, 0, 100000)) { seed = (uint32_t)seedI; changed = true; }
+    if (ImGui::DragInt("シード", &seedI, 1, 0, 100000)) { seed = (uint32_t)seedI; changed = true; }
     return changed;
 }
 
@@ -101,12 +101,12 @@ bool VFXTextureRef::OnImGui(const char* label, const char* dir)
     ImGui::PushID(label);
 
     ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "%s", label);
-    const char* srcNames[] = { "None", "File", "Generated" };
+    const char* srcNames[] = { "なし", "ファイル", "生成" };
     int s = (int)source;
-    if (ImGui::Combo("Source", &s, srcNames, 3)) { source = (Source)s; changed = true; }
+    if (ImGui::Combo("ソース", &s, srcNames, 3)) { source = (Source)s; changed = true; }
 
     if (source == Source::File)
-        changed |= VFXFileList::Combo("File", dir, { ".png", ".jpg", ".dds", ".tga" }, file);
+        changed |= VFXFileList::Combo("ファイル", dir, { ".png", ".jpg", ".dds", ".tga" }, file);
     else if (source == Source::Generated)
         changed |= recipe.OnImGui();
 

@@ -11,6 +11,7 @@
 // 20 秒 `lifesteal done`
 // ============================================================
 #include "Debug/AutoTest/AutoTestCommon.h"
+#include "Swarm/SwarmReadback.h"
 
 #include <Windows.h>
 
@@ -83,7 +84,7 @@ void AutoTestLifesteal::Run()
         cam.SetPitch(28.0f);
         cam.avoidOcclusion = false;
         cam.SnapToTarget();
-        m_Swarm.ConsumeLifesteal();
+        m_Swarm.Readback().ConsumeLifesteal();
         AutoTestLog("lifesteal start");
         m_AutoStep = 1;
     }

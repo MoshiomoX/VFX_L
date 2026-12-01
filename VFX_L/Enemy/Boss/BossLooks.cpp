@@ -8,6 +8,7 @@
 // 色と共通の小物と宣言 = BossLooksCommon.h。ここに残るのは岩の巨人と Apply（Boss 毎に飾りを挿げ替える所）
 // ============================================================
 #include "Enemy/Boss/BossLooks.h"
+#include "Swarm/SwarmListLooks.h"
 #include "Enemy/Boss/BossLooksCommon.h"
 #include "Swarm/SwarmSystem.h"
 #include "Graphics/Model/Model.h"
@@ -130,7 +131,7 @@ void BossLooks::Apply(BossType type, ID3D11Device* device, SwarmSystem& swarm)
     const Model* model = modelRef.get();
     if (!model || !device)
     {
-        swarm.SetBossLook(nullptr, {});
+        swarm.ListLooks().SetBoss(nullptr, {});
         return;
     }
 
@@ -139,11 +140,11 @@ void BossLooks::Apply(BossType type, ID3D11Device* device, SwarmSystem& swarm)
     std::cout << "[BossLooks] " << BossTypeName(type) << ": head " << head.index << " torso " << torso.index
         << " arms " << armA.index << "," << armB.index << std::endl;
 
-    std::vector<SwarmSystem::BossDecoration> decos;
+    std::vector<Swarm::BossDecoration> decos;
     auto add = [&](std::shared_ptr<Model> m, uint32_t part, float orbit = 0.0f)
         {
             if (!m) return;
-            SwarmSystem::BossDecoration d;
+            Swarm::BossDecoration d;
             d.model = std::move(m);
             d.part = part;
             d.orbitSpeed = orbit;
@@ -155,8 +156,8 @@ void BossLooks::Apply(BossType type, ID3D11Device* device, SwarmSystem& swarm)
         if (torso.Valid()) add(BuildTorso(device, torso), (uint32_t)torso.index);
         if (armA.Valid()) add(BuildArm(device, armA, swarm.GetPartPivot((uint32_t)armA.index), 11u), (uint32_t)armA.index);
         if (armB.Valid()) add(BuildArm(device, armB, swarm.GetPartPivot((uint32_t)armB.index), 23u), (uint32_t)armB.index);
-        add(BuildOrbitRocks(device, *model), SwarmSystem::kDecoOrbit, 0.55f);
-        swarm.SetBossLook(ResourceManager::Get().LoadTexture(Res::Tex::BossSandGuardianAlbedo), std::move(decos));
+        add(BuildOrbitRocks(device, *model), Swarm::kDecoOrbit, 0.55f);
+        swarm.ListLooks().SetBoss(ResourceManager::Get().LoadTexture(Res::Tex::BossSandGuardianAlbedo), std::move(decos));
         return;
     }
     if (type == BossType::Stag)
@@ -169,7 +170,7 @@ void BossLooks::Apply(BossType type, ID3D11Device* device, SwarmSystem& swarm)
             const bool front = i < 2;
             const float sx = (i & 1) ? 1.0f : -1.0f;
             const Vec3 hinge(sx * 0.21f, 0.32f, front ? 0.40f : -0.52f);
-            SwarmSystem::BossDecoration d;
+            Swarm::BossDecoration d;
             d.model = BuildStagLeg(device, hinge, front);
             d.part = torsoPart;
             d.leg = true;
@@ -179,7 +180,7 @@ void BossLooks::Apply(BossType type, ID3D11Device* device, SwarmSystem& swarm)
             if (d.model) decos.push_back(std::move(d));
         }
         {
-            SwarmSystem::BossDecoration d;
+            Swarm::BossDecoration d;
             const Vec3 hinge(0.0f, 0.42f, 0.50f);   // 首の付け根（胸の上）
             d.model = BuildStagHead(device, hinge);
             d.part = torsoPart;
@@ -188,7 +189,7 @@ void BossLooks::Apply(BossType type, ID3D11Device* device, SwarmSystem& swarm)
             d.flap = { h.x, h.y, h.z, 0.9f };   // 突進 / 殴りの時に頭を前へ下げる角度（rad）
             if (d.model) decos.push_back(std::move(d));
         }
-        swarm.SetBossLook(nullptr, std::move(decos), true);   // 方块人の体は描かない
+        swarm.ListLooks().SetBoss(nullptr, std::move(decos), true);   // 方块人の体は描かない
         return;
     }
     if (type == BossType::Scorpion)
@@ -203,7 +204,7 @@ void BossLooks::Apply(BossType type, ID3D11Device* device, SwarmSystem& swarm)
             {
                 const float sx = (float)side;
                 const Vec3 root(sx * 0.48f, -0.62f, zs[i]);
-                SwarmSystem::BossDecoration d;
+                Swarm::BossDecoration d;
                 d.model = BuildScorpionLeg(device, root, sx);
                 d.part = torsoPart;
                 d.insectLeg = true;
@@ -215,7 +216,7 @@ void BossLooks::Apply(BossType type, ID3D11Device* device, SwarmSystem& swarm)
         add(BuildScorpionClaw(device, -1.0f), torsoPart);
         add(BuildScorpionClaw(device, 1.0f), torsoPart);
         {
-            SwarmSystem::BossDecoration d;
+            Swarm::BossDecoration d;
             const Vec3 hinge(0.0f, -0.45f, -0.70f);
             d.model = BuildScorpionTail(device, hinge);
             d.part = torsoPart;
@@ -223,7 +224,7 @@ void BossLooks::Apply(BossType type, ID3D11Device* device, SwarmSystem& swarm)
             d.flap = { hinge.x, hinge.y, hinge.z, 1.1f };   // w = 刺す時に前へ振る角度（rad）
             if (d.model) decos.push_back(std::move(d));
         }
-        swarm.SetBossLook(nullptr, std::move(decos), true);   // 方块人の体は描かない
+        swarm.ListLooks().SetBoss(nullptr, std::move(decos), true);   // 方块人の体は描かない
         return;
     }
     if (type == BossType::StoneBeast)
@@ -237,7 +238,7 @@ void BossLooks::Apply(BossType type, ID3D11Device* device, SwarmSystem& swarm)
         {
             const bool front = i < 2;
             const float sx = (i & 1) ? 1.0f : -1.0f;
-            SwarmSystem::BossDecoration d;
+            Swarm::BossDecoration d;
             d.model = BuildBeastLeg(device, i);
             d.part = torsoPart;
             d.leg = true;
@@ -249,7 +250,7 @@ void BossLooks::Apply(BossType type, ID3D11Device* device, SwarmSystem& swarm)
         auto addHinged = [&](std::shared_ptr<Model> m, const Vec3& hinge, float swing)
             {
                 if (!m) return;
-                SwarmSystem::BossDecoration d;
+                Swarm::BossDecoration d;
                 d.model = std::move(m);
                 d.part = torsoPart;
                 d.tail = true;
@@ -261,14 +262,14 @@ void BossLooks::Apply(BossType type, ID3D11Device* device, SwarmSystem& swarm)
         for (int i = 0; i < 2; ++i)
         {
             const float sx = i ? 1.0f : -1.0f;
-            SwarmSystem::BossDecoration d;
+            Swarm::BossDecoration d;
             d.model = BuildBeastWing(device, sx);
             d.part = torsoPart;
             const Vec3 h = BeastWingRoot(sx);
             d.flap = { h.x, h.y, h.z, sx };   // w = +1 右の翼 / -1 左の翼
             if (d.model) decos.push_back(std::move(d));
         }
-        swarm.SetBossLook(nullptr, std::move(decos), true);   // 方块人の体は描かない
+        swarm.ListLooks().SetBoss(nullptr, std::move(decos), true);   // 方块人の体は描かない
         return;
     }
     if (type == BossType::BoneKing)
@@ -279,7 +280,7 @@ void BossLooks::Apply(BossType type, ID3D11Device* device, SwarmSystem& swarm)
         auto addFloating = [&](std::shared_ptr<Model> m, const DirectX::SimpleMath::Vector4& flap, const DirectX::SimpleMath::Vector4& elbow)
             {
                 if (!m) return;
-                SwarmSystem::BossDecoration d;
+                Swarm::BossDecoration d;
                 d.model = std::move(m);
                 d.part = torsoPart;
                 d.floating = true;
@@ -295,7 +296,7 @@ void BossLooks::Apply(BossType type, ID3D11Device* device, SwarmSystem& swarm)
             const Vec3 el = KingElbow(sx);
             addFloating(BuildKingArm(device, sx), { sh.x, sh.y, sh.z, -1.4f }, { el.x, el.y, el.z, -1.0f });
         }
-        swarm.SetBossLook(nullptr, std::move(decos), true);   // 方块人の体は描かない
+        swarm.ListLooks().SetBoss(nullptr, std::move(decos), true);   // 方块人の体は描かない
         return;
     }    if (type == BossType::Djinn)
     {
@@ -305,7 +306,7 @@ void BossLooks::Apply(BossType type, ID3D11Device* device, SwarmSystem& swarm)
         auto addFloating = [&](std::shared_ptr<Model> m, const DirectX::SimpleMath::Vector4& flap)
             {
                 if (!m) return;
-                SwarmSystem::BossDecoration d;
+                Swarm::BossDecoration d;
                 d.model = std::move(m);
                 d.part = torsoPart;
                 d.floating = true;
@@ -320,9 +321,9 @@ void BossLooks::Apply(BossType type, ID3D11Device* device, SwarmSystem& swarm)
             const Vec3 sh = DjinnShoulder(sx);
             addFloating(BuildDjinnArm(device, sx), { sh.x, sh.y, sh.z, kArmRaise });
         }
-        add(BuildDjinnTail(device), SwarmSystem::kDecoOrbit, 2.6f);
-        add(BuildDjinnRing(device), SwarmSystem::kDecoOrbit, -1.3f);
-        swarm.SetBossLook(nullptr, std::move(decos), true);   // 方块人の体は描かない
+        add(BuildDjinnTail(device), Swarm::kDecoOrbit, 2.6f);
+        add(BuildDjinnRing(device), Swarm::kDecoOrbit, -1.3f);
+        swarm.ListLooks().SetBoss(nullptr, std::move(decos), true);   // 方块人の体は描かない
         return;
     }
     if (type == BossType::Werewolf)
@@ -337,7 +338,7 @@ void BossLooks::Apply(BossType type, ID3D11Device* device, SwarmSystem& swarm)
         auto addHunched = [&](std::shared_ptr<Model> m)
             {
                 if (!m) return;
-                SwarmSystem::BossDecoration d;
+                Swarm::BossDecoration d;
                 d.model = std::move(m);
                 d.part = torsoPart;
                 d.hunch = kHunch;
@@ -351,7 +352,7 @@ void BossLooks::Apply(BossType type, ID3D11Device* device, SwarmSystem& swarm)
             const float sx = i ? 1.0f : -1.0f;
             {
                 // 脚（猫背にしない）：股で振る + 膝
-                SwarmSystem::BossDecoration d;
+                Swarm::BossDecoration d;
                 d.model = BuildWolfLeg(device, sx);
                 d.part = torsoPart;
                 d.leg = true;
@@ -362,7 +363,7 @@ void BossLooks::Apply(BossType type, ID3D11Device* device, SwarmSystem& swarm)
             }
             {
                 // 腕：肩で振る（同じ側の脚と逆の位相）。猫背は VS が肩で戻して真下へ垂らす
-                SwarmSystem::BossDecoration d;
+                Swarm::BossDecoration d;
                 d.model = BuildWolfArm(device, sx);
                 d.part = torsoPart;
                 d.leg = true;
@@ -373,7 +374,7 @@ void BossLooks::Apply(BossType type, ID3D11Device* device, SwarmSystem& swarm)
                 if (d.model) decos.push_back(std::move(d));
             }
         }
-        swarm.SetBossLook(nullptr, std::move(decos), true);   // 方块人の体は描かない
+        swarm.ListLooks().SetBoss(nullptr, std::move(decos), true);   // 方块人の体は描かない
         return;
     }
     if (type == BossType::CryptKnight)
@@ -385,7 +386,7 @@ void BossLooks::Apply(BossType type, ID3D11Device* device, SwarmSystem& swarm)
         if (torso.Valid()) add(BuildKnightTorso(device, torso), (uint32_t)torso.index);
         if (armR.Valid()) add(BuildKnightSwordArm(device, armR, swarm.GetPartPivot((uint32_t)armR.index)), (uint32_t)armR.index);
         if (armL.Valid()) add(BuildKnightChainArm(device, armL, swarm.GetPartPivot((uint32_t)armL.index)), (uint32_t)armL.index);
-        swarm.SetBossLook(ResourceManager::Get().LoadTexture(Res::Tex::RuinsArmorAlbedo), std::move(decos));
+        swarm.ListLooks().SetBoss(ResourceManager::Get().LoadTexture(Res::Tex::RuinsArmorAlbedo), std::move(decos));
         return;
     }
     // 岩の巨人（草原。遺跡 2・3 面目の Boss を作るまではそれらもこれ）
@@ -393,5 +394,5 @@ void BossLooks::Apply(BossType type, ID3D11Device* device, SwarmSystem& swarm)
     if (torso.Valid()) add(BuildStoneTorso(device, torso), (uint32_t)torso.index);
     if (armA.Valid()) add(BuildStoneArm(device, armA, swarm.GetPartPivot((uint32_t)armA.index), 41u), (uint32_t)armA.index);
     if (armB.Valid()) add(BuildStoneArm(device, armB, swarm.GetPartPivot((uint32_t)armB.index), 43u), (uint32_t)armB.index);
-    swarm.SetBossLook(ResourceManager::Get().LoadTexture(Res::Tex::BossStoneGiantAlbedo), std::move(decos));
+    swarm.ListLooks().SetBoss(ResourceManager::Get().LoadTexture(Res::Tex::BossStoneGiantAlbedo), std::move(decos));
 }

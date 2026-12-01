@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // VFXMeshEntry.cpp
 // ============================================================
 #include "VFX_Editor/VFXMeshEntry.h"
@@ -158,59 +158,59 @@ bool VFXMeshEntry::GetEdgeFilterParams(EdgeFilterParams& out) const
 // ============================================================
 void VFXMeshEntry::OnImGui()
 {
-    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "Model");
-    if (VFXFileList::Combo("Mesh", kMeshDir, { ".fbx", ".obj", ".gltf", ".glb" }, modelPath))
+    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "モデル");
+    if (VFXFileList::Combo("メッシュ", kMeshDir, { ".fbx", ".obj", ".gltf", ".glb" }, modelPath))
         LoadModel();
     if (!m_Model && !modelPath.empty())
-        ImGui::TextColored(ImVec4(1, 0.4f, 0.4f, 1), "load failed");
-    if (modelPath == "@sphere") ImGui::TextDisabled("built-in sphere");
-    if (ImGui::SmallButton("Use built-in sphere")) { modelPath = "@sphere"; LoadModel(); }
-    ImGui::SliderFloat("Shade (sphere look)", &shade, 0.0f, 1.0f);
-    ImGui::Checkbox("Use model color (vertex color)", &vertexColor);
-    if (ImGui::IsItemHovered()) ImGui::SetTooltip("Untextured FBX bake their material color into the vertex color. Turn off to get exactly the tint.");
+        ImGui::TextColored(ImVec4(1, 0.4f, 0.4f, 1), "読み込み失敗");
+    if (modelPath == "@sphere") ImGui::TextDisabled("組み込みの球");
+    if (ImGui::SmallButton("組み込みの球を使う")) { modelPath = "@sphere"; LoadModel(); }
+    ImGui::SliderFloat("陰影（球らしく見せる）", &shade, 0.0f, 1.0f);
+    ImGui::Checkbox("モデルの色を使う（頂点カラー）", &vertexColor);
+    if (ImGui::IsItemHovered()) ImGui::SetTooltip("テクスチャの無い FBX はマテリアルの色が頂点カラーに焼き込まれている。オフにすると色味だけがそのまま出る。");
     ImGui::Separator();
 
-    mainTex.OnImGui("Main", kTexDir);
-    noiseTex.OnImGui("Noise", kTexDir);
-    maskTex.OnImGui("Mask", kTexDir);
+    mainTex.OnImGui("メイン", kTexDir);
+    noiseTex.OnImGui("ノイズ", kTexDir);
+    maskTex.OnImGui("マスク", kTexDir);
     ImGui::Separator();
 
-    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "Transform");
-    ImGui::DragFloat3("Offset", &offset.x, 0.05f);
-    ImGui::DragFloat3("Rotation", &rotationDeg.x, 1.0f);
-    ImGui::DragFloat3("Rot Speed", &rotSpeedDeg.x, 1.0f);
-    ImGui::DragFloat3("Scale Start", &scaleStart.x, 0.01f);
-    ImGui::DragFloat3("Scale End", &scaleEnd.x, 0.01f);
+    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "トランスフォーム");
+    ImGui::DragFloat3("オフセット", &offset.x, 0.05f);
+    ImGui::DragFloat3("回転", &rotationDeg.x, 1.0f);
+    ImGui::DragFloat3("回転速度", &rotSpeedDeg.x, 1.0f);
+    ImGui::DragFloat3("開始スケール", &scaleStart.x, 0.01f);
+    ImGui::DragFloat3("終了スケール", &scaleEnd.x, 0.01f);
     ImGui::Separator();
 
-    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "Look");
-    ImGui::ColorEdit4("Tint", &tint.x);
-    ImGui::DragFloat("Alpha Start", &alphaStart, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Alpha End", &alphaEnd, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Intensity", &intensity, 0.05f, 0.0f, 20.0f);
-    const char* blendNames[] = { "Additive", "Alpha" };
-    ImGui::Combo("Blend", &blend, blendNames, 2);
-    ImGui::Checkbox("Two Sided", &twoSided);
+    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "見た目");
+    ImGui::ColorEdit4("色味", &tint.x);
+    ImGui::DragFloat("開始時の不透明度", &alphaStart, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("終了時の不透明度", &alphaEnd, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("強度", &intensity, 0.05f, 0.0f, 20.0f);
+    const char* blendNames[] = { "加算", "アルファ" };
+    ImGui::Combo("ブレンド", &blend, blendNames, 2);
+    ImGui::Checkbox("両面描画", &twoSided);
     ImGui::Separator();
 
     ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "UV");
-    ImGui::DragFloat2("Main Tiling", &mainTiling.x, 0.05f);
-    ImGui::DragFloat2("Main Scroll", &mainScroll.x, 0.01f);
-    ImGui::DragFloat2("Noise Tiling", &noiseTiling.x, 0.05f);
-    ImGui::DragFloat2("Noise Scroll", &noiseScroll.x, 0.01f);
-    ImGui::DragFloat("Distortion", &distortion, 0.005f, 0.0f, 1.0f);
+    ImGui::DragFloat2("メインのタイリング", &mainTiling.x, 0.05f);
+    ImGui::DragFloat2("メインのスクロール", &mainScroll.x, 0.01f);
+    ImGui::DragFloat2("ノイズのタイリング", &noiseTiling.x, 0.05f);
+    ImGui::DragFloat2("ノイズのスクロール", &noiseScroll.x, 0.01f);
+    ImGui::DragFloat("歪み", &distortion, 0.005f, 0.0f, 1.0f);
     ImGui::Separator();
 
-    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "Dissolve");
-    ImGui::Checkbox("Enabled", &dissolveEnabled);
+    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "ディゾルブ");
+    ImGui::Checkbox("有効", &dissolveEnabled);
     if (dissolveEnabled)
     {
-        ImGui::DragFloat("Threshold Start", &dissolveStart, 0.01f, 0.0f, 1.0f);
-        ImGui::DragFloat("Threshold End", &dissolveEnd, 0.01f, 0.0f, 1.0f);
-        ImGui::DragFloat("Edge Width", &dissolveEdge, 0.005f, 0.0f, 0.5f);
-        ImGui::ColorEdit4("Edge Color", &dissolveEdgeColor.x);
+        ImGui::DragFloat("開始時のしきい値", &dissolveStart, 0.01f, 0.0f, 1.0f);
+        ImGui::DragFloat("終了時のしきい値", &dissolveEnd, 0.01f, 0.0f, 1.0f);
+        ImGui::DragFloat("ふちの幅", &dissolveEdge, 0.005f, 0.0f, 0.5f);
+        ImGui::ColorEdit4("ふちの色", &dissolveEdgeColor.x);
         if (!noiseTex.IsValid())
-            ImGui::TextColored(ImVec4(1, 0.7f, 0.3f, 1), "needs a Noise texture");
+            ImGui::TextColored(ImVec4(1, 0.7f, 0.3f, 1), "ノイズのテクスチャが必要");
     }
 }
 

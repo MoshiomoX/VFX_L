@@ -3,6 +3,10 @@
 // 固定ステップ以外の dispatch：パーティクル発射・Sprite・液面の追跡・死骸・ダメージ数字・点光源の収集。
 // ============================================================
 #include "Swarm/SwarmSystem.h"
+#include "Swarm/SwarmListLooks.h"
+#include "Swarm/SwarmWindSources.h"
+#include "Swarm/SwarmOrbLooks.h"
+#include "Swarm/SwarmGroundEmit.h"
 #include "Graphics/Shader/ComputeShader.h"
 #include "Particle/GPUParticleSystem.h"
 #include "Graphics/Shader/VertexShader.h"
@@ -94,40 +98,48 @@ void SwarmSystem::DispatchEmit(float dt, float totalTime)
             m_AreaEmitCS->UnbindUAVs(m_Context);
         }
 
-        // ---- 燃えている草（GrassFireField）。予約は上に続けて積む ----
-        DispatchFireEmit(dt, totalTime);
-        // ---- 砂旋の足元の砂埃 ----
-        DispatchTornadoEmit(dt, totalTime);
+        // ---- 燃えている草・陽炎・舞う砂・砂旋の足元の砂埃。予約は上に続けて積む ----
+        SwarmGroundEmit::DispatchInputs gin;
+        gin.recipes = m_VFX.GetRecipeSRV();
+        gin.emitters = m_VFX.GetEmitterSRV();
+        gin.particles = m_Particles;
+        gin.emitBudget = m_EmitBudgetUAV.Get();
+        gin.enemies = m_EnemySRV.Get();
+        gin.enemyStates = m_EnemyStateSRV.Get();
+        gin.enemyExtra = m_EnemyExtraSRV.Get();
+        gin.footY = -(m_CachedAICB.enemyRadius + m_CachedAICB.enemyCapsuleHalf);
+        gin.footRadius = m_CachedAICB.enemyRadius * m_CachedKindCB.tornadoScale;
+        m_GroundEmit->Dispatch(m_Context, gin, dt, totalTime);
     }
     // ---- 局所の風源の表（砂旋 + CPU の風源 → 草・落ち葉・粒子）----
-    DispatchWindSources(dt);
-    CopyWindSourcesForCPU();   // 出来た表を CPU へ写す（読むのは 2〜3 フレーム後）
+    {
+        SwarmWindSources::DispatchInputs win;
+        win.enemies = m_EnemySRV.Get();
+        win.enemyStates = m_EnemyStateSRV.Get();
+        win.enemyExtra = m_EnemyExtraSRV.Get();
+        win.areas = m_AreaSRV.Get();
+        win.areaStates = m_AreaStateSRV.Get();
+        win.footY = -(m_CachedAICB.enemyRadius + m_CachedAICB.enemyCapsuleHalf);
+        win.hitRadius = m_CachedAICB.enemyRadius * m_CachedKindCB.tornadoScale;
+        m_Wind->Dispatch(m_Context, win, dt);   // 出来た表は CPU へも写す（読むのは 2〜3 フレーム後）
+    }
     // 風の格子：今作った風源の表をモーターにして 1 歩（草・落ち葉・粒子などはこの後で読む）
-    if (WindGrid* grid = WindGrid::Current()) grid->Step(m_WindSourceSRV.Get(), dt);
+    if (WindGrid* grid = WindGrid::Current()) grid->Step(m_Wind->SRV(), dt);
 
     // ---- 吸い寄せ中の経験値オーブの尾 ----
     // 弾・範囲の後に回す：空きが足りない時に削られるのは見た目だけのこちら
-    if (canEmit && m_OrbEmitCS && orbLook.trail && m_OrbTrailVfx != 0)
+    if (canEmit)
     {
-        OrbEmitCB ecb = { m_OrbTrailVfx, orbLook.trailMinSpeed, {} };
-        m_OrbEmitCS->WriteBuffer(m_Context, 0, &gcb);
-        m_OrbEmitCS->WriteBuffer(m_Context, 2, &m_CachedFrameCB);
-        m_OrbEmitCS->WriteBuffer(m_Context, 3, &ecb);
-        m_OrbEmitCS->Bind(m_Context);
-        m_OrbEmitCS->SetSRV(m_Context, "orbs", m_OrbSRV.Get());
-        m_OrbEmitCS->SetSRV(m_Context, "orbStates", m_OrbStateSRV.Get());
-        m_OrbEmitCS->SetSRV(m_Context, "recipes", m_VFX.GetRecipeSRV());
-        m_OrbEmitCS->SetSRV(m_Context, "emitters", m_VFX.GetEmitterSRV());
-        m_OrbEmitCS->SetSRV(m_Context, "deadCount", m_Particles->GetDeadCountSRV());
-        m_OrbEmitCS->SetUAV(m_Context, "particles", m_Particles->GetParticleUAV());
-        m_OrbEmitCS->SetUAV(m_Context, "deadList", m_Particles->GetDeadListUAV(), (UINT)-1);
-        m_OrbEmitCS->SetUAV(m_Context, "emitBudget", m_EmitBudgetUAV.Get());
-        m_OrbEmitCS->BindUAVs(m_Context);
-
-        m_Context->Dispatch((Swarm::kMaxOrbs + 255) / 256, 1, 1);
-
-        m_OrbEmitCS->UnbindSRVs(m_Context);
-        m_OrbEmitCS->UnbindUAVs(m_Context);
+        SwarmOrbLooks::EmitInputs oin;
+        oin.global = &gcb;
+        oin.frame = &m_CachedFrameCB;
+        oin.orbs = m_OrbSRV.Get();
+        oin.orbStates = m_OrbStateSRV.Get();
+        oin.recipes = m_VFX.GetRecipeSRV();
+        oin.emitters = m_VFX.GetEmitterSRV();
+        oin.particles = m_Particles;
+        oin.emitBudget = m_EmitBudgetUAV.Get();
+        m_OrbLooks->DispatchTrail(m_Context, oin);
     }
 
     DispatchSprites(dt);
@@ -192,61 +204,6 @@ void SwarmSystem::DispatchAreaTrack()
     m_AreaTrackCS->UnbindUAVs(m_Context);
 }
 
-// ============================================================
-// 死んだ敵の砕け散り
-// 1) 敵の槽 1 つに 1 スレッド：前フレームは生きていて今は死んでいる槽 = 死んだ。最後の位置・向き・種類を
-//    尸の環へ書き、足元に土煙の範囲を出す（切っている間も「前の生死」だけは追う）
-// 2) 環の枠 1 つに 1 スレッド：まだ砕けている物を見た目毎の一覧へ → 各 submesh の InstanceCount
-// ============================================================
-void SwarmSystem::DispatchCorpses()
-{
-    if (!m_CorpseTrackCS || !m_CorpseListCS) return;
-
-    CorpseTrackCB tcb = { m_AnimClock, corpse.enabled ? 1u : 0u, corpse.deathArea, 0u };
-    m_CorpseTrackCS->WriteBuffer(m_Context, 0, &m_CachedFrameCB);   // プレイヤーの位置（飛ばす向き）・槽の数
-    m_CorpseTrackCS->WriteBuffer(m_Context, 4, &tcb);
-    m_CorpseTrackCS->WriteBuffer(m_Context, 5, &m_CachedKindCB);   // ガーゴイルの飛ぶ高さ（空中で死んでも地面から砕ける）
-    m_CorpseTrackCS->Bind(m_Context);
-    m_CorpseTrackCS->SetSRV(m_Context, "enemies", m_EnemySRV.Get());
-    m_CorpseTrackCS->SetSRV(m_Context, "enemyStates", m_EnemyStateSRV.Get());
-    m_CorpseTrackCS->SetSRV(m_Context, "enemyExtra", m_EnemyExtraSRV.Get());
-    m_CorpseTrackCS->SetSRV(m_Context, "areaDefs", m_AreaDefSRV.Get());
-    m_CorpseTrackCS->SetUAV(m_Context, "prevAlive", m_EnemyPrevAliveUAV.Get());
-    m_CorpseTrackCS->SetUAV(m_Context, "corpses", m_CorpseUAV.Get());
-    m_CorpseTrackCS->SetUAV(m_Context, "corpseHead", m_CorpseHeadUAV.Get());
-    m_CorpseTrackCS->SetUAV(m_Context, "areas", m_AreaUAV.Get());
-    m_CorpseTrackCS->SetUAV(m_Context, "areaStates", m_AreaStateUAV.Get());
-    m_CorpseTrackCS->SetUAV(m_Context, "enemyEvents", m_EnemyEventUAV.Get());   // スプリッター・呪いの鎧（1 回目）が死んだ所
-    m_CorpseTrackCS->BindUAVs(m_Context);
-    m_Context->Dispatch((Swarm::kMaxEnemies + 255) / 256, 1, 1);
-    m_CorpseTrackCS->UnbindSRVs(m_Context);
-    m_CorpseTrackCS->UnbindUAVs(m_Context);
-
-    if (m_CorpseDrawArgs[0].empty()) return;   // 敵の網がまだ無い
-    CorpseListCB lcb = { m_AnimClock, corpse.life, { 0.0f, 0.0f } };
-    m_CorpseListCS->WriteBuffer(m_Context, 4, &lcb);
-    m_CorpseListCS->Bind(m_Context);
-    m_CorpseListCS->SetSRV(m_Context, "corpses", m_CorpseSRV.Get());
-    m_CorpseListCS->SetUAV(m_Context, "mobCorpses", m_CorpseListUAV[Swarm::kDrawListMob].Get(), 0);
-    m_CorpseListCS->SetUAV(m_Context, "bomberCorpses", m_CorpseListUAV[Swarm::kDrawListBomber].Get(), 0);
-    m_CorpseListCS->SetUAV(m_Context, "ghostCorpses", m_CorpseListUAV[Swarm::kDrawListGhost].Get(), 0);
-    m_CorpseListCS->SetUAV(m_Context, "splitterCorpses", m_CorpseListUAV[Swarm::kDrawListSplitter].Get(), 0);
-    m_CorpseListCS->SetUAV(m_Context, "bruteCorpses", m_CorpseListUAV[Swarm::kDrawListBrute].Get(), 0);
-    m_CorpseListCS->SetUAV(m_Context, "chargerCorpses", m_CorpseListUAV[Swarm::kDrawListCharger].Get(), 0);
-    m_CorpseListCS->SetUAV(m_Context, "shieldCorpses", m_CorpseListUAV[Swarm::kDrawListShield].Get(), 0);
-    m_CorpseListCS->SetUAV(m_Context, "burrowerCorpses", m_CorpseListUAV[Swarm::kDrawListBurrower].Get(), 0);
-    m_CorpseListCS->BindUAVs(m_Context);
-    m_Context->Dispatch((Swarm::kMaxCorpses + 63) / 64, 1, 1);
-    m_CorpseListCS->UnbindSRVs(m_Context);
-    m_CorpseListCS->UnbindUAVs(m_Context);
-    DispatchCorpseList2(&lcb);   // Boss・砂嵐の術師・突撃爆弾兵・遺跡の敵（自分の皮で砕ける）
-    DispatchCorpseList3(&lcb);   // 面の固定エリート
-
-    for (uint32_t k = 0; k < Swarm::kEnemyKinds; ++k)
-        for (auto& args : m_CorpseDrawArgs[k])
-            if (args) m_Context->CopyStructureCount(args.Get(), sizeof(uint32_t) * 1, m_CorpseListUAV[k].Get());
-    CopyCorpseDecoCounts();
-}
 
 // ============================================================
 // ダメージの数字。槽毎に hp の減りを溜め、merge 秒で 1 件にして環へ。死んだ槽は残りを「倒した」で出す

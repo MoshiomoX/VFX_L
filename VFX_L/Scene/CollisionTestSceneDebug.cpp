@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // CollisionTestSceneDebug.cpp
 // CollisionTestScene の ImGui パネル・デバッグ描画・TEMP-TEST の自動テスト。
 // 本体（初期化・毎フレームの流れ・描画）は CollisionTestScene.cpp。
@@ -6,6 +6,8 @@
 // FeedbackVFXSystem / SceneLighting / MobSpawner / StressTestTools）
 // ============================================================
 #include "Scene/CollisionTestScene.h"
+#include "Swarm/SwarmSystem.h"
+#include "Swarm/SwarmWindSources.h"
 #include "Debug/AutoTest/BattleAutoTest.h"   // TEMP-TEST
 #include "Core/DevUI.h"
 #include "Audio/AudioSystem.h"
@@ -61,8 +63,8 @@ void CollisionTestScene::DrawDebugUI()
         fin.grid = &m_Grid;
         fin.wind = &m_Weather.Wind();
         fin.windTime = m_Grass.Time();
-        fin.local = &m_Swarm.GetLocalWind();
-        fin.swarm = &m_Swarm;
+        fin.local = &m_Swarm->Wind().Local();
+        fin.swarm = m_Swarm.get();
         fin.dt = m_GameUI.ShouldPauseGame() ? 0.0f : ImGui::GetIO().DeltaTime;   // 止まっている間は群れを読み直さない
         m_FlowDebug.Draw(fin);
     }
@@ -71,28 +73,28 @@ void CollisionTestScene::DrawDebugUI()
     // 太陽の目印・シーン光源のギズモ（バックパック・レベルアップ・呪文書を開いている間はギズモを出さない）
     m_Lighting.DrawMarkers(PlayerPos(), m_Grid, GetCamera(), !m_GameUI.ShouldPauseGame());
 
-    ImGui::Begin("Game Test");
+    ImGui::Begin("ゲームテスト###Game Test");
     ImGui::SameLine();
-    ImGui::Checkbox("Swarm Debug", &m_ShowSwarmDebug);
-    ImGui::Checkbox("Mesh", &m_ShowMesh);
+    ImGui::Checkbox("雑魚の群れのデバッグ表示##Swarm Debug", &m_ShowSwarmDebug);
+    ImGui::Checkbox("メッシュ##Mesh", &m_ShowMesh);
     ImGui::SameLine();
     ImGui::SameLine();
-    ImGui::Checkbox("Particle", &m_ShowParticle);
+    ImGui::Checkbox("パーティクル##Particle", &m_ShowParticle);
     ImGui::SameLine();
-    ImGui::Checkbox("Collider", &m_ShowWireframe);
+    ImGui::Checkbox("コライダー##Collider", &m_ShowWireframe);
     ImGui::SameLine();
-    ImGui::Checkbox("Wand Debug", &m_ShowWandDebug);
+    ImGui::Checkbox("杖のデバッグ表示##Wand Debug", &m_ShowWandDebug);
     ImGui::SameLine();
-    ImGui::Checkbox("Grid", &m_ShowGridDebug);
+    ImGui::Checkbox("グリッド##Grid", &m_ShowGridDebug);
     ImGui::SameLine();
-    if (ImGui::Button("End Run -> Result")) EndRun();   // リザルト画面の確認用
+    if (ImGui::Button("ランを終了 -> リザルト##End Run -> Result")) EndRun();   // リザルト画面の確認用
     ImGui::Separator();
 
     DrawPlayerPanel();
     DrawWandPanel();
     m_GameUI.DrawDebugUI(m_Registry, m_Player, m_BackpackAggregate);
-    m_Stress.DrawImGui(m_Swarm, m_CollisionSystem, m_ParticleSystem);
-    if (!m_LabScene) m_SpellLab.DrawImGui(m_Registry, m_Player, m_Swarm, m_Mobs, m_Grid);   // 実験場では独立した窓（下）
+    m_Stress.DrawImGui(*m_Swarm, m_CollisionSystem, m_ParticleSystem);
+    if (!m_LabScene) m_SpellLab.DrawImGui(m_Registry, m_Player, *m_Swarm, m_Mobs, m_Grid);   // 実験場では独立した窓（下）
     DrawSwarmPanel();
     DrawItemDatabasePanel();
     DrawTerrainPanel();
@@ -114,7 +116,7 @@ void CollisionTestScene::DrawDebugUI()
         m_Pickups.DrawImGui(m_Registry, m_Grid, *pp);
     m_Feedback.DrawImGui(m_Registry, m_Player);
     m_PlayerVFX.DrawImGui();          // プレイヤーの動きのエフェクト（詠唱の光・土煙・着地・尾・被弾の閃き）
-    if (ImGui::Begin("Spell FX (CPU)"))   // 魔法の CPU 側の見た目（アイススパイクの氷のトゲ）
+    if (ImGui::Begin("魔法のエフェクト (CPU)###Spell FX (CPU)"))   // 魔法の CPU 側の見た目（アイススパイクの氷のトゲ）
     {
         // Test cast はプレイヤーの足元から体の向きへ 8m
         Vector3 pos = Vector3::Zero, dir = Vector3::UnitZ;
@@ -132,9 +134,9 @@ void CollisionTestScene::DrawDebugUI()
     m_Lighting.DrawImGui(PlayerPos());   // 末尾にトゥーンの陰影（Toon Shading）
     m_Clouds.DrawImGui();
     m_Weather.DrawImGui();               // 時刻・天候の出来事（Drive Lighting が入っていると Lighting の手調整は毎フレーム戻る）
-    if (ImGui::CollapsingHeader("Toon Outline"))   // トゥーンのアウトライン
+    if (ImGui::CollapsingHeader("トゥーンのアウトライン##Toon Outline"))   // トゥーンのアウトライン
         m_Outline.DrawImGui();
-    if (ImGui::CollapsingHeader("Ambient Occlusion (SSAO)"))
+    if (ImGui::CollapsingHeader("アンビエントオクルージョン (SSAO)##Ambient Occlusion (SSAO)"))
         m_AmbientOcclusion.DrawImGui();
     m_Shadows.DrawImGui();
     FrameProfiler::Get().DrawImGui();
@@ -180,12 +182,12 @@ void CollisionTestScene::DrawGameplayDebug()
 // ============================================================
 void CollisionTestScene::DrawEnemiesPanel()
 {
-    if (!ImGui::CollapsingHeader("Enemies", ImGuiTreeNodeFlags_DefaultOpen))
+    if (!ImGui::CollapsingHeader("敵##Enemies", ImGuiTreeNodeFlags_DefaultOpen))
         return;
 
-    m_Mobs.DrawImGui(m_Swarm);
+    m_Mobs.DrawImGui(*m_Swarm);
     ImGui::Separator();
-    m_Stage.DrawImGui(m_Swarm, m_RunTime);
+    m_Stage.DrawImGui(*m_Swarm, m_RunTime);
     m_BossAttacks.DrawImGui();
     {
         // 面の固定エリート：A / B をアフィックス付きで呼ぶ・調整値
@@ -194,12 +196,12 @@ void CollisionTestScene::DrawEnemiesPanel()
         m_StageElites.DrawImGui(spawn, affixes);
         if (spawn >= 0)
             if (const Vector3* pp = PlayerPos())
-                m_StageElites.Spawn(m_Grid, m_Swarm, *pp, spawn == 1, affixes, m_Stage.eliteHp * m_Mobs.GetHpMul(), 10.0f, 14.0f);
+                m_StageElites.Spawn(m_Grid, *m_Swarm, *pp, spawn == 1, affixes, m_Stage.eliteHp * m_Mobs.GetHpMul(), 10.0f, 14.0f);
     }
     ImGui::Separator();
 
     // GPU 側を全消し。counter は残るので kills (total) は減らない
-    if (ImGui::Button("Kill All (GPU)")) m_Swarm.KillAll();
+    if (ImGui::Button("全滅させる (GPU)##Kill All (GPU)")) m_Swarm->KillAll();
 }
 
 // ============================================================
@@ -298,82 +300,82 @@ void CollisionTestScene::DrawWandDebug()
 // ============================================================
 void CollisionTestScene::DrawBloomPanel()
 {
-    if (!ImGui::CollapsingHeader("Bloom (Post Process)"))
+    if (!ImGui::CollapsingHeader("Bloom (ポストプロセス)##Bloom (Post Process)"))
         return;
 
     auto& bp = Application::Get().GetGraphics().GetBloomParams();
 
     // ---- 有効 / 無効 ----
-    ImGui::Checkbox("Enabled", &bp.enabled);
+    ImGui::Checkbox("有効##bloomEnabled", &bp.enabled);
     ImGui::SameLine();
-    if (ImGui::SmallButton("Reset"))
+    if (ImGui::SmallButton("リセット##bloomReset"))
         bp = BloomParams{};   // ヘッダの既定値へ戻す
 
     // ---- 抽出（BloomCS の prefilter）----
-    ImGui::SeparatorText("Extract");
-    ImGui::DragFloat("Threshold", &bp.threshold, 0.01f, 0.0f, 4.0f, "%.2f");
-    ImGui::SetItemTooltip("HDR 1.0 = white. Only brightness above this goes into bloom");
-    ImGui::DragFloat("Knee", &bp.knee, 0.01f, 0.0f, 1.0f, "%.2f");
-    ImGui::SetItemTooltip("Soft range below the threshold. 0 = hard cut");
+    ImGui::SeparatorText("抽出");
+    ImGui::DragFloat("しきい値##Threshold", &bp.threshold, 0.01f, 0.0f, 4.0f, "%.2f");
+    ImGui::SetItemTooltip("HDR 1.0 = 白。これより明るい分だけが Bloom になる");
+    ImGui::DragFloat("ニー##Knee", &bp.knee, 0.01f, 0.0f, 1.0f, "%.2f");
+    ImGui::SetItemTooltip("しきい値の手前のなだらかな幅。0 = きっぱり切る");
 
     // ---- 合成（CompositePS）----
-    ImGui::SeparatorText("Composite");
-    ImGui::DragFloat("Intensity", &bp.intensity, 0.01f, 0.0f, 5.0f, "%.2f");
-    ImGui::SetItemTooltip("scene + bloom * Intensity. 0 looks the same as disabled");
-    ImGui::DragFloat("Exposure", &bp.exposure, 0.01f, 0.1f, 8.0f, "%.2f");
-    ImGui::SetItemTooltip("Whole-screen brightness multiplier (applied after bloom is added)");
-    ImGui::Checkbox("Tonemap (ACES)", &bp.tonemap);
+    ImGui::SeparatorText("合成");
+    ImGui::DragFloat("強度##bloomIntensity", &bp.intensity, 0.01f, 0.0f, 5.0f, "%.2f");
+    ImGui::SetItemTooltip("シーン + Bloom * 強度。0 だと無効と同じ見た目");
+    ImGui::DragFloat("露出##bloomExposure", &bp.exposure, 0.01f, 0.1f, 8.0f, "%.2f");
+    ImGui::SetItemTooltip("画面全体の明るさの倍率（Bloom を足した後にかかる）");
+    ImGui::Checkbox("トーンマップ (ACES)##Tonemap (ACES)", &bp.tonemap);
     ImGui::SameLine();
-    ImGui::Checkbox("Gamma", &bp.gamma);
+    ImGui::Checkbox("ガンマ##Gamma", &bp.gamma);
     ImGui::SameLine();
     ImGui::SetNextItemWidth(90.0f);
-    ImGui::DragFloat("Gamma Exp", &bp.gammaExp, 0.01f, 1.0f, 3.0f, "%.2f");   // 2.2 = sRGB 相当
+    ImGui::DragFloat("ガンマ値##Gamma Exp", &bp.gammaExp, 0.01f, 1.0f, 3.0f, "%.2f");   // 2.2 = sRGB 相当
     // 画面の歪み（風の空気の揺らぎ。粒子の distort が書いたずれ × この倍率）
     auto& dp = Application::Get().GetGraphics().GetDistortion();
     ImGui::Separator();
-    ImGui::Checkbox("Distortion (wind refraction)", &dp.enabled);
-    ImGui::DragFloat("Distortion Strength", &dp.strength, 0.01f, 0.0f, 4.0f, "%.2f");
+    ImGui::Checkbox("画面の歪み (風の屈折)##Distortion (wind refraction)", &dp.enabled);
+    ImGui::DragFloat("歪みの強さ##Distortion Strength", &dp.strength, 0.01f, 0.0f, 4.0f, "%.2f");
 
     // ---- 調整用の当たり値 ----
-    ImGui::SeparatorText("Presets");
-    if (ImGui::Button("Off"))
+    ImGui::SeparatorText("プリセット");
+    if (ImGui::Button("オフ##bloomOff"))
     {
         bp.enabled = false;
     }
     ImGui::SameLine();
-    if (ImGui::Button("Soft"))
+    if (ImGui::Button("弱め##bloomSoft"))
     {
         bp.enabled = true;
         bp.threshold = 1.2f; bp.knee = 0.6f; bp.intensity = 0.5f;
     }
     ImGui::SameLine();
-    if (ImGui::Button("Default"))
+    if (ImGui::Button("既定##bloomDefault"))
     {
         bp.enabled = true;
         bp.threshold = 1.0f; bp.knee = 0.5f; bp.intensity = 0.8f;
     }
     ImGui::SameLine();
-    if (ImGui::Button("Strong"))
+    if (ImGui::Button("強め##bloomStrong"))
     {
         bp.enabled = true;
         bp.threshold = 0.7f; bp.knee = 0.5f; bp.intensity = 1.6f;
     }
     ImGui::SameLine();
-    if (ImGui::Button("Isolate"))
+    if (ImGui::Button("Bloom だけ##bloomIsolate"))
     {
         // bloom だけを見る：閾値 0 で全部拾い、露出を落として bloom の形を確認する
         bp.enabled = true;
         bp.threshold = 0.0f; bp.knee = 0.0f; bp.intensity = 3.0f; bp.exposure = 0.3f;
     }
-    ImGui::TextDisabled("Presets set Threshold / Knee / Intensity (Isolate also drops Exposure).");
+    ImGui::TextDisabled("プリセットはしきい値 / ニー / 強度を設定する（「Bloom だけ」は露出も下げる）。");
 
     // ---- 現状の要約 ----
-    ImGui::SeparatorText("State");
-    ImGui::Text("Pipeline : resolve -> %s -> composite(%s%s)",
-        bp.enabled ? "BloomCS x9 (prefilter + 4 down + 4 up)" : "(bloom skipped)",
-        bp.tonemap ? "ACES" : "linear",
-        bp.gamma ? ", gamma" : "");
-    ImGui::Text("Effective bloom gain : %.2f", bp.enabled ? bp.intensity * bp.exposure : 0.0f);
+    ImGui::SeparatorText("現状");
+    ImGui::Text("処理の流れ : resolve -> %s -> composite(%s%s)",
+        bp.enabled ? "BloomCS x9 (prefilter + 縮小 4 + 拡大 4)" : "(Bloom なし)",
+        bp.tonemap ? "ACES" : "リニア",
+        bp.gamma ? ", ガンマ" : "");
+    ImGui::Text("実際の Bloom の倍率 : %.2f", bp.enabled ? bp.intensity * bp.exposure : 0.0f);
 }
 
 // ============================================================

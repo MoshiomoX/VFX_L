@@ -128,7 +128,7 @@ public:
     void SetTorches(const std::vector<DirectX::SimpleMath::Vector3>& torches, float time);
 
     // 描画の中、群れの Flush の後に 1 歩。areas / areaStates = SwarmSystem、recipeHeat = GrassFireField::GetHeatSRV、
-    // windSources = SwarmSystem::GetWindSourceSRV、height = GrassRenderer::GetHeightSRV（GridWorld の高さ）
+    // windSources = SwarmSystem::Wind().SRV()、height = GrassRenderer::GetHeightSRV（GridWorld の高さ）
     void Step(ID3D11ShaderResourceView* areas, ID3D11ShaderResourceView* areaStates, ID3D11ShaderResourceView* recipeHeat,
         ID3D11ShaderResourceView* windSources, ID3D11ShaderResourceView* height, ID3D11ShaderResourceView* sandState = nullptr);
     // 不透明な物の後。深度を読むので DSV を外して描き、元に戻す

@@ -9,6 +9,8 @@
 //   video_ending 締め：見本の背嚢 + 群れを大きく回り込む。UI なし
 // ============================================================
 #include "Debug/AutoTest/VideoShot.h"
+#include "Swarm/SwarmGroundMarks.h"
+#include "Swarm/SwarmEnemyOverlay.h"
 #include "Enemy/Spawn/MobSpawner.h"
 
 namespace
@@ -31,7 +33,7 @@ namespace
             StopSpawning();
             BuildShowcase();
             SetCasting(true);
-            m_Swarm.hpBar.enabled = false;
+            m_Swarm.EnemyOverlay().hpBar.enabled = false;
             SpawnRing(PlayerPos(), prewarm, 6.0f, spawnMax, Swarm::kEnemyKindMob, enemyHp, enemySpeedMul);
         }
         void TickFight(float t, float dt)
@@ -108,7 +110,7 @@ namespace
             PlaceRuneFor(ItemID::SplitRune, meteor);   // 輪になって落ちる
             bp.dirty = true;
             SetCasting(true);
-            m_Swarm.dropRing.enabled = true;
+            m_Swarm.GroundMarks().dropRing.enabled = true;
             SpawnRing(PlayerPos(), 60, 8.0f, 17.0f, Swarm::kEnemyKindMob, 30.0f, 0.55f, 0.0f, 38.0f);
             recStart = 1.8f;
             recEnd = 10.5f;
@@ -184,7 +186,7 @@ namespace
             StopSpawning();
             BuildShowcase();
             SetCasting(true);
-            m_Swarm.hpBar.enabled = false;
+            m_Swarm.EnemyOverlay().hpBar.enabled = false;
             auto& d = m_Mobs.Director();
             d.enabled = true;
             d.spawnCap = 4000;

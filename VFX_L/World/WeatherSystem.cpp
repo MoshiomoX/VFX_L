@@ -1,11 +1,13 @@
-// ============================================================
+﻿// ============================================================
 // WeatherSystem.cpp
 // ============================================================
 #include "World/WeatherSystem.h"
+#include "Swarm/SwarmEnemyOverlay.h"
 #include "World/StageConfig.h"
 #include "Swarm/AreaVFXPlayer.h"
 #include "VFX_Editor/VFXId.h"
 #include "Swarm/SwarmSystem.h"
+#include "Swarm/SwarmOrbLooks.h"
 #include "Audio/AudioSystem.h"
 #include "imgui.h"
 
@@ -196,8 +198,8 @@ void WeatherSystem::Init(const StageDef& stage, float stageTime, SceneLighting& 
     m_Wind.gust = windGust;
     if (m_Swarm)
     {
-        m_BaseOrbEmissive = m_Swarm->orbLook.emissive;
-        m_BaseHpFill = m_Swarm->hpBar.fill;
+        m_BaseOrbEmissive = m_Swarm->OrbLooks().look.emissive;
+        m_BaseHpFill = m_Swarm->EnemyOverlay().hpBar.fill;
     }
     m_Seed = (uint32_t)std::random_device{}();
     m_NextEventAt = Rand(m_Seed, firstEventMin, firstEventMax);
@@ -215,8 +217,8 @@ void WeatherSystem::Shutdown()
     m_AmbientFile.clear();
     if (m_Swarm)
     {
-        m_Swarm->orbLook.emissive = m_BaseOrbEmissive;
-        m_Swarm->hpBar.fill = m_BaseHpFill;
+        m_Swarm->OrbLooks().look.emissive = m_BaseOrbEmissive;
+        m_Swarm->EnemyOverlay().hpBar.fill = m_BaseHpFill;
     }
     m_Lighting = nullptr; m_Vfx = nullptr; m_Swarm = nullptr;
     m_State = State::Idle;
@@ -319,12 +321,12 @@ void WeatherSystem::UpdateReadability()
 {
     if (!m_Swarm) return;
     const float k = Clamp01((std::max)(m_Night, m_Intensity)) * readabilityBoost;
-    m_Swarm->orbLook.emissive = m_BaseOrbEmissive * (1.0f + k);
+    m_Swarm->OrbLooks().look.emissive = m_BaseOrbEmissive * (1.0f + k);
     Vector4 f = m_BaseHpFill;
     f.x = (std::min)(f.x * (1.0f + 0.6f * k), 1.0f);
     f.y = (std::min)(f.y * (1.0f + 0.6f * k), 1.0f);
     f.z = (std::min)(f.z * (1.0f + 0.6f * k), 1.0f);
-    m_Swarm->hpBar.fill = f;
+    m_Swarm->EnemyOverlay().hpBar.fill = f;
 }
 
 void WeatherSystem::Update(float dt, float runTime, const Vector3& camPos, const Vector3& camForward)
@@ -371,41 +373,75 @@ void WeatherSystem::Update(float dt, float runTime, const Vector3& camPos, const
 // ============================================================
 void WeatherSystem::DrawImGui()
 {
-    if (!ImGui::CollapsingHeader("Weather")) return;
-    const char* kinds[] = { "None", "Rain", "Sandstorm", "Storm (fog + lightning)" };
-    const char* states[] = { "Idle", "Fade in", "Active", "Fade out" };
-    ImGui::Text("Kind %s   state %s   intensity %.2f   night %.2f   phase %.2f   events %d",
+    if (!ImGui::CollapsingHeader("天気")) return;
+    const char* kinds[] = { "なし", "雨", "砂嵐", "嵐 (霧 + 雷)" };
+    const char* states[] = { "待機", "フェードイン", "発生中", "フェードアウト" };
+    ImGui::Text("種類 %s   状態 %s   強度 %.2f   夜 %.2f   時刻 %.2f   発生回数 %d",
         kinds[(int)m_Kind], states[(int)m_State], m_Intensity, m_Night, m_Phase, m_EventCount);
-    if (m_State == State::Idle) ImGui::Text("Next event at %.0f s (run time)", m_NextEventAt);
-    else ImGui::Text("State left %.1f s", m_StateLeft);
-    if (ImGui::Button("Trigger Now")) TriggerNow();
+    if (m_State == State::Idle) ImGui::Text("次の発生 %.0f s (プレイ時間)", m_NextEventAt);
+    else ImGui::Text("この状態の残り %.1f s", m_StateLeft);
+    if (ImGui::Button("今すぐ発生")) TriggerNow();
     ImGui::SameLine();
-    if (ImGui::Button("Stop Now")) StopNow();
+    if (ImGui::Button("今すぐ止める")) StopNow();
     ImGui::SameLine();
-    if (ImGui::Button("Lightning")) { m_FlashLeft = 0.14f; AudioSystem::Get().Play("thunder"); }
-    ImGui::Checkbox("Drive Lighting", &driveLighting);
+    if (ImGui::Button("雷")) { m_FlashLeft = 0.14f; AudioSystem::Get().Play("thunder"); }
+
+    // 時刻と天候の種類を直接切り替える（天候は面の種類に関係なく、止めるまで続く）
+    auto setKind = [this](Kind k)
+    {
+        if (k == Kind::None) { StopNow(); return; }
+        if (k != m_Kind && m_Vfx && m_VfxHandle) { m_Vfx->StopInstance(m_VfxHandle); m_VfxHandle = 0; }
+        m_Kind = k;
+        constexpr float kHold = 1.0e4f;
+        if (m_State == State::Idle) { TriggerNow(kHold); return; }
+        m_Duration = kHold;
+        if (m_State == State::Active) m_StateLeft = kHold;
+        else if (m_State == State::FadeOut) { m_State = State::FadeIn; m_StateLeft = fadeIn * (1.0f - m_Intensity); }
+    };
+    ImGui::SeparatorText("時刻・天候を切り替え");
+    ImGui::TextUnformatted("時刻");
     ImGui::SameLine();
-    ImGui::Checkbox("Auto Events", &eventsEnabled);
+    if (ImGui::Button("昼##tod")) timeOverride = 0.0f;
+    ImGui::SameLine();
+    if (ImGui::Button("夕##tod")) timeOverride = duskEnd;
+    ImGui::SameLine();
+    if (ImGui::Button("夜##tod")) timeOverride = nightEnd;
+    ImGui::SameLine();
+    if (ImGui::Button("自動に戻す##tod")) timeOverride = -1.0f;
+    ImGui::TextUnformatted("天候");
+    ImGui::SameLine();
+    if (ImGui::Button("なし##kind")) setKind(Kind::None);
+    ImGui::SameLine();
+    if (ImGui::Button("雨##kind")) setKind(Kind::Rain);
+    ImGui::SameLine();
+    if (ImGui::Button("砂嵐##kind")) setKind(Kind::Sandstorm);
+    ImGui::SameLine();
+    if (ImGui::Button("嵐 (霧 + 雷)##kind")) setKind(Kind::Storm);
+    ImGui::Separator();
+
+    ImGui::Checkbox("ライティングを制御", &driveLighting);
+    ImGui::SameLine();
+    ImGui::Checkbox("自動で発生", &eventsEnabled);
     bool over = timeOverride >= 0.0f;
-    if (ImGui::Checkbox("Time Override", &over)) timeOverride = over ? m_Phase : -1.0f;
-    if (over) ImGui::SliderFloat("Time (0 day, 1 dusk, 1.1 night)", &timeOverride, 0.0f, 1.2f, "%.2f");
-    ImGui::DragFloatRange2("First Event (s)", &firstEventMin, &firstEventMax, 1.0f, 0.0f, 600.0f, "%.0f");
-    ImGui::DragFloatRange2("Repeat (s)", &repeatMin, &repeatMax, 1.0f, 30.0f, 900.0f, "%.0f");
-    ImGui::DragFloatRange2("Duration (s)", &durationMin, &durationMax, 1.0f, 5.0f, 300.0f, "%.0f");
-    ImGui::DragFloat("Fade In", &fadeIn, 0.1f, 0.5f, 60.0f, "%.1f s");
-    ImGui::DragFloat("Fade Out", &fadeOut, 0.1f, 0.5f, 60.0f, "%.1f s");
-    ImGui::DragFloatRange2("Dusk (phase)", &duskStart, &duskEnd, 0.01f, 0.0f, 1.5f, "%.2f");
-    ImGui::DragFloat("Night End (phase)", &nightEnd, 0.01f, 1.0f, 2.0f, "%.2f");
-    ImGui::DragFloat("Readability Boost", &readabilityBoost, 0.01f, 0.0f, 2.0f);
-    ImGui::DragFloatRange2("Lightning Interval", &lightningMin, &lightningMax, 0.5f, 1.0f, 60.0f, "%.0f s");
-    ImGui::SeparatorText("World Wind (grass / cape / particles)");
-    ImGui::Text("now: yaw %.0f deg, %.2f m/s + gust %.2f, strength x%.2f",
+    if (ImGui::Checkbox("時刻を上書き", &over)) timeOverride = over ? m_Phase : -1.0f;
+    if (over) ImGui::SliderFloat("時刻 (0 昼、1 夕方、1.1 夜)", &timeOverride, 0.0f, 1.2f, "%.2f");
+    ImGui::DragFloatRange2("最初の発生 (s)", &firstEventMin, &firstEventMax, 1.0f, 0.0f, 600.0f, "%.0f");
+    ImGui::DragFloatRange2("繰り返し間隔 (s)", &repeatMin, &repeatMax, 1.0f, 30.0f, 900.0f, "%.0f");
+    ImGui::DragFloatRange2("持続時間 (s)", &durationMin, &durationMax, 1.0f, 5.0f, 300.0f, "%.0f");
+    ImGui::DragFloat("フェードイン", &fadeIn, 0.1f, 0.5f, 60.0f, "%.1f s");
+    ImGui::DragFloat("フェードアウト", &fadeOut, 0.1f, 0.5f, 60.0f, "%.1f s");
+    ImGui::DragFloatRange2("夕方 (時刻)", &duskStart, &duskEnd, 0.01f, 0.0f, 1.5f, "%.2f");
+    ImGui::DragFloat("夜の終わり (時刻)", &nightEnd, 0.01f, 1.0f, 2.0f, "%.2f");
+    ImGui::DragFloat("見やすさの補正", &readabilityBoost, 0.01f, 0.0f, 2.0f);
+    ImGui::DragFloatRange2("雷の間隔", &lightningMin, &lightningMax, 0.5f, 1.0f, 60.0f, "%.0f s");
+    ImGui::SeparatorText("全体の風 (草 / マント / パーティクル)");
+    ImGui::Text("現在: ヨー %.0f deg、%.2f m/s + 突風 %.2f、強さ x%.2f",
         m_Wind.YawDeg(), m_Wind.speed, m_Wind.gust, m_Wind.strength);
-    ImGui::SliderFloat("Wind Yaw", &windYawDeg, -180.0f, 180.0f, "%.0f deg");
-    ImGui::DragFloat("Wind Speed (m/s)", &windSpeed, 0.02f, 0.0f, 10.0f);
-    ImGui::DragFloat("Wind Gust (m/s)", &windGust, 0.02f, 0.0f, 10.0f);
-    ImGui::DragFloat("Wind Drift (deg)", &windDriftDeg, 0.5f, 0.0f, 90.0f);
-    ImGui::DragFloat("Wind Drift Period (s)", &windDriftPeriod, 1.0f, 5.0f, 600.0f);
-    ImGui::DragFloat("Rain Wind x", &windRainMul, 0.05f, 0.0f, 5.0f);
-    ImGui::DragFloat("Sandstorm Wind x", &windSandMul, 0.05f, 0.0f, 5.0f);
+    ImGui::SliderFloat("風向き (ヨー)", &windYawDeg, -180.0f, 180.0f, "%.0f deg");
+    ImGui::DragFloat("風速 (m/s)", &windSpeed, 0.02f, 0.0f, 10.0f);
+    ImGui::DragFloat("突風 (m/s)", &windGust, 0.02f, 0.0f, 10.0f);
+    ImGui::DragFloat("風向きの揺らぎ (deg)", &windDriftDeg, 0.5f, 0.0f, 90.0f);
+    ImGui::DragFloat("風向きの揺らぎの周期 (s)", &windDriftPeriod, 1.0f, 5.0f, 600.0f);
+    ImGui::DragFloat("雨の時の風の倍率", &windRainMul, 0.05f, 0.0f, 5.0f);
+    ImGui::DragFloat("砂嵐の時の風の倍率", &windSandMul, 0.05f, 0.0f, 5.0f);
 }

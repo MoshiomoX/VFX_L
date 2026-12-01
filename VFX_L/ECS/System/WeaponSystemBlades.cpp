@@ -7,6 +7,7 @@
 // ============================================================
 #include "ECS/System/WeaponSystem.h"
 #include "Swarm/SwarmSystem.h"
+#include "Swarm/SwarmWindSources.h"
 #include "Swarm/AreaProfile.h"
 #include "Audio/AudioSystem.h"
 
@@ -82,7 +83,7 @@ void WeaponSystem::UpdateBlades(float dt, const Vector3& playerPos)
             w.inflow = -(slash ? bladeLook.windOutSlash : bladeLook.windOutRing);
             w.fade = b.presence;
             w.self = 1.0f;   // 自分の魔法の風はマントを吹かない（突風と同じ）
-            m_Swarm->AddFrameWindSource(w);
+            m_Swarm->Wind().AddFrameSource(w);
         }
 
         // ---- 判定：剣の真ん中が通った弧に、hitSpacing 毎の小さな範囲 ----

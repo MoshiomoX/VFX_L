@@ -92,8 +92,8 @@ namespace
         ImGui::PushID(label);
         ImGui::Text("%s", label);
         ImGui::Indent();
-        ImGui::DragFloat2("anchor", &a.anchor.x, 0.005f, 0.0f, 1.0f);
-        ImGui::DragFloat2("offset", &a.offset.x, 1.0f, -4000.0f, 4000.0f);
+        ImGui::DragFloat2("アンカー", &a.anchor.x, 0.005f, 0.0f, 1.0f);
+        ImGui::DragFloat2("オフセット", &a.offset.x, 1.0f, -4000.0f, 4000.0f);
         ImGui::Unindent();
         ImGui::PopID();
     }
@@ -828,177 +828,177 @@ void HUD::DrawBarLabel(TextRenderer& text, const std::wstring& str,
 // ============================================================
 void HUD::DrawDebugUI()
 {
-    if (ImGui::Button("Save"))  SaveStyle();
+    if (ImGui::Button("保存"))  SaveStyle();
     ImGui::SameLine();
-    if (ImGui::Button("Load"))  LoadStyle();
+    if (ImGui::Button("読み込み"))  LoadStyle();
     ImGui::SameLine();
-    if (ImGui::Button("Reset")) ResetStyle();
+    if (ImGui::Button("リセット")) ResetStyle();
     ImGui::SameLine();
     ImGui::TextDisabled("%s", Res::Cfg::HUD);
 
     ImGui::Separator();
-    ImGui::Text("Layout");
-    DragAnchor("Exp Bar", m_Style.expBar);
-    ImGui::DragFloat("Exp Height", &m_Style.expBarHeight, 0.5f, 1.0f, 200.0f);
-    ImGui::DragFloat("Exp Margin", &m_Style.expBarMargin, 1.0f, 0.0f, 800.0f);
-    ImGui::DragFloat("Exp Text Scale", &m_Style.expTextScale, 0.01f, 0.1f, 1.0f);
-    ImGui::Checkbox("Exp Text", &m_Style.expShowText);
+    ImGui::Text("レイアウト");
+    DragAnchor("経験値バー", m_Style.expBar);
+    ImGui::DragFloat("経験値バーの高さ", &m_Style.expBarHeight, 0.5f, 1.0f, 200.0f);
+    ImGui::DragFloat("経験値バーの余白", &m_Style.expBarMargin, 1.0f, 0.0f, 800.0f);
+    ImGui::DragFloat("経験値の文字スケール", &m_Style.expTextScale, 0.01f, 0.1f, 1.0f);
+    ImGui::Checkbox("経験値の文字", &m_Style.expShowText);
     ImGui::SameLine();
-    ImGui::Checkbox("Exp Tip Glow", &m_Style.expTipGlow);
-    DragAnchor("Lv Text", m_Style.lvText);
-    DragAnchor("HP Bar", m_Style.hpBar);
-    DragAnchor("MP Bar", m_Style.mpBar);
-    ImGui::DragFloat2("HP Bar Size", &m_Style.hpBarSize.x, 1.0f, 4.0f, 2000.0f);
-    ImGui::DragFloat2("MP Bar Size", &m_Style.mpBarSize.x, 1.0f, 4.0f, 2000.0f);
-    ImGui::DragFloat("Bar Padding", &m_Style.barPadding, 0.25f, 0.0f, 20.0f);
+    ImGui::Checkbox("経験値バー先端の光", &m_Style.expTipGlow);
+    DragAnchor("Lv の文字", m_Style.lvText);
+    DragAnchor("HP バー", m_Style.hpBar);
+    DragAnchor("MP バー", m_Style.mpBar);
+    ImGui::DragFloat2("HP バーのサイズ", &m_Style.hpBarSize.x, 1.0f, 4.0f, 2000.0f);
+    ImGui::DragFloat2("MP バーのサイズ", &m_Style.mpBarSize.x, 1.0f, 4.0f, 2000.0f);
+    ImGui::DragFloat("バーの内側余白", &m_Style.barPadding, 0.25f, 0.0f, 20.0f);
 
     ImGui::Separator();
-    ImGui::Text("Text");
-    ImGui::DragFloat("Lv Scale", &m_Style.lvTextScale, 0.01f, 0.05f, 3.0f);
-    ImGui::DragFloat("Bar Text Scale", &m_Style.barTextScale, 0.01f, 0.05f, 3.0f);
-    ImGui::Checkbox("Center Bar Text", &m_Style.centerBarText);
+    ImGui::Text("文字");
+    ImGui::DragFloat("Lv のスケール", &m_Style.lvTextScale, 0.01f, 0.05f, 3.0f);
+    ImGui::DragFloat("バー文字のスケール", &m_Style.barTextScale, 0.01f, 0.05f, 3.0f);
+    ImGui::Checkbox("バー文字を中央に", &m_Style.centerBarText);
     if (!m_Style.centerBarText)
     {
-        ImGui::DragFloat2("Bar Text Offset",
+        ImGui::DragFloat2("バー文字のオフセット",
             &m_Style.barTextOffset.x, 0.5f, -200.0f, 200.0f);
     }
-    ImGui::Checkbox("Text Shadow", &m_Style.textShadow);
+    ImGui::Checkbox("文字の影", &m_Style.textShadow);
     if (m_Style.textShadow)
-        ImGui::DragFloat("Shadow Offset", &m_Style.textShadowOffset, 0.1f, 0.0f, 8.0f);
-    ImGui::Checkbox("Text Plates", &m_Style.textPlates);
+        ImGui::DragFloat("影のオフセット", &m_Style.textShadowOffset, 0.1f, 0.0f, 8.0f);
+    ImGui::Checkbox("文字の下地", &m_Style.textPlates);
     if (m_Style.textPlates)
     {
-        ImGui::ColorEdit4("Plate Color", &m_Style.plateColor.x);
-        ImGui::DragFloat("Plate Line Alpha", &m_Style.plateLineAlpha, 0.01f, 0.0f, 1.0f);
-        ImGui::DragFloat2("Plate Pad", &m_Style.platePad.x, 0.5f, 0.0f, 60.0f);
+        ImGui::ColorEdit4("下地の色", &m_Style.plateColor.x);
+        ImGui::DragFloat("下地の線のアルファ", &m_Style.plateLineAlpha, 0.01f, 0.0f, 1.0f);
+        ImGui::DragFloat2("下地の余白", &m_Style.platePad.x, 0.5f, 0.0f, 60.0f);
     }
 
     ImGui::Separator();
-    ImGui::Text("Damage Trail");
-    ImGui::Checkbox("Enable Trail", &m_Style.damageTrail);
+    ImGui::Text("ダメージの残像");
+    ImGui::Checkbox("残像を有効", &m_Style.damageTrail);
     if (m_Style.damageTrail)
     {
-        ImGui::DragFloat("Trail Delay", &m_Style.trailDelay, 0.01f, 0.0f, 3.0f);
-        ImGui::DragFloat("Trail Speed", &m_Style.trailSpeed, 0.05f, 0.05f, 10.0f);
-        ImGui::Text("hp trail %.3f   mp trail %.3f",
+        ImGui::DragFloat("残像の遅延", &m_Style.trailDelay, 0.01f, 0.0f, 3.0f);
+        ImGui::DragFloat("残像の速度", &m_Style.trailSpeed, 0.05f, 0.05f, 10.0f);
+        ImGui::Text("HP 残像 %.3f   MP 残像 %.3f",
             m_HpTrail.value, m_MpTrail.value);
     }
 
     ImGui::Separator();
-    ImGui::Text("Border");
-    ImGui::Checkbox("Draw Border", &m_Style.drawBorder);
+    ImGui::Text("枠線");
+    ImGui::Checkbox("枠線を描く", &m_Style.drawBorder);
     if (m_Style.drawBorder)
-        ImGui::DragFloat("Border Size", &m_Style.borderSize, 0.1f, 0.0f, 10.0f);
-    ImGui::DragFloat("Bar End Gems", &m_Style.gemSize, 0.25f, 0.0f, 40.0f);
+        ImGui::DragFloat("枠線の太さ", &m_Style.borderSize, 0.1f, 0.0f, 10.0f);
+    ImGui::DragFloat("バー端の宝石", &m_Style.gemSize, 0.25f, 0.0f, 40.0f);
 
     ImGui::Separator();
-    ImGui::Text("Colors");
-    ImGui::ColorEdit4("Background", &m_Style.bgColor.x);
+    ImGui::Text("色");
+    ImGui::ColorEdit4("背景", &m_Style.bgColor.x);
     ImGui::ColorEdit4("HP", &m_Style.hpColor.x);
     ImGui::ColorEdit4("MP", &m_Style.mpColor.x);
-    ImGui::ColorEdit4("MP (surge)", &m_Style.mpSurgeColor.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
-    ImGui::ColorEdit4("Exp", &m_Style.expColor.x);
-    ImGui::ColorEdit4("Trail", &m_Style.trailColor.x);
-    ImGui::ColorEdit4("Border Color", &m_Style.borderColor.x);
-    ImGui::ColorEdit4("Text", &m_Style.textColor.x);
-    ImGui::ColorEdit4("Shadow", &m_Style.shadowColor.x);
+    ImGui::ColorEdit4("MP (魔力解放中)", &m_Style.mpSurgeColor.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
+    ImGui::ColorEdit4("経験値", &m_Style.expColor.x);
+    ImGui::ColorEdit4("残像", &m_Style.trailColor.x);
+    ImGui::ColorEdit4("枠線の色", &m_Style.borderColor.x);
+    ImGui::ColorEdit4("文字色", &m_Style.textColor.x);
+    ImGui::ColorEdit4("影の色", &m_Style.shadowColor.x);
 
     ImGui::Separator();
-    ImGui::Text("Run Info (time / kills)");
-    DragAnchor("Run Info", m_Style.runInfo);
-    ImGui::DragFloat("Timer Scale", &m_Style.timerScale, 0.01f, 0.05f, 3.0f);
-    ImGui::DragFloat("Kill Scale", &m_Style.killScale, 0.01f, 0.05f, 3.0f);
-    ImGui::DragFloat("Divider Width", &m_Style.runDividerWidth, 1.0f, 0.0f, 800.0f);
-    ImGui::Checkbox("Show Objective", &m_Style.showObjective);
-    ImGui::DragFloat("Objective Scale", &m_Style.objectiveScale, 0.01f, 0.05f, 3.0f);
-    ImGui::ColorEdit4("Objective Color", &m_Style.objectiveColor.x);
+    ImGui::Text("プレイ情報 (時間 / 撃破数)");
+    DragAnchor("プレイ情報", m_Style.runInfo);
+    ImGui::DragFloat("タイマーのスケール", &m_Style.timerScale, 0.01f, 0.05f, 3.0f);
+    ImGui::DragFloat("撃破数のスケール", &m_Style.killScale, 0.01f, 0.05f, 3.0f);
+    ImGui::DragFloat("区切り線の幅", &m_Style.runDividerWidth, 1.0f, 0.0f, 800.0f);
+    ImGui::Checkbox("目標を表示", &m_Style.showObjective);
+    ImGui::DragFloat("目標のスケール", &m_Style.objectiveScale, 0.01f, 0.05f, 3.0f);
+    ImGui::ColorEdit4("目標の色", &m_Style.objectiveColor.x);
     DrawAnnounceImGui();
-    ImGui::TextDisabled("all px / text sizes x%.2f (UIDeco::UIScale())", UIDeco::UIScale());
+    ImGui::TextDisabled("px / 文字サイズはすべて x%.2f (UIDeco::UIScale())", UIDeco::UIScale());
 
     ImGui::Separator();
-    ImGui::Text("Spell Bar");
-    ImGui::Checkbox("Show Spell Bar", &m_Style.showSpellBar);
-    DragAnchor("Spell Bar", m_Style.spellBar);
-    ImGui::DragFloat("Slot Size", &m_Style.slotSize, 0.5f, 8.0f, 300.0f);
-    ImGui::DragFloat("Slot Gap", &m_Style.slotGap, 0.25f, 0.0f, 100.0f);
-    ImGui::DragFloat("Magic Circle Scale", &m_Style.slotCircleScale, 0.01f, 0.0f, 4.0f);
-    ImGui::ColorEdit4("Slot Bg", &m_Style.slotBgColor.x);
-    ImGui::ColorEdit4("Cooldown", &m_Style.cooldownColor.x);
-    ImGui::ColorEdit4("No Mana", &m_Style.noManaColor.x);
+    ImGui::Text("魔法バー");
+    ImGui::Checkbox("魔法バーを表示", &m_Style.showSpellBar);
+    DragAnchor("魔法バー", m_Style.spellBar);
+    ImGui::DragFloat("スロットのサイズ", &m_Style.slotSize, 0.5f, 8.0f, 300.0f);
+    ImGui::DragFloat("スロットの間隔", &m_Style.slotGap, 0.25f, 0.0f, 100.0f);
+    ImGui::DragFloat("魔法陣のスケール", &m_Style.slotCircleScale, 0.01f, 0.0f, 4.0f);
+    ImGui::ColorEdit4("スロットの背景", &m_Style.slotBgColor.x);
+    ImGui::ColorEdit4("クールダウン", &m_Style.cooldownColor.x);
+    ImGui::ColorEdit4("MP 不足", &m_Style.noManaColor.x);
 
     ImGui::Separator();
-    ImGui::Text("Shield (under the HP bar)");
-    ImGui::Checkbox("Show Shield", &m_Style.showShield);
-    ImGui::DragFloat("Shield Bar Height", &m_Style.shieldBarHeight, 0.25f, 1.0f, 100.0f);
-    ImGui::DragFloat("Shield Bar Gap", &m_Style.shieldBarGap, 0.25f, 0.0f, 100.0f);
-    ImGui::DragFloat("Shield Icon Size", &m_Style.shieldIconSize, 0.5f, 0.0f, 200.0f);
-    ImGui::DragFloat("Shield Text Scale", &m_Style.shieldTextScale, 0.01f, 0.05f, 3.0f);
-    ImGui::ColorEdit4("Shield (full)", &m_Style.shieldColor.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
-    ImGui::ColorEdit4("Shield (charging)", &m_Style.shieldChargingColor.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
-    ImGui::ColorEdit4("Shield Text", &m_Style.shieldTextColor.x);
+    ImGui::Text("シールド (HP バーの下)");
+    ImGui::Checkbox("シールドを表示", &m_Style.showShield);
+    ImGui::DragFloat("シールドバーの高さ", &m_Style.shieldBarHeight, 0.25f, 1.0f, 100.0f);
+    ImGui::DragFloat("シールドバーの間隔", &m_Style.shieldBarGap, 0.25f, 0.0f, 100.0f);
+    ImGui::DragFloat("シールドのアイコンサイズ", &m_Style.shieldIconSize, 0.5f, 0.0f, 200.0f);
+    ImGui::DragFloat("シールドの文字スケール", &m_Style.shieldTextScale, 0.01f, 0.05f, 3.0f);
+    ImGui::ColorEdit4("シールド (満タン)", &m_Style.shieldColor.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
+    ImGui::ColorEdit4("シールド (回復中)", &m_Style.shieldChargingColor.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
+    ImGui::ColorEdit4("シールドの文字色", &m_Style.shieldTextColor.x);
 
     ImGui::Separator();
-    ImGui::Text("Gold");
-    ImGui::Checkbox("Show Gold", &m_Style.showGold);
-    DragAnchor("Gold", m_Style.goldText);
-    ImGui::DragFloat("Gold Icon Size", &m_Style.goldIconSize, 0.5f, 4.0f, 200.0f);
-    ImGui::DragFloat("Gold Text Scale", &m_Style.goldTextScale, 0.01f, 0.05f, 3.0f);
-    ImGui::ColorEdit4("Gold Color", &m_Style.goldColor.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
+    ImGui::Text("ゴールド");
+    ImGui::Checkbox("ゴールドを表示", &m_Style.showGold);
+    DragAnchor("ゴールド", m_Style.goldText);
+    ImGui::DragFloat("ゴールドのアイコンサイズ", &m_Style.goldIconSize, 0.5f, 4.0f, 200.0f);
+    ImGui::DragFloat("ゴールドの文字スケール", &m_Style.goldTextScale, 0.01f, 0.05f, 3.0f);
+    ImGui::ColorEdit4("ゴールドの色", &m_Style.goldColor.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
 
     ImGui::Separator();
-    ImGui::Text("Mana Surge Skill (Q)");
-    ImGui::Checkbox("Show Surge Skill", &m_Style.showSurgeSkill);
-    DragAnchor("Surge Skill", m_Style.surgeSkill);
-    ImGui::DragFloat("Surge Size", &m_Style.surgeSkillSize, 0.5f, 8.0f, 300.0f);
-    ImGui::DragFloat("Surge Circle Scale", &m_Style.surgeCircleScale, 0.01f, 0.0f, 4.0f);
-    ImGui::DragFloat("Surge Number Scale", &m_Style.surgeNumberScale, 0.01f, 0.05f, 3.0f);
-    ImGui::DragFloat("Surge Key Scale", &m_Style.surgeKeyScale, 0.01f, 0.05f, 3.0f);
-    ImGui::ColorEdit4("Surge Active", &m_Style.surgeActiveColor.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
+    ImGui::Text("魔力解放スキル (Q)");
+    ImGui::Checkbox("魔力解放スキルを表示", &m_Style.showSurgeSkill);
+    DragAnchor("魔力解放スキル", m_Style.surgeSkill);
+    ImGui::DragFloat("魔力解放のサイズ", &m_Style.surgeSkillSize, 0.5f, 8.0f, 300.0f);
+    ImGui::DragFloat("魔力解放の魔法陣スケール", &m_Style.surgeCircleScale, 0.01f, 0.0f, 4.0f);
+    ImGui::DragFloat("魔力解放の数字スケール", &m_Style.surgeNumberScale, 0.01f, 0.05f, 3.0f);
+    ImGui::DragFloat("魔力解放のキー表示スケール", &m_Style.surgeKeyScale, 0.01f, 0.05f, 3.0f);
+    ImGui::ColorEdit4("魔力解放中の色", &m_Style.surgeActiveColor.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
 
     ImGui::Separator();
-    ImGui::Text("Low HP Vignette");
-    ImGui::Checkbox("Enable Vignette", &m_Style.lowHpVignette);
-    ImGui::SliderFloat("Below HP Ratio", &m_Style.lowHpRatio, 0.0f, 1.0f);
-    ImGui::DragFloat("Edge Width", &m_Style.vignetteWidth, 0.005f, 0.0f, 0.5f);
-    ImGui::DragFloat("Pulse Speed", &m_Style.vignettePulse, 0.1f, 0.0f, 30.0f);
-    ImGui::ColorEdit4("Vignette", &m_Style.vignetteColor.x);
+    ImGui::Text("低 HP 時のビネット");
+    ImGui::Checkbox("ビネットを有効", &m_Style.lowHpVignette);
+    ImGui::SliderFloat("発動する HP 割合 (以下)", &m_Style.lowHpRatio, 0.0f, 1.0f);
+    ImGui::DragFloat("縁の幅", &m_Style.vignetteWidth, 0.005f, 0.0f, 0.5f);
+    ImGui::DragFloat("脈動の速度", &m_Style.vignettePulse, 0.1f, 0.0f, 30.0f);
+    ImGui::ColorEdit4("ビネットの色", &m_Style.vignetteColor.x);
 
     ImGui::Separator();
-    ImGui::Text("Mana Surge Edge");
-    ImGui::Checkbox("Enable Surge Edge", &m_Style.surgeVignette);
-    ImGui::DragFloat("Surge Edge Width", &m_Style.surgeVignetteWidth, 0.005f, 0.0f, 0.5f);
-    ImGui::ColorEdit4("Surge Edge", &m_Style.surgeVignetteColor.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
+    ImGui::Text("魔力解放中の画面の縁");
+    ImGui::Checkbox("魔力解放の縁を有効", &m_Style.surgeVignette);
+    ImGui::DragFloat("魔力解放の縁の幅", &m_Style.surgeVignetteWidth, 0.005f, 0.0f, 0.5f);
+    ImGui::ColorEdit4("魔力解放の縁の色", &m_Style.surgeVignetteColor.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
 
     ImGui::Separator();
-    ImGui::Text("Off-screen Markers");
-    ImGui::Checkbox("Show Markers", &m_Style.showMarkers);
-    ImGui::DragFloat("Marker Size", &m_Style.markerSize, 0.25f, 2.0f, 200.0f);
-    ImGui::DragFloat("Marker Margin", &m_Style.markerMargin, 0.5f, 0.0f, 400.0f);
+    ImGui::Text("画面外マーカー");
+    ImGui::Checkbox("マーカーを表示", &m_Style.showMarkers);
+    ImGui::DragFloat("マーカーのサイズ", &m_Style.markerSize, 0.25f, 2.0f, 200.0f);
+    ImGui::DragFloat("マーカーの余白", &m_Style.markerMargin, 0.5f, 0.0f, 400.0f);
 
     ImGui::Separator();
-    ImGui::Text("Minimap (top right)");
-    ImGui::Checkbox("Show Minimap", &m_Style.showMinimap);
-    DragAnchor("Minimap Center", m_Style.minimap);
-    ImGui::DragFloat("Minimap Size", &m_Style.minimapSize, 1.0f, 40.0f, 600.0f);
-    ImGui::DragFloat("Minimap Range (m)", &m_Style.minimapRange, 0.5f, 10.0f, 200.0f);
-    ImGui::DragFloat("Minimap Marker Size", &m_Style.minimapMarkerSize, 0.25f, 2.0f, 40.0f);
-    ImGui::DragFloat("Minimap Player Size", &m_Style.minimapPlayerSize, 0.25f, 4.0f, 60.0f);
-    ImGui::DragFloat("Minimap North Scale", &m_Style.minimapNorthScale, 0.01f, 0.0f, 2.0f);
-    ImGui::SliderFloat("Minimap Alpha", &m_Style.minimapAlpha, 0.0f, 1.0f);
-    ImGui::ColorEdit4("Minimap Background", &m_Style.minimapBgColor.x);
-    ImGui::ColorEdit4("Minimap Player", &m_Style.minimapPlayerColor.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
-    ImGui::Text("map baked: %s", m_Minimap.HasMap() ? "yes" : "no");
+    ImGui::Text("ミニマップ (右上)");
+    ImGui::Checkbox("ミニマップを表示", &m_Style.showMinimap);
+    DragAnchor("ミニマップの中心", m_Style.minimap);
+    ImGui::DragFloat("ミニマップのサイズ", &m_Style.minimapSize, 1.0f, 40.0f, 600.0f);
+    ImGui::DragFloat("ミニマップの範囲 (m)", &m_Style.minimapRange, 0.5f, 10.0f, 200.0f);
+    ImGui::DragFloat("ミニマップのマーカーサイズ", &m_Style.minimapMarkerSize, 0.25f, 2.0f, 40.0f);
+    ImGui::DragFloat("ミニマップのプレイヤーサイズ", &m_Style.minimapPlayerSize, 0.25f, 4.0f, 60.0f);
+    ImGui::DragFloat("ミニマップの方位 (北) のスケール", &m_Style.minimapNorthScale, 0.01f, 0.0f, 2.0f);
+    ImGui::SliderFloat("ミニマップのアルファ", &m_Style.minimapAlpha, 0.0f, 1.0f);
+    ImGui::ColorEdit4("ミニマップの背景", &m_Style.minimapBgColor.x);
+    ImGui::ColorEdit4("ミニマップのプレイヤー色", &m_Style.minimapPlayerColor.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
+    ImGui::Text("マップの焼き込み: %s", m_Minimap.HasMap() ? "済み" : "未");
 
     ImGui::Separator();
-    ImGui::Text("FPS (below minimap; also needs the settings toggle)");
-    ImGui::Checkbox("Show FPS", &m_Style.showFps);
-    DragAnchor("FPS Text", m_Style.fpsText);
-    ImGui::DragFloat("FPS Scale", &m_Style.fpsScale, 0.01f, 0.05f, 3.0f);
-    ImGui::DragFloat("FPS Warn Below", &m_Style.fpsWarnBelow, 1.0f, 0.0f, 240.0f);
-    ImGui::ColorEdit4("FPS Warn Color", &m_Style.fpsWarnColor.x);
+    ImGui::Text("FPS (ミニマップの下。設定画面のスイッチもオンにする必要あり)");
+    ImGui::Checkbox("FPS を表示", &m_Style.showFps);
+    DragAnchor("FPS の文字", m_Style.fpsText);
+    ImGui::DragFloat("FPS のスケール", &m_Style.fpsScale, 0.01f, 0.05f, 3.0f);
+    ImGui::DragFloat("FPS 警告のしきい値", &m_Style.fpsWarnBelow, 1.0f, 0.0f, 240.0f);
+    ImGui::ColorEdit4("FPS 警告の色", &m_Style.fpsWarnColor.x);
 
     ImGui::Separator();
-    ImGui::Text("Screen : %.0f x %.0f", m_ScreenW, m_ScreenH);
+    ImGui::Text("画面 : %.0f x %.0f", m_ScreenW, m_ScreenH);
 }
 
 // ============================================================

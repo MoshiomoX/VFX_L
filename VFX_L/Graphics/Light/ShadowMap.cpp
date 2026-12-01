@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // ShadowMap.cpp
 // ============================================================
 #include "Graphics/Light/ShadowMap.h"
@@ -249,26 +249,26 @@ void ShadowMap::Disable(Renderer& renderer) const
 
 void ShadowMap::DrawImGui()
 {
-    if (!ImGui::CollapsingHeader("Shadows")) return;
+    if (!ImGui::CollapsingHeader("影")) return;
 
     auto& s = m_Settings;
-    ImGui::Checkbox("Enabled##shadow", &s.enabled);
+    ImGui::Checkbox("有効##shadow", &s.enabled);
     ImGui::SameLine();
-    ImGui::Checkbox("Show Cascades", &s.showCascades);
+    ImGui::Checkbox("カスケードを色分け表示", &s.showCascades);
 
     static const int kSizes[] = { 1024, 2048, 4096 };
     int sizeIdx = (s.size <= 1024) ? 0 : (s.size <= 2048) ? 1 : 2;
-    if (ImGui::Combo("Map Size", &sizeIdx, "1024\0" "2048\0" "4096 (192 MB)\0"))
+    if (ImGui::Combo("シャドウマップのサイズ", &sizeIdx, "1024\0" "2048\0" "4096 (192 MB)\0"))
         s.size = kSizes[sizeIdx];
 
-    ImGui::DragFloat3("Splits (m)", s.splits, 0.5f, 1.0f, 400.0f, "%.0f");
-    ImGui::DragFloat("Back Distance", &s.backDistance, 1.0f, 0.0f, 300.0f, "%.0f m");
-    ImGui::SliderFloat("Strength", &s.strength, 0.0f, 1.0f);
-    ImGui::SliderInt("PCF Radius", &s.pcfRadius, 0, 3);
-    ImGui::SliderFloat("Fade Start", &s.fadeStart, 0.0f, 1.0f);
-    ImGui::DragFloat("Normal Offset", &s.normalOffset, 0.05f, 0.0f, 10.0f, "%.2f texel");
-    ImGui::DragFloat("Compare Bias", &s.compareBias, 0.00001f, 0.0f, 0.01f, "%.5f");
-    ImGui::DragInt("Raster Bias", &s.rasterBias, 10.0f, 0, 100000);
-    ImGui::DragFloat("Slope Bias", &s.slopeBias, 0.05f, 0.0f, 10.0f);
-    ImGui::Text("shadow pass (CPU): %.2f ms", m_LastPassMs);
+    ImGui::DragFloat3("カスケードの分割 (m)", s.splits, 0.5f, 1.0f, 400.0f, "%.0f");
+    ImGui::DragFloat("ライト側に引く距離", &s.backDistance, 1.0f, 0.0f, 300.0f, "%.0f m");
+    ImGui::SliderFloat("影の濃さ", &s.strength, 0.0f, 1.0f);
+    ImGui::SliderInt("PCF の半径", &s.pcfRadius, 0, 3);
+    ImGui::SliderFloat("フェード開始", &s.fadeStart, 0.0f, 1.0f);
+    ImGui::DragFloat("法線方向のオフセット", &s.normalOffset, 0.05f, 0.0f, 10.0f, "%.2f texel");
+    ImGui::DragFloat("比較バイアス", &s.compareBias, 0.00001f, 0.0f, 0.01f, "%.5f");
+    ImGui::DragInt("ラスタライズのバイアス", &s.rasterBias, 10.0f, 0, 100000);
+    ImGui::DragFloat("傾斜バイアス", &s.slopeBias, 0.05f, 0.0f, 10.0f);
+    ImGui::Text("影のパス (CPU): %.2f ms", m_LastPassMs);
 }

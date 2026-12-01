@@ -8,6 +8,8 @@
 // 技・アフィックス・予告そのものは Enemy/EliteAttacks（EliteMoves.cpp / EliteAffixes.cpp）
 // ============================================================
 #include "Scene/CollisionTestScene.h"
+#include "Swarm/SwarmGroundMarks.h"
+#include "Swarm/SwarmSystem.h"
 #include "Audio/AudioSystem.h"
 #include "Component/TransformComponent.h"
 #include "Core/Application.h"
@@ -26,7 +28,7 @@ void CollisionTestScene::InitElites()
     m_StageElites.Init(&m_AreaVFX, &m_VFXContext);
     m_StageElites.Configure(m_StageIndex);
     m_Stage.elites = &m_StageElites;
-    EliteLooks::Apply(m_StageIndex, Application::Get().GetGraphics().GetDevice(), m_Swarm);
+    EliteLooks::Apply(m_StageIndex, Application::Get().GetGraphics().GetDevice(), *m_Swarm);
     for (const auto& c : m_EliteChestFx)
         if (c.second) m_AreaVFX.StopInstance(c.second);
     m_EliteChestFx.clear();
@@ -48,8 +50,8 @@ void CollisionTestScene::UpdateElites(float dt, const Vector3& player)
         in.playerYaw = DirectX::XMConvertToRadians(m_Registry.Get<TransformComponent>(m_Player).rotation.y);
     in.playerAlive = !IsPlayerDead();
     in.damageMul = m_Mobs.GetDamageMul();
-    m_StageElites.Update(in, m_Grid, m_Swarm);
-    m_StageElites.WriteGpu(m_Swarm.GetKindParams());
+    m_StageElites.Update(in, m_Grid, *m_Swarm);
+    m_StageElites.WriteGpu(m_Swarm->GetKindParams());
 
     // ---- 当たり：無敵時間・シールドは TryApplyHit、吹き飛ばしは技の種類（殴り / 爆発級 / トゲ）----
     for (const EliteAttacks::Hit& h : m_StageElites.Hits())
@@ -84,8 +86,8 @@ void CollisionTestScene::UpdateElites(float dt, const Vector3& player)
     // ---- 地面の予告（Boss の輪の後ろに足して、まとめて GPU へ）----
     for (const EliteAttacks::Warn& w : m_StageElites.Warns())
     {
-        if ((int)m_WarnCircles.size() >= SwarmSystem::kMaxWarnCircles) break;
-        SwarmSystem::WarnCircle c;
+        if ((int)m_WarnCircles.size() >= Swarm::kMaxWarnCircles) break;
+        Swarm::WarnCircle c;
         c.center = w.center;
         c.radius = w.radius;
         c.progress = w.progress;
@@ -96,14 +98,14 @@ void CollisionTestScene::UpdateElites(float dt, const Vector3& player)
     // ---- 砂嵐の術師の砂旋の足元の赤い輪：位置は CPU の柱（Enemy/SandTornadoFx）と同じ ----
     for (const SandTornadoFx::Inst& t : m_SandTornadoes.Instances())
     {
-        if ((int)m_WarnCircles.size() >= SwarmSystem::kMaxWarnCircles) break;
-        SwarmSystem::WarnCircle c;
+        if ((int)m_WarnCircles.size() >= Swarm::kMaxWarnCircles) break;
+        Swarm::WarnCircle c;
         c.center = t.pos;
         c.radius = m_SandTornadoes.look.ringRadius * (0.3f + 0.7f * t.presence);
         c.progress = (m_SandTornadoes.look.ringFill > 0.0f) ? m_SandTornadoes.look.ringFill : -1.0f;
         m_WarnCircles.push_back(c);
     }
-    m_Swarm.SetWarnCircles(m_WarnCircles.data(), (int)m_WarnCircles.size());
+    m_Swarm->GroundMarks().SetWarnCircles(m_WarnCircles.data(), (int)m_WarnCircles.size());
 
     // ---- HUD の HP 条 ----
     // bars は作業用（GetBars が毎回 clear して詰める）なので使い回す。hud は GameUI へ渡して持たせる（&& の受け口）ので毎回作る。

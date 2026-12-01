@@ -7,6 +7,7 @@
 //   video_backpack ① バックパックに魔法を並べる：上級魔法（メテオ）は 2 つの基本魔法が隣に揃うと光る
 // ============================================================
 #include "Debug/AutoTest/VideoShot.h"
+#include "Swarm/SwarmEnemyOverlay.h"
 #include "Enemy/Spawn/MobSpawner.h"
 #include "Enemy/Spawn/StageDirector.h"
 #include "Enemy/Boss/BossAttacks.h"
@@ -26,7 +27,7 @@ namespace
             ClearSpells();
             PlaceAnywhere(ItemID::HomingBolt);
             SetCasting(true);
-            m_Swarm.hpBar.enabled = false;
+            m_Swarm.EnemyOverlay().hpBar.enabled = false;
             m_Registry.Get<TransformComponent>(m_Player).rotation.y = 0.0f;
             const Vector3 pp = PlayerPos();
             SpawnRing(pp, 6, 10.0f, 14.0f, Swarm::kEnemyKindShield, 400.0f, 0.8f, 0.0f, 40.0f);
@@ -105,6 +106,60 @@ namespace
                 right.Normalize();
                 Move(to.Dot(right), to.Dot(fwd));
             }
+        }
+    };
+
+    // ---- ④ 雑魚の群れに混ざって現れるボス（資料の写真用）----
+    class VideoBossSwarm final : public VideoShot
+    {
+    public:
+        using VideoShot::VideoShot;
+    private:
+        void Setup() override
+        {
+            StopSpawning();
+            ClearSpells();
+            PlaceAnywhere(ItemID::Fireball);
+            PlaceAnywhere(ItemID::ArcBolt);
+            PlaceAnywhere(ItemID::Meteor);
+            SetCasting(true);
+            m_Swarm.EnemyOverlay().hpBar.enabled = false;
+            // VFXL_SHOT_PORTRAIT=1：ボスに寄った写真（群れは少なめ）
+            char env[4] = {};
+            m_Portrait = GetEnvironmentVariableA("VFXL_SHOT_PORTRAIT", env, sizeof(env)) > 0 && env[0] == '1';
+            const Vector3 pp = PlayerPos();
+            SpawnRing(pp, m_Portrait ? 50 : 160, 9.0f, 20.0f, Swarm::kEnemyKindMob, 400.0f, 0.7f, 0.0f, 180.0f);
+            SpawnRing(pp, m_Portrait ? 4 : 16, 11.0f, 18.0f, Swarm::kEnemyKindBrute, 600.0f, 0.7f, 0.0f, 180.0f);
+            m_Stage.bossRingMin = 12.0f;
+            m_Stage.bossRingMax = 12.5f;
+            m_Stage.bossSpeed = 1.0f;
+            m_Stage.RequestBoss(true);
+            m_BossAttacks.firstDelay = 1.5f;
+            m_BossAttacks.gap = 1.4f;
+            recStart = 2.0f;
+            recEnd = 10.0f;
+            camKeys = { { 0.0f, 0.0f, 40.0f, 22.0f, 1.5f }, { 10.0f, 20.0f, 36.0f, 20.0f, 1.5f } };
+            if (m_Portrait) camKeys = { { 0.0f, 0.0f, 24.0f, 16.0f, 2.5f } };
+        }
+        bool m_Portrait = false;
+        bool CameraTarget(float, Vector3& out) override
+        {
+            const Vector3 pp = PlayerPos();
+            const float toBoss = m_Portrait ? 0.85f : 0.45f;
+            out = m_Stage.IsBossAlive() ? pp * (1.0f - toBoss) + m_Stage.BossPos() * toBoss : pp;
+            return true;
+        }
+        void Tick(float, float dt) override
+        {
+            if (m_Stage.IsBossAlive())
+            {
+                const Vector3 d = m_Stage.BossPos() - PlayerPos();
+                const float want = DirectX::XMConvertToDegrees(std::atan2(-d.x, d.z));
+                auto& cam = m_Camera.Camera();
+                const float cur = cam.GetYaw();
+                cam.SetYaw(cur + std::remainder(want - cur, 360.0f) * (std::min)(1.0f, dt * 1.5f));
+            }
+            FaceNearestEnemy(dt, 240.0f);
         }
     };
 
@@ -198,5 +253,6 @@ namespace
 
 REGISTER_BATTLE_AUTOTEST("video_outline", VideoOutline)
 REGISTER_BATTLE_AUTOTEST("video_boss", VideoBoss)
+REGISTER_BATTLE_AUTOTEST("video_bossswarm", VideoBossSwarm)
 REGISTER_BATTLE_AUTOTEST("video_damage", VideoDamage)
 REGISTER_BATTLE_AUTOTEST("video_backpack", VideoBackpack)

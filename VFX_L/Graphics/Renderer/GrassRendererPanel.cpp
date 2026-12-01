@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // GrassRendererPanel.cpp
 // GrassRenderer の ImGui パネルと、自動テスト用の踏み跡の読み戻し
 // ============================================================
@@ -51,58 +51,58 @@ bool GrassRenderer::DebugTrampleStats(const Vector2& centerXZ, float radius, flo
 
 void GrassRenderer::DrawImGui()
 {
-    if (!ImGui::CollapsingHeader("Grass")) return;
+    if (!ImGui::CollapsingHeader("草")) return;
 
     auto& s = m_Settings;
-    ImGui::Checkbox("Enabled##grass", &s.enabled);
+    ImGui::Checkbox("有効##grass", &s.enabled);
     ImGui::SameLine();
-    ImGui::Text("blades %u / %u", m_LastCount, kMaxBlades);
-    ImGui::DragFloat("Spacing", &s.spacing, 0.005f, 0.05f, 1.0f, "%.3f m");
-    ImGui::DragFloat("Max Distance##grass", &s.maxDistance, 0.5f, 5.0f, 150.0f, "%.0f m");
-    ImGui::DragFloat("Full Density To", &s.fullDensityDistance, 0.5f, 0.0f, 150.0f, "%.0f m");
-    ImGui::SliderFloat("Far Density", &s.farDensity, 0.0f, 1.0f);
-    ImGui::DragFloatRange2("Height##grass", &s.heightMin, &s.heightMax, 0.005f, 0.02f, 2.0f, "%.2f m");
-    ImGui::DragFloatRange2("Width##grass", &s.widthMin, &s.widthMax, 0.001f, 0.005f, 0.3f, "%.3f m");
-    ImGui::SliderFloat("Curl", &s.curlMax, 0.0f, 0.9f);
-    ImGui::DragFloat("Max Slope##grass", &s.maxSlope, 0.02f, 0.1f, 5.0f);
-    ImGui::ColorEdit3("Root Color", &s.rootColor.x, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
-    ImGui::ColorEdit3("Tip Color", &s.tipColor.x, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
-    ImGui::SeparatorText("Wind");
-    ImGui::SliderFloat("Bend at wind x1", &s.windStrength, 0.0f, 1.0f);
-    ImGui::TextDisabled("direction / speed / waves: Weather panel (World Wind), strength now x%.2f", m_Wind.strength);
-    ImGui::SeparatorText("Fire (GrassFireField)");
-    ImGui::SliderFloat("Burnt Shrink", &s.fireShrink, 0.0f, 0.95f);
-    ImGui::DragFloat("Ember Glow", &s.fireGlow, 0.05f, 0.0f, 10.0f);
-    ImGui::SeparatorText("Trample");
-    ImGui::DragFloat("Radius##trample", &s.trampleRadius, 0.01f, 0.0f, 3.0f, "%.2f m");
-    ImGui::DragFloat("Slide Radius", &s.trampleSlideRadius, 0.01f, 0.0f, 3.0f, "%.2f m");
-    ImGui::DragFloat("Recover", &s.trampleRecover, 0.05f, 0.05f, 20.0f, "%.2f s");
-    ImGui::SliderFloat("Bend##trample", &s.trampleBend, 0.0f, 1.0f);
-    ImGui::SeparatorText("Trample from the swarm");
-    ImGui::DragFloat("Blast Radius x", &s.blastTrample, 0.02f, 0.0f, 3.0f);
-    ImGui::DragFloat("Beam Band x radius", &s.beamTrample, 0.05f, 0.0f, 5.0f);
-    ImGui::SliderFloat("Enemy Feet Strength", &s.enemyTrample, 0.0f, 1.0f);
-    ImGui::DragFloat("Enemy Feet Radius", &s.enemyRadius, 0.01f, 0.05f, 1.5f, "%.2f m");
-    ImGui::TextDisabled("areas %s  enemies %s", m_AreaSRV ? "on" : "off", m_EnemySRV ? "on" : "off");
+    ImGui::Text("草の本数 %u / %u", m_LastCount, kMaxBlades);
+    ImGui::DragFloat("間隔", &s.spacing, 0.005f, 0.05f, 1.0f, "%.3f m");
+    ImGui::DragFloat("最大距離##grass", &s.maxDistance, 0.5f, 5.0f, 150.0f, "%.0f m");
+    ImGui::DragFloat("最大密度を保つ距離", &s.fullDensityDistance, 0.5f, 0.0f, 150.0f, "%.0f m");
+    ImGui::SliderFloat("遠くの密度", &s.farDensity, 0.0f, 1.0f);
+    ImGui::DragFloatRange2("高さ##grass", &s.heightMin, &s.heightMax, 0.005f, 0.02f, 2.0f, "%.2f m");
+    ImGui::DragFloatRange2("幅##grass", &s.widthMin, &s.widthMax, 0.001f, 0.005f, 0.3f, "%.3f m");
+    ImGui::SliderFloat("反り", &s.curlMax, 0.0f, 0.9f);
+    ImGui::DragFloat("最大傾斜##grass", &s.maxSlope, 0.02f, 0.1f, 5.0f);
+    ImGui::ColorEdit3("根元の色", &s.rootColor.x, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
+    ImGui::ColorEdit3("先端の色", &s.tipColor.x, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
+    ImGui::SeparatorText("風");
+    ImGui::SliderFloat("風の強さ x1 での曲がり", &s.windStrength, 0.0f, 1.0f);
+    ImGui::TextDisabled("向き / 速さ / 波: 天気パネル (全体の風)、現在の強さ x%.2f", m_Wind.strength);
+    ImGui::SeparatorText("炎 (GrassFireField)");
+    ImGui::SliderFloat("焼けた後の縮み", &s.fireShrink, 0.0f, 0.95f);
+    ImGui::DragFloat("残り火の光", &s.fireGlow, 0.05f, 0.0f, 10.0f);
+    ImGui::SeparatorText("踏み跡");
+    ImGui::DragFloat("半径##trample", &s.trampleRadius, 0.01f, 0.0f, 3.0f, "%.2f m");
+    ImGui::DragFloat("スライディング時の半径", &s.trampleSlideRadius, 0.01f, 0.0f, 3.0f, "%.2f m");
+    ImGui::DragFloat("起き上がる時間", &s.trampleRecover, 0.05f, 0.05f, 20.0f, "%.2f s");
+    ImGui::SliderFloat("曲がり##trample", &s.trampleBend, 0.0f, 1.0f);
+    ImGui::SeparatorText("敵の群れによる踏み跡");
+    ImGui::DragFloat("爆発の半径倍率", &s.blastTrample, 0.02f, 0.0f, 3.0f);
+    ImGui::DragFloat("ビームの帯の半径倍率", &s.beamTrample, 0.05f, 0.0f, 5.0f);
+    ImGui::SliderFloat("敵の足元の強さ", &s.enemyTrample, 0.0f, 1.0f);
+    ImGui::DragFloat("敵の足元の半径", &s.enemyRadius, 0.01f, 0.05f, 1.5f, "%.2f m");
+    ImGui::TextDisabled("範囲攻撃 %s  敵 %s", m_AreaSRV ? "オン" : "オフ", m_EnemySRV ? "オン" : "オフ");
     // ---- 細部 ----
-    ImGui::SeparatorText("Gust waves + sheen (blades turned over)");
-    ImGui::DragFloat("Wave 2 Angle", &s.wave2Angle, 1.0f, -180.0f, 180.0f, "%.0f deg");
-    ImGui::DragFloat("Wave 2 Scale x", &s.wave2ScaleMul, 0.05f, 0.1f, 10.0f);
-    ImGui::DragFloat("Wave 2 Speed x", &s.wave2SpeedMul, 0.05f, 0.0f, 10.0f);
-    ImGui::SliderFloat("Wave 2 Weight", &s.wave2Weight, 0.0f, 1.0f);
-    ImGui::ColorEdit3("Sheen Color", &s.sheenColor.x, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
-    ImGui::SliderFloat("Sheen Amount", &s.sheenAmount, 0.0f, 1.5f);
-    ImGui::DragFloat("Wind Preview x (TEMP)", &s.debugWindMul, 0.05f, 0.0f, 8.0f);
-    ImGui::SeparatorText("Wind sources (twister / vortex / gust)");
-    ImGui::DragFloat("Lay Speed", &s.vortexLaySpeed, 0.1f, 0.1f, 30.0f, "%.1f m/s");
-    ImGui::DragFloat("Curl-up Updraft", &s.vortexLiftSpeed, 0.1f, 0.1f, 20.0f, "%.1f m/s");
-    ImGui::SliderFloat("Flutter", &s.vortexFlutter, 0.0f, 0.8f);
-    ImGui::SliderFloat("Curl Twist", &s.vortexTwist, 0.0f, 4.0f, "%.2f rad");
-    ImGui::SliderFloat("Trail Strength", &s.trailStrength, 0.0f, 1.0f);
-    ImGui::DragFloat("Trail Full Speed", &s.trailSpeed, 0.1f, 0.1f, 30.0f, "%.1f m/s");
-    ImGui::TextDisabled("wind sources %s (the trail stands back up like a footprint: Recover)", m_WindSourceSRV ? "on" : "off");
-    ImGui::SeparatorText("Blade shape");
-    ImGui::SliderFloat("Own Twist", &s.twistMax, 0.0f, 2.0f, "%.2f rad");
-    ImGui::SliderFloat("Dry Share", &s.dryShare, 0.0f, 0.5f);
-    ImGui::ColorEdit3("Dry Color", &s.dryColor.x, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
+    ImGui::SeparatorText("突風の波 + つや (裏返った草)");
+    ImGui::DragFloat("波 2 の角度", &s.wave2Angle, 1.0f, -180.0f, 180.0f, "%.0f deg");
+    ImGui::DragFloat("波 2 のスケール倍率", &s.wave2ScaleMul, 0.05f, 0.1f, 10.0f);
+    ImGui::DragFloat("波 2 の速度倍率", &s.wave2SpeedMul, 0.05f, 0.0f, 10.0f);
+    ImGui::SliderFloat("波 2 の重み", &s.wave2Weight, 0.0f, 1.0f);
+    ImGui::ColorEdit3("つやの色", &s.sheenColor.x, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
+    ImGui::SliderFloat("つやの量", &s.sheenAmount, 0.0f, 1.5f);
+    ImGui::DragFloat("風のプレビュー倍率 (TEMP)", &s.debugWindMul, 0.05f, 0.0f, 8.0f);
+    ImGui::SeparatorText("風源 (竜巻 / 渦 / 突風)");
+    ImGui::DragFloat("倒れる風速", &s.vortexLaySpeed, 0.1f, 0.1f, 30.0f, "%.1f m/s");
+    ImGui::DragFloat("巻き上がる上昇気流", &s.vortexLiftSpeed, 0.1f, 0.1f, 20.0f, "%.1f m/s");
+    ImGui::SliderFloat("はためき", &s.vortexFlutter, 0.0f, 0.8f);
+    ImGui::SliderFloat("巻き上がりのねじれ", &s.vortexTwist, 0.0f, 4.0f, "%.2f rad");
+    ImGui::SliderFloat("通り跡の強さ", &s.trailStrength, 0.0f, 1.0f);
+    ImGui::DragFloat("通り跡が最大になる風速", &s.trailSpeed, 0.1f, 0.1f, 30.0f, "%.1f m/s");
+    ImGui::TextDisabled("風源 %s (通り跡は踏み跡と同じく「起き上がる時間」で戻る)", m_WindSourceSRV ? "オン" : "オフ");
+    ImGui::SeparatorText("草の形");
+    ImGui::SliderFloat("草自体のねじれ", &s.twistMax, 0.0f, 2.0f, "%.2f rad");
+    ImGui::SliderFloat("枯れた草が混ざる割合", &s.dryShare, 0.0f, 0.5f);
+    ImGui::ColorEdit3("枯れ草の色", &s.dryColor.x, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
 }

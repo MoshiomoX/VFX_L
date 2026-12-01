@@ -10,6 +10,7 @@
 //   video_flatten   ③ メテオの爆発と光線が草をなぎ倒す（低いカメラ）
 // ============================================================
 #include "Debug/AutoTest/VideoShot.h"
+#include "Swarm/SwarmEnemyOverlay.h"
 #include "Enemy/Spawn/MobSpawner.h"
 #include "World/Tumbleweeds.h"
 #include "World/GrassFireField.h"
@@ -217,7 +218,7 @@ namespace
             StopSpawning();
             BuildShowcase();
             SetCasting(false);
-            m_Swarm.hpBar.enabled = false;
+            m_Swarm.EnemyOverlay().hpBar.enabled = false;
             SpawnRing(PlayerPos(), 2200, 20.0f, 46.0f, Swarm::kEnemyKindMob, 200.0f, 1.0f);
             recStart = 0.8f;
             recEnd = 10.0f;

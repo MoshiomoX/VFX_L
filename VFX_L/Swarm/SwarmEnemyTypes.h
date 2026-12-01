@@ -140,7 +140,7 @@ namespace Swarm
     // 大きさと色は VS が種類を見て変える
     constexpr uint32_t kEnemyKinds = 18;
     // 描画リストの添字（種類 → リスト。エリートは雑魚のリスト、分裂体はスプリッターのリスト。
-    // Boss は自分のリスト（面毎の皮と飾り。SwarmSystem::SetBossLook））
+    // Boss は自分のリスト（面毎の皮と飾り。SwarmListLooks::SetBoss））
     constexpr uint32_t kDrawListMob = 0;
     constexpr uint32_t kDrawListBomber = 1;
     constexpr uint32_t kDrawListSplitter = 2;

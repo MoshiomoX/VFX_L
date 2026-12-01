@@ -6,6 +6,8 @@
 //   RenderMiasma : 描画の中、水の後・群れの重ね描きの前。1 歩進めて描く
 // ============================================================
 #include "Scene/CollisionTestScene.h"
+#include "Swarm/SwarmSystem.h"
+#include "Swarm/SwarmWindSources.h"
 #include "Core/Application.h"
 #include "Core/GameSettings.h"
 #include "UI/UIDeco.h"
@@ -41,8 +43,8 @@ void CollisionTestScene::RenderMiasma()
 {
     if (!m_Miasma.Active()) return;
     if (!GameSettings::Get().volumeFog) return;   // 設定で切ってある（模擬も止める。戻すと止めた所から続く）
-    m_Miasma.Step(m_Swarm.GetAreaSRV(), m_Swarm.GetAreaStateSRV(), m_GrassFire.GetHeatSRV(),
-        m_Swarm.GetWindSourceSRV(), m_Grass.GetHeightSRV(),
+    m_Miasma.Step(m_Swarm->GetAreaSRV(), m_Swarm->GetAreaStateSRV(), m_GrassFire.GetHeatSRV(),
+        m_Swarm->Wind().SRV(), m_Grass.GetHeightSRV(),
         m_Miasma.GetKind() == MiasmaField::Kind::Dust ? m_Sand.GetStateSRV() : nullptr);   // 砂塵は砂の面の舞う強さで巻き上がる
     auto& gfx = Application::Get().GetGraphics();
     m_Miasma.Render(gfx.GetContext(), gfx, GetCamera(), m_Grass.GetHeightSRV());

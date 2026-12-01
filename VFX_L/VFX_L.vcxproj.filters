@@ -313,6 +313,9 @@
     <ClCompile Include="Debug\AutoTest\VideoShotsOutlet.cpp">
       <Filter>Debug\AutoTest</Filter>
     </ClCompile>
+    <ClCompile Include="Debug\AutoTest\VideoShotsLoop.cpp">
+      <Filter>Debug\AutoTest</Filter>
+    </ClCompile>
     <ClCompile Include="Debug\AutoTest\VideoShotsWorld.cpp">
       <Filter>Debug\AutoTest</Filter>
     </ClCompile>
@@ -388,7 +391,13 @@
     <ClCompile Include="Swarm\SwarmSystemRender.cpp">
       <Filter>Swarm</Filter>
     </ClCompile>
-    <ClCompile Include="Swarm\SwarmSystemRenderRings.cpp">
+    <ClCompile Include="Swarm\SwarmGroundMarks.cpp">
+      <Filter>Swarm</Filter>
+    </ClCompile>
+    <ClCompile Include="Swarm\SwarmEnemyOverlay.cpp">
+      <Filter>Swarm</Filter>
+    </ClCompile>
+    <ClCompile Include="Swarm\SwarmKindProps.cpp">
       <Filter>Swarm</Filter>
     </ClCompile>
     <ClCompile Include="Swarm\SwarmSystemShaders.cpp">
@@ -1232,13 +1241,28 @@
     <ClCompile Include="Swarm\SwarmSystemKinds.cpp">
       <Filter>Swarm</Filter>
     </ClCompile>
-    <ClCompile Include="Swarm\SwarmSystemBoss.cpp">
+    <ClCompile Include="Swarm\SwarmListLooks.cpp">
       <Filter>Swarm</Filter>
     </ClCompile>
-    <ClCompile Include="Swarm\SwarmSystemFire.cpp">
+    <ClCompile Include="Swarm\SwarmReadback.cpp">
       <Filter>Swarm</Filter>
     </ClCompile>
-    <ClCompile Include="Swarm\SwarmSystemTornado.cpp">
+    <ClCompile Include="Swarm\SwarmWindSources.cpp">
+      <Filter>Swarm</Filter>
+    </ClCompile>
+    <ClCompile Include="Swarm\SwarmOrbLooks.cpp">
+      <Filter>Swarm</Filter>
+    </ClCompile>
+    <ClCompile Include="Swarm\SwarmGroundEmit.cpp">
+      <Filter>Swarm</Filter>
+    </ClCompile>
+    <ClCompile Include="Swarm\SwarmBeamTargets.cpp">
+      <Filter>Swarm</Filter>
+    </ClCompile>
+    <ClCompile Include="Swarm\SwarmCorpses.cpp">
+      <Filter>Swarm</Filter>
+    </ClCompile>
+    <ClCompile Include="Swarm\SwarmSystemFields.cpp">
       <Filter>Swarm</Filter>
     </ClCompile>
     <ClCompile Include="Swarm\SwarmSystemClimb.cpp">
@@ -2191,7 +2215,50 @@
       <Filter>Scene</Filter>
     </ClInclude>
     <ClInclude Include="Swarm\SwarmVFXTable.h" />
+    <ClInclude Include="Swarm\SwarmWarnCircle.h">
+      <Filter>Swarm</Filter>
+    </ClInclude>
+    <ClInclude Include="Swarm\SwarmDrawInputs.h">
+      <Filter>Swarm</Filter>
+    </ClInclude>
+    <ClInclude Include="Swarm\SwarmGroundMarks.h">
+      <Filter>Swarm</Filter>
+    </ClInclude>
+    <ClInclude Include="Swarm\SwarmEnemyOverlay.h">
+      <Filter>Swarm</Filter>
+    </ClInclude>
+    <ClInclude Include="Swarm\SwarmKindProps.h">
+      <Filter>Swarm</Filter>
+    </ClInclude>
+    <ClInclude Include="Swarm\SwarmListLooks.h">
+      <Filter>Swarm</Filter>
+    </ClInclude>
+    <ClInclude Include="Swarm\SwarmReadback.h">
+      <Filter>Swarm</Filter>
+    </ClInclude>
+    <ClInclude Include="Swarm\SwarmWindSources.h">
+      <Filter>Swarm</Filter>
+    </ClInclude>
+    <ClInclude Include="Swarm\SwarmOrbLooks.h">
+      <Filter>Swarm</Filter>
+    </ClInclude>
+    <ClInclude Include="Swarm\SwarmGroundEmit.h">
+      <Filter>Swarm</Filter>
+    </ClInclude>
+    <ClInclude Include="Swarm\SwarmBeamTargets.h">
+      <Filter>Swarm</Filter>
+    </ClInclude>
+    <ClInclude Include="Swarm\SwarmCorpses.h">
+      <Filter>Swarm</Filter>
+    </ClInclude>
+    <ClInclude Include="Swarm\SwarmDecoration.h">
+      <Filter>Swarm</Filter>
+    </ClInclude>
+    <ClInclude Include="Swarm\SwarmEnemyDrawCBs.h">
+      <Filter>Swarm</Filter>
+    </ClInclude>
     <ClInclude Include="VFX_Editor\VFXId.h" />
+    <ClInclude Include="VFX_Editor\VFXIdFwd.h" />
     <ClInclude Include="Graphics\PostProcess\Bloom.h">
       <Filter>Graphics\PostProcess</Filter>
     </ClInclude>

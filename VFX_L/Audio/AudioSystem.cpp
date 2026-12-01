@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // AudioSystem.cpp
 // miniaudio の高水準 API（ma_engine）。効果音は resource manager に全部デコードして登録し、
 // 鳴らす度に声（ma_sound）を 1 つ作る（同じデータを共有するので軽い）。声は 64 個の溜めから使い回す
@@ -659,48 +659,48 @@ std::string AudioSystem::DeviceName() const
 
 void AudioSystem::DrawImGui()
 {
-    if (!ImGui::CollapsingHeader("Audio")) return;
-    if (!m->ok) { ImGui::TextDisabled("no audio device"); return; }
+    if (!ImGui::CollapsingHeader("サウンド")) return;
+    if (!m->ok) { ImGui::TextDisabled("オーディオデバイスがない"); return; }
 
     bool changed = false;
-    changed |= ImGui::SliderFloat("Master", &m->volumes[(int)Bus::Master], 0.0f, 1.0f);
-    changed |= ImGui::SliderFloat("SFX", &m->volumes[(int)Bus::Sfx], 0.0f, 1.0f);
-    changed |= ImGui::SliderFloat("Music", &m->volumes[(int)Bus::Music], 0.0f, 1.0f);
+    changed |= ImGui::SliderFloat("マスター", &m->volumes[(int)Bus::Master], 0.0f, 1.0f);
+    changed |= ImGui::SliderFloat("効果音", &m->volumes[(int)Bus::Sfx], 0.0f, 1.0f);
+    changed |= ImGui::SliderFloat("BGM", &m->volumes[(int)Bus::Music], 0.0f, 1.0f);
     changed |= ImGui::SliderFloat("UI", &m->volumes[(int)Bus::Ui], 0.0f, 1.0f);
     if (changed) m->ApplyVolumes();
-    if (ImGui::Button("Save volumes")) SaveSettings();
+    if (ImGui::Button("音量を保存")) SaveSettings();
     ImGui::SameLine();
-    if (ImGui::Button("Reload Sounds.json")) ReloadCues();
+    if (ImGui::Button("Sounds.json を再読み込み")) ReloadCues();
 
     int inUse = 0;
     for (auto& v : m->voices) if (v->inUse) ++inUse;
-    ImGui::Text("voices %d / %d   music: %s", inUse, kVoiceCount, m->musicName.empty() ? "(none)" : m->musicName.c_str());
+    ImGui::Text("同時発音 %d / %d   BGM: %s", inUse, kVoiceCount, m->musicName.empty() ? "（なし）" : m->musicName.c_str());
 
-    if (ImGui::TreeNode("Music"))
+    if (ImGui::TreeNode("BGM 一覧"))
     {
-        if (ImGui::SmallButton("Stop")) PlayMusic("");
+        if (ImGui::SmallButton("停止")) PlayMusic("");
         ImGui::SameLine();
-        ImGui::TextDisabled("(alt_* = candidates to audition; Sounds.json decides which slot uses which file)");
+        ImGui::TextDisabled("(alt_* = 試聴用の候補。どの枠でどのファイルを使うかは Sounds.json で決める)");
         for (const std::string& name : MusicNames())
         {
             const Impl::Track& t = m->tracks[name];
             ImGui::PushID(name.c_str());
-            if (ImGui::SmallButton(name == m->musicName ? "> Playing" : "Play")) PlayMusic(name);
+            if (ImGui::SmallButton(name == m->musicName ? "> 再生中" : "再生")) PlayMusic(name);
             ImGui::SameLine();
             ImGui::Text("%s  (%s)", name.c_str(), t.file.c_str());
             ImGui::PopID();
         }
         ImGui::TreePop();
     }
-    if (ImGui::TreeNode("Cues"))
+    if (ImGui::TreeNode("効果音キュー一覧"))
     {
         for (const std::string& name : CueNames())
         {
             const Impl::Cue& c = m->cues[name];
             ImGui::PushID(name.c_str());
-            if (ImGui::SmallButton("Play")) Play(name);
+            if (ImGui::SmallButton("再生")) Play(name);
             ImGui::SameLine();
-            ImGui::Text("%-18s files %zu  played %u  skipped %u", name.c_str(), c.files.size(), c.plays, c.skipped);
+            ImGui::Text("%-18s ファイル %zu  再生 %u  スキップ %u", name.c_str(), c.files.size(), c.plays, c.skipped);
             ImGui::PopID();
         }
         ImGui::TreePop();

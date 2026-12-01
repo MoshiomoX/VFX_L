@@ -2,6 +2,18 @@
 // SwarmSystem.cpp
 // ============================================================
 #include "Swarm/SwarmSystem.h"
+#include "Swarm/SwarmGroundMarks.h"
+#include "Swarm/SwarmEnemyOverlay.h"
+#include "Swarm/SwarmKindProps.h"
+#include "Swarm/SwarmListLooks.h"
+#include "Swarm/SwarmReadback.h"
+#include "Swarm/SwarmWindSources.h"
+#include "Swarm/SwarmOrbLooks.h"
+#include "Swarm/SwarmGroundEmit.h"
+#include "Swarm/SwarmBeamTargets.h"
+#include "Swarm/SwarmCorpses.h"
+#include "Swarm/SwarmDrawInputs.h"
+#include "VFX_Editor/VFXId.h"
 #include "Graphics/Shader/ComputeShader.h"
 #include "Particle/GPUParticleSystem.h"
 #include "Graphics/Shader/VertexShader.h"
@@ -29,6 +41,21 @@ namespace
 using namespace DirectX::SimpleMath;
 using Microsoft::WRL::ComPtr;
 
+SwarmSystem::SwarmSystem()
+    : m_GroundMarks(std::make_unique<SwarmGroundMarks>())
+    , m_EnemyOverlay(std::make_unique<SwarmEnemyOverlay>())
+    , m_KindProps(std::make_unique<SwarmKindProps>())
+    , m_Corpses(std::make_unique<SwarmCorpses>())
+    , m_ListLooks(std::make_unique<SwarmListLooks>())
+    , m_Wind(std::make_unique<SwarmWindSources>())
+    , m_OrbLooks(std::make_unique<SwarmOrbLooks>())
+    , m_GroundEmit(std::make_unique<SwarmGroundEmit>())
+    , m_BeamTargets(std::make_unique<SwarmBeamTargets>())
+    , m_Readback(std::make_unique<SwarmReadback>())
+{
+}
+SwarmSystem::~SwarmSystem() = default;
+
 // ============================================================
 // 初期化
 // ============================================================
@@ -36,6 +63,7 @@ bool SwarmSystem::Initialize(ID3D11Device* device, ID3D11DeviceContext* context)
 {
     m_Device = device;
     m_Context = context;
+    m_ListLooks->Initialize(device);
 
     if (!CreateBuffers(device)) return false;
     if (!m_CounterStaging.Create(device, sizeof(SwarmCounters)))
@@ -47,6 +75,9 @@ bool SwarmSystem::Initialize(ID3D11Device* device, ID3D11DeviceContext* context)
 
     // 読み込み失敗しても続行する（未実装の CS があっても他は動くように）
     LoadShaders(device);
+    // 雑魚に付いて描く部品（失敗してもその印が出ないだけ。種類ごとの小物は LoadShaders の中）
+    m_GroundMarks->Initialize(device, context);
+    m_EnemyOverlay->Initialize(device, context);
 
     m_PendingEnemies.reserve(Swarm::kMaxSpawnEnemyPerFrame);
     m_PendingProjectiles.reserve(Swarm::kMaxSpawnProjPerFrame);
@@ -70,8 +101,8 @@ bool SwarmSystem::BuildVFXTable()
 {
     const bool ok = m_VFX.Build(m_Device, m_Particles);
     // 吸い寄せ中のオーブの尾。json が無い・読めない時は 0（尾が出ないだけ）
-    m_OrbTrailVfx = m_VFX.IndexOf(VFXId::ExpOrbTrail);
-    m_TornadoDustVfx = m_VFX.IndexOf(VFXId::TornadoDust);   // 砂旋の足元の砂埃
+    m_OrbLooks->SetTrailVfx(m_VFX.IndexOf(VFXId::ExpOrbTrail));
+    m_GroundEmit->SetTornadoDustVfx(m_VFX.IndexOf(VFXId::TornadoDust));   // 砂旋の足元の砂埃
     return ok;
 }
 
@@ -210,17 +241,9 @@ void SwarmSystem::Flush(const Vector3& playerPos, float playerRadius,
 
         m_LastKillCount = c.killCount;
     }
-    ReadBossInfo();
-    ReadEliteInfo();
-    ReadPlayerHits();
-    ReadAreaBirths();
-    ReadBeamTargets();
-    ReadWindSources();   // 風源の表の CPU の写し（マント・転がり草。SwarmSystemTornado.cpp）
-    ReadTriggerEvents();
-    ReadEnemyEvents();
-    ReadDamageTexts();
-    ReadLifesteal();
-    ReadNearestTarget();   // 優先度なしの一番近い敵（近距離の範囲魔法の狙い）
+    m_Readback->ReadAll(m_Context);   // Boss・エリート・被弾・範囲の誕生・出来事の環・吸血・一番近い敵
+    m_BeamTargets->ReadBack(m_Context);
+    m_Wind->ReadBack(m_Context);   // 風源の表の CPU の写し（マント・転がり草）
     if (m_MagnetTimer > 0.0f) m_MagnetTimer -= dt;
 
     // ---- 2) 定数と生成依頼を上げる ----
@@ -251,21 +274,32 @@ void SwarmSystem::Flush(const Vector3& playerPos, float playerRadius,
     DispatchEmit(dt, totalTime);
 
     // 光線の標的（敵の位置が決まった後）
-    DispatchBeamTargets();
+    m_BeamTargets->Dispatch(m_Context, m_CachedFrameCB, m_EnemySRV.Get(), m_EnemyStateSRV.Get(), m_EnemyExtraSRV.Get());
 
     // 液溜まりの追跡（新しく生まれた範囲の向きと年齢。範囲の数え下げが済んだ後、1 フレーム 1 回）
     DispatchAreaTrack();
 
     // 死んだ敵の砕け散り（このフレームの固定ステップで死んだ物を環へ。描く一覧も作る）
-    DispatchCorpses();
+    {
+        SwarmCorpses::DispatchInputs cin;
+        cin.frame = &m_CachedFrameCB;
+        cin.kind = &m_CachedKindCB;
+        cin.enemies = m_EnemySRV.Get();
+        cin.enemyStates = m_EnemyStateSRV.Get();
+        cin.enemyExtra = m_EnemyExtraSRV.Get();
+        cin.areaDefs = m_AreaDefSRV.Get();
+        cin.areas = m_AreaUAV.Get();
+        cin.areaStates = m_AreaStateUAV.Get();
+        cin.enemyEvents = m_EnemyEventUAV.Get();
+        cin.looks = m_ListLooks.get();
+        cin.clock = m_AnimClock;
+        m_Corpses->Dispatch(m_Context, cin);
+    }
     // ダメージの数字（槽毎の hp の減り → 環）
     DispatchDamageText(dt);
 
     // ---- 5) counter の写しを発行（CopyResource だけ。待たない）----
     RequestReadback();
-    // プレイヤーが受けた打撃の向きと生まれた範囲の数も同じ時に写す（counter と同じ遅れで届く）
-    m_PlayerHitStaging.Copy(m_Context, m_PlayerHitBuffer.Get());
-    m_AreaBirthStaging.Copy(m_Context, m_AreaBirthBuffer.Get());
 
     auto t1 = std::chrono::high_resolution_clock::now();
     m_FlushMs = std::chrono::duration<double, std::milli>(t1 - t0).count();
@@ -317,7 +351,7 @@ void SwarmSystem::KillAll()
     m_Context->ClearUnorderedAccessViewUint(m_AreaStateUAV.Get(), zero);
     m_Context->ClearUnorderedAccessViewUint(m_AreaDirUAV.Get(), zero);
     // 「前は生きていた」も消す：全消しで全員が一度に砕け散らないように
-    m_Context->ClearUnorderedAccessViewUint(m_EnemyPrevAliveUAV.Get(), zero);
+    m_Corpses->ClearPrevAlive(m_Context);
     m_Context->ClearUnorderedAccessViewUint(m_EnemyPrevHpUAV.Get(), zero);      // ダメージの数字：全消しで「倒した」数字を出さない
     m_Context->ClearUnorderedAccessViewUint(m_DamagePendingUAV.Get(), zero);
     m_PendingAreas.clear();
@@ -331,17 +365,7 @@ void SwarmSystem::KillAll()
     // まだ読んでいない写し（staging に 2〜3 フレーム分）の中身は消す前の出来事：読めても読んだ位置 / 前回値を
     // 進めるだけで捨てる。消した後・地形を作り直した後に分裂体・蘇った鎧・砂旋・骸骨・誘発の隕石・数字・吸血の回復・
     // 範囲の音が湧かないように。累計は差分の基準だけ進むので跳ばない。CPU で取り出し待ちの物も捨てる
-    m_TriggerStaging.MarkStale();
-    m_EnemyEventStaging.MarkStale();
-    m_DamageTextStaging.MarkStale();
-    m_LifestealStaging.MarkStale();
-    m_AreaBirthStaging.MarkStale();
-    m_TriggerEvents.clear();
-    m_EnemyEvents.clear();
-    m_DamageTexts.clear();
-    m_LifestealPending = 0.0f;
-    m_PendingShakes = 0;
-    m_PendingAreaBirths = {};
+    m_Readback->DiscardPending();
 }
 
 // ============================================================
@@ -355,4 +379,42 @@ void SwarmSystem::ClearProjectiles()
     m_Context->ClearUnorderedAccessViewUint(m_ProjChainUAV.Get(), zero);
     m_PendingProjectiles.clear();
     m_PendingProjExtra.clear();
+}
+
+// ============================================================
+// 部品（地面の印・HP バーと影・種類ごとの小物）に渡す GPU 資源の束
+// ============================================================
+SwarmDrawInputs SwarmSystem::MakeDrawInputs(const Matrix& view, const Matrix& proj)
+{
+    SwarmDrawInputs in;
+    in.context = m_Context;
+    in.view = view;
+    in.proj = proj;
+    in.frame = &m_CachedFrameCB;
+    in.ai = &m_CachedAICB;
+    in.kind = &m_CachedKindCB;
+    in.enemies = m_EnemySRV.Get();
+    in.enemyStates = m_EnemyStateSRV.Get();
+    in.enemyExtra = m_EnemyExtraSRV.Get();
+    in.enemyStatus = m_EnemyStatusSRV.Get();
+    in.enemyRoll = m_EnemyRollSRV.Get();
+    in.enemyMaxHp = m_EnemyMaxHpSRV.Get();
+    in.aliveList = m_AliveListSRV.Get();
+    in.aliveListUAV = m_AliveListUAV.Get();
+    for (uint32_t k = 0; k < Swarm::kEnemyKinds; ++k)
+    {
+        in.kindLists[k] = m_KindListSRV[k].Get();
+        in.kindListUAVs[k] = m_KindListUAV[k].Get();
+    }
+    in.spikeBallList = m_SpikeBallListSRV.Get();
+    in.spikeBallListUAV = m_SpikeBallListUAV.Get();
+    in.heights = m_HeightSRV.Get();
+    in.iceMap = m_IceMapSRV.Get();
+    in.pondTop = m_PondTopSRV.Get();
+    in.projectiles = m_ProjSRV.Get();
+    in.projStates = m_ProjStateSRV.Get();
+    in.paths = m_PathSRV.Get();
+    in.motions = m_MotionSRV.Get();
+    in.areaDefs = m_AreaDefSRV.Get();
+    return in;
 }

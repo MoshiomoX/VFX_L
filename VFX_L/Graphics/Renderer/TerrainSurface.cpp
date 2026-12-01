@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // TerrainSurface.cpp
 // ============================================================
 #include "Graphics/Renderer/TerrainSurface.h"
@@ -229,29 +229,29 @@ void TerrainSurface::WriteCB()
 
 void TerrainSurface::DrawImGui()
 {
-    if (!ImGui::TreeNode("Ground Textures")) return;
-    ImGui::Checkbox("Enabled (next Regenerate)", &params.enabled);
-    ImGui::TextDisabled("3dtextures.me stylized, CC0 (Assets/Texture/Terrain). biome %d", m_Biome);
+    if (!ImGui::TreeNode("地面のテクスチャ")) return;
+    ImGui::Checkbox("有効 (次の再生成で反映)", &params.enabled);
+    ImGui::TextDisabled("3dtextures.me のスタイライズド素材、CC0 (Assets/Texture/Terrain)。バイオーム %d", m_Biome);
     bool changed = false;
-    static const char* kNames[LayerCount] = { "Ground", "Path (ramps)", "Cliff", "Cave floor", "Rock (cave)" };
+    static const char* kNames[LayerCount] = { "地面", "道 (坂)", "崖", "洞窟の床", "岩 (洞窟)" };
     for (int i = 0; i < LayerCount; ++i)
     {
         ImGui::PushID(i);
-        changed |= ImGui::DragFloat(kNames[i], &params.tile[i], 0.05f, 0.5f, 30.0f, "%.2f m / tile");
+        changed |= ImGui::DragFloat(kNames[i], &params.tile[i], 0.05f, 0.5f, 30.0f, "%.2f m / タイル");
         ImGui::SameLine();
-        ImGui::TextDisabled("ref %.3f tex %.3f gain %.2f", m_RefLum[i], m_Biomes[m_Biome].texLum[i], m_Gain[i]);
+        ImGui::TextDisabled("基準 %.3f テクスチャ %.3f 補正 %.2f", m_RefLum[i], m_Biomes[m_Biome].texLum[i], m_Gain[i]);
         ImGui::PopID();
     }
-    changed |= ImGui::SliderFloat("Match old brightness", &params.matchBrightness, 0.0f, 1.0f);
-    changed |= ImGui::SliderFloat("Tint (old colour patches)", &params.tintStrength, 0.0f, 1.0f);
-    changed |= ImGui::SliderFloat("Normal Strength", &params.normalStrength, 0.0f, 3.0f);
-    changed |= ImGui::SliderFloat("Flat above ny", &params.flatNy, 0.5f, 1.0f);
-    changed |= ImGui::SliderFloat("Path above ny", &params.pathNy, 0.0f, 1.0f);
-    changed |= ImGui::DragFloat("Cave below y", &params.caveY, 0.1f, -20.0f, 20.0f);
-    changed |= ImGui::Checkbox("Flip normal Y", &params.flipNormalY);
-    changed |= ImGui::SliderFloat("Ground under grass x", &params.grassDarken, 0.2f, 1.0f);
+    changed |= ImGui::SliderFloat("以前の明るさに合わせる", &params.matchBrightness, 0.0f, 1.0f);
+    changed |= ImGui::SliderFloat("色味 (以前の色のまだら)", &params.tintStrength, 0.0f, 1.0f);
+    changed |= ImGui::SliderFloat("法線の強さ", &params.normalStrength, 0.0f, 3.0f);
+    changed |= ImGui::SliderFloat("平地とみなす ny の下限", &params.flatNy, 0.5f, 1.0f);
+    changed |= ImGui::SliderFloat("道とみなす ny の下限", &params.pathNy, 0.0f, 1.0f);
+    changed |= ImGui::DragFloat("洞窟とみなす y の上限", &params.caveY, 0.1f, -20.0f, 20.0f);
+    changed |= ImGui::Checkbox("法線の Y を反転", &params.flipNormalY);
+    changed |= ImGui::SliderFloat("草の下の地面の明るさ倍率", &params.grassDarken, 0.2f, 1.0f);
     ImGui::SameLine();
-    ImGui::TextDisabled(m_GrassCover ? "(cover bound)" : "(no cover)");
+    ImGui::TextDisabled(m_GrassCover ? "(草の被覆あり)" : "(草の被覆なし)");
     if (changed) WriteCB();
     ImGui::TreePop();
 }

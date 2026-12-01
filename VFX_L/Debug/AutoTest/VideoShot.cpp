@@ -3,6 +3,7 @@
 // TEMP-TEST: 作品紹介の動画の 1 カットの土台（VideoShot.h の説明）
 // ============================================================
 #include "Debug/AutoTest/VideoShot.h"
+#include "Swarm/SwarmEnemyOverlay.h"
 #include "Swarm/ProjectileProfile.h"
 #include "World/WeatherSystem.h"
 #include "Enemy/Spawn/MobSpawner.h"
@@ -42,7 +43,8 @@ void VideoShot::UpdateFrame(float dt)
         auto& cam = m_Camera.Camera();
         cam.avoidOcclusion = false;
         GameSettings::Get().showFps = false;   // 右上の FPS（書き出し中の実 fps）は映さない。保存はしない
-        m_Swarm.hpBar.enabled = false;         // 雑魚の体力バー（群れが赤い棒だらけに見える）。要るカットは Setup で戻す
+        m_Swarm.EnemyOverlay().hpBar.enabled = false;         // 雑魚の体力バー（群れが赤い棒だらけに見える）。要るカットは Setup で戻す
+        GameSettings::Get().damageNumbers = false;   // 群れに数字が重なって読めない。要るカットは Setup で戻す（保存はしない）
         Setup();
         m_GameUI.hideAll = !hud;
         m_Setup = true;
@@ -114,7 +116,7 @@ void VideoShot::KeepHud()
         auto& mp = m_Registry.Get<ManaComponent>(m_Player);
         mp.current = mp.max;
     }
-    if (m_Registry.Has<LevelComponent>(m_Player))
+    if (keepLevel && m_Registry.Has<LevelComponent>(m_Player))
     {
         auto& lv = m_Registry.Get<LevelComponent>(m_Player);
         lv.level = level;

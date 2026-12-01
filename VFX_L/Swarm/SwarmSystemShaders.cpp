@@ -3,6 +3,10 @@
 // シェーダーの読み込み（LoadShaders）。
 // ============================================================
 #include "Swarm/SwarmSystem.h"
+#include "Swarm/SwarmOrbLooks.h"
+#include "Swarm/SwarmGroundEmit.h"
+#include "Swarm/SwarmBeamTargets.h"
+#include "Swarm/SwarmCorpses.h"
 #include "Graphics/Shader/ComputeShader.h"
 #include "Graphics/Shader/ShaderPath.h"
 #include "Particle/GPUParticleSystem.h"
@@ -46,7 +50,7 @@ bool SwarmSystem::LoadShaders(ID3D11Device* device)
     ok &= load(m_SpawnProjCS, L"Shader/Swarm/SwarmSpawnProjCS.hlsl", "SpawnProjCS");
     ok &= load(m_ProjMoveCS, L"Shader/Swarm/SwarmProjMoveCS.hlsl", "ProjMoveCS");
     ok &= load(m_ProjEndCS, L"Shader/Swarm/SwarmProjEndCS.hlsl", "ProjEndCS");
-    ok &= load(m_BeamTargetCS, L"Shader/Swarm/SwarmBeamTargetCS.hlsl", "BeamTargetCS");
+    ok &= m_BeamTargets->LoadShader(device);
     ok &= load(m_EmitCS, L"Shader/Swarm/SwarmEmitCS.hlsl", "EmitCS");
     ok &= load(m_SpawnEnemyCS, L"Shader/Swarm/SwarmSpawnEnemyCS.hlsl", "SpawnEnemyCS");
     ok &= load(m_EnemyAICS, L"Shader/Swarm/SwarmEnemyAICS.hlsl", "EnemyAICS");
@@ -60,14 +64,11 @@ bool SwarmSystem::LoadShaders(ID3D11Device* device)
     ok &= load(m_AreaTickCS, L"Shader/Swarm/SwarmAreaTickCS.hlsl", "AreaTickCS");
     ok &= load(m_AreaDamageCS, L"Shader/Swarm/SwarmAreaDamageCS.hlsl", "AreaDamageCS");
     ok &= load(m_AreaEmitCS, L"Shader/Swarm/SwarmAreaEmitCS.hlsl", "AreaEmitCS");
-    load(m_FireEmitCS, L"Shader/Grass/GrassFireEmitCS.hlsl", "GrassFireEmitCS");   // 無くても草の火の粒子が出ないだけ
-    load(m_OrbEmitCS, L"Shader/Swarm/SwarmOrbEmitCS.hlsl", "OrbEmitCS");   // 無くてもオーブの尾が出ないだけ
+    m_GroundEmit->Initialize(device);   // 草の火・陽炎・舞う砂・砂旋の砂埃（無くてもその粒子が出ないだけ）
     load(m_SpriteCS, L"Shader/Swarm/SwarmSpriteCS.hlsl", "SpriteCS");   // 無くても連番画像が出ないだけ
     load(m_ProjTrailCS, L"Shader/Swarm/SwarmProjTrailCS.hlsl", "ProjTrailCS");   // 無くても弾の帯が出ないだけ
     load(m_AreaTrackCS, L"Shader/Swarm/SwarmAreaTrackCS.hlsl", "AreaTrackCS");   // 無くても液溜まりと範囲の誕生の数（揺れ・音）が出ないだけ
-    load(m_CorpseTrackCS, L"Shader/Swarm/SwarmCorpseTrackCS.hlsl", "CorpseTrackCS");   // 無くても死体が砕けないだけ
     load(m_DamageTextCS, L"Shader/Swarm/SwarmDamageTextCS.hlsl", "DamageTextCS");   // 無くてもダメージの数字が出ないだけ
-    load(m_CorpseListCS, L"Shader/Swarm/SwarmCorpseListCS.hlsl", "CorpseListCS");
     ok &= load(m_LightCollectCS, L"Shader/Swarm/SwarmLightCollectCS.hlsl", "LightCollectCS");
     ok &= load(m_AreaLightCollectCS, L"Shader/Swarm/SwarmAreaLightCollectCS.hlsl", "AreaLightCollectCS");
     ok &= load(m_EnemyCompactCS, L"Shader/Swarm/SwarmEnemyCompactCS.hlsl", "EnemyCompactCS");
@@ -88,51 +89,6 @@ bool SwarmSystem::LoadShaders(ID3D11Device* device)
     hr = ShaderPath::Load(m_DebugEnemyVS.get(), device, L"Shader/Swarm/SwarmDebugEnemyVS.hlsl");
     std::cout << "[SwarmSystem] DebugEnemyVS: " << (SUCCEEDED(hr) ? "OK" : "FAILED") << std::endl;
     if (FAILED(hr)) m_DebugEnemyVS.reset();
-
-    // ---- 雑魚の HP バー（失敗してもバーが出ないだけ）----
-    m_HpBarVS = std::make_shared<VertexShader>();
-    hr = ShaderPath::Load(m_HpBarVS.get(), device, L"Shader/Swarm/SwarmEnemyHpBarVS.hlsl");
-    std::cout << "[SwarmSystem] EnemyHpBarVS: " << (SUCCEEDED(hr) ? "OK" : "FAILED") << std::endl;
-    if (FAILED(hr)) m_HpBarVS.reset();
-
-    m_HpBarPS = std::make_shared<PixelShader>();
-    hr = ShaderPath::Load(m_HpBarPS.get(), device, L"Shader/Swarm/SwarmEnemyHpBarPS.hlsl");
-    std::cout << "[SwarmSystem] EnemyHpBarPS: " << (SUCCEEDED(hr) ? "OK" : "FAILED") << std::endl;
-    if (FAILED(hr)) m_HpBarPS.reset();
-
-    // ---- 雑魚の足元の丸い影（失敗しても影が出ないだけ）----
-    m_BlobShadowVS = std::make_shared<VertexShader>();
-    hr = ShaderPath::Load(m_BlobShadowVS.get(), device, L"Shader/Swarm/SwarmBlobShadowVS.hlsl");
-    std::cout << "[SwarmSystem] BlobShadowVS: " << (SUCCEEDED(hr) ? "OK" : "FAILED") << std::endl;
-    if (FAILED(hr)) m_BlobShadowVS.reset();
-
-    m_BlobShadowPS = std::make_shared<PixelShader>();
-    hr = ShaderPath::Load(m_BlobShadowPS.get(), device, L"Shader/Swarm/SwarmBlobShadowPS.hlsl");
-    std::cout << "[SwarmSystem] BlobShadowPS: " << (SUCCEEDED(hr) ? "OK" : "FAILED") << std::endl;
-    if (FAILED(hr)) m_BlobShadowPS.reset();
-
-    // ---- 自爆兵の警告の輪（失敗しても輪が出ないだけ）----
-    m_BomberRingVS = std::make_shared<VertexShader>();
-    hr = ShaderPath::Load(m_BomberRingVS.get(), device, L"Shader/Swarm/SwarmBomberRingVS.hlsl");
-    std::cout << "[SwarmSystem] BomberRingVS: " << (SUCCEEDED(hr) ? "OK" : "FAILED") << std::endl;
-    if (FAILED(hr)) m_BomberRingVS.reset();
-
-    m_BomberRingPS = std::make_shared<PixelShader>();
-    hr = ShaderPath::Load(m_BomberRingPS.get(), device, L"Shader/Swarm/SwarmBomberRingPS.hlsl");
-    std::cout << "[SwarmSystem] BomberRingPS: " << (SUCCEEDED(hr) ? "OK" : "FAILED") << std::endl;
-    if (FAILED(hr)) m_BomberRingPS.reset();
-
-    // ---- 隕石の警告の輪（PS は自爆兵の輪と共用。失敗しても輪が出ないだけ）----
-    m_DropRingVS = std::make_shared<VertexShader>();
-    hr = ShaderPath::Load(m_DropRingVS.get(), device, L"Shader/Swarm/SwarmDropRingVS.hlsl");
-    std::cout << "[SwarmSystem] DropRingVS: " << (SUCCEEDED(hr) ? "OK" : "FAILED") << std::endl;
-    if (FAILED(hr)) m_DropRingVS.reset();
-
-    // ---- 地面の警告の輪（Boss のスラム。PS は自爆兵の輪と共用）----
-    m_WarnRingVS = std::make_shared<VertexShader>();
-    hr = ShaderPath::Load(m_WarnRingVS.get(), device, L"Shader/Swarm/SwarmWarnRingVS.hlsl");
-    std::cout << "[SwarmSystem] WarnRingVS: " << (SUCCEEDED(hr) ? "OK" : "FAILED") << std::endl;
-    if (FAILED(hr)) m_WarnRingVS.reset();
 
     // ---- 範囲の連番画像（失敗しても出ないだけ）----
     m_SpriteVS = std::make_shared<VertexShader>();
@@ -155,11 +111,8 @@ bool SwarmSystem::LoadShaders(ID3D11Device* device)
     std::cout << "[SwarmSystem] SpritePS: " << (SUCCEEDED(hr) ? "OK" : "FAILED") << std::endl;
     if (FAILED(hr)) m_SpritePS.reset();
 
-    // ---- 死んだ敵の砕け散り（PS は雑魚と同じ。失敗しても砕けないだけ）----
-    m_CorpseVS = std::make_shared<VertexShader>();
-    hr = ShaderPath::Load(m_CorpseVS.get(), device, L"Shader/Swarm/SwarmCorpseVS.hlsl");
-    std::cout << "[SwarmSystem] CorpseVS: " << (SUCCEEDED(hr) ? "OK" : "FAILED") << std::endl;
-    if (FAILED(hr)) m_CorpseVS.reset();
+    // ---- 死んだ敵の砕け散り（CS と VS。PS は雑魚と同じ。失敗しても砕けないだけ）----
+    m_Corpses->LoadShaders(device);
 
     // ---- 液溜まり（Liquid entry。PS は CPU の経路と共用。失敗しても出ないだけ）----
     m_LiquidVS = std::make_shared<VertexShader>();
@@ -185,27 +138,8 @@ bool SwarmSystem::LoadShaders(ID3D11Device* device)
     hr = ShaderPath::Load(m_EnemyPS.get(), device, L"Shader/PS.hlsl");
     std::cout << "[SwarmSystem] EnemyPS: " << (SUCCEEDED(hr) ? "OK" : "FAILED") << std::endl;
     if (FAILED(hr)) m_EnemyPS.reset();
-    // ---- 経験値オーブの本描画 ----
-    m_OrbVS = std::make_shared<VertexShader>();
-    hr = ShaderPath::Load(m_OrbVS.get(), device, L"Shader/Swarm/SwarmOrbVS.hlsl");
-    std::cout << "[SwarmSystem] OrbVS: " << (SUCCEEDED(hr) ? "OK" : "FAILED") << std::endl;
-    if (FAILED(hr)) m_OrbVS.reset();
-
-    m_OrbPS = std::make_shared<PixelShader>();
-    hr = ShaderPath::Load(m_OrbPS.get(), device, L"Shader/Swarm/SwarmOrbPS.hlsl");
-    std::cout << "[SwarmSystem] OrbPS: " << (SUCCEEDED(hr) ? "OK" : "FAILED") << std::endl;
-    if (FAILED(hr)) m_OrbPS.reset();
-
-    if (m_OrbVS && m_OrbPS)
-    {
-        m_OrbMaterial = std::make_shared<Material>();
-        m_OrbMaterial->SetVertexShader(m_OrbVS);
-        m_OrbMaterial->SetPixelShader(m_OrbPS);
-
-        // 見た目だけの大きさ（判定は OrbCB.pickupRadius で別）。
-        // 四角の双角錐：横から見ると菱形、自転で面が光ったり陰ったりする。色は VS が orbLook から入れる
-        m_OrbModel = PrimitiveBuilder::CreateBipyramid(device, 0.13f, 0.17f, 0.23f, 4);
-    }
+    // ---- 経験値オーブの本描画と尾 ----
+    m_OrbLooks->Initialize(device);
     if (m_EnemyVS && m_EnemyPS)
     {
         // テクスチャ無し → Bind で既定の白が t0 に入る。色は頂点色で出す
@@ -218,7 +152,7 @@ bool SwarmSystem::LoadShaders(ID3D11Device* device)
         {
             std::cout << "[SwarmSystem] enemy draw args: FAILED (falls back to full-pool DrawInstanced)" << std::endl;
             for (auto& args : m_EnemyDrawArgs) args.clear();
-            for (auto& args : m_CorpseDrawArgs) args.clear();   // 砕け散りも描かない
+            m_Corpses->ClearDrawArgs();   // 砕け散りも描かない
         }
         // 突撃兵の帯・盾兵の盾・凍結の氷（失敗しても出ないだけ）
         LoadKindAssets(device);

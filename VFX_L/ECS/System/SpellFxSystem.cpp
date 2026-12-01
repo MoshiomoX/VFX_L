@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // SpellFxSystem.cpp
 // ============================================================
 #include "ECS/System/SpellFxSystem.h"
@@ -53,22 +53,22 @@ void SpellFxSystem::CastIceSpike(const Vector3& start, const Vector3& end, float
 
 void SpellFxSystem::DrawImGui(const Vector3& testStart, const Vector3& testEnd, const IceSpikeField::HeightFn& heightAt)
 {
-    ImGui::Text("Ice Spike casts: %u", m_IceSpikeCasts);
-    if (ImGui::Button("Test cast (8m in front of the player)")) CastIceSpike(testStart, testEnd, 1.0f, heightAt, testFanDeg);
-    ImGui::DragFloat("Test fan half angle (deg)", &testFanDeg, 0.5f, 0.0f, 80.0f);
-    ImGui::Checkbox("Frost particles (IceSpike.json)", &particles);
-    ImGui::DragFloat("Particle step (m)", &particleStep, 0.1f, 0.5f, 10.0f);
-    if (ImGui::TreeNode("Ice spikes (IceSpikeField)"))
+    ImGui::Text("アイススパイクの詠唱回数: %u", m_IceSpikeCasts);
+    if (ImGui::Button("テスト詠唱 (プレイヤーの前方 8m)")) CastIceSpike(testStart, testEnd, 1.0f, heightAt, testFanDeg);
+    ImGui::DragFloat("テスト用の扇の半角 (deg)", &testFanDeg, 0.5f, 0.0f, 80.0f);
+    ImGui::Checkbox("霜のパーティクル (IceSpike.json)", &particles);
+    ImGui::DragFloat("パーティクルの間隔 (m)", &particleStep, 0.1f, 0.5f, 10.0f);
+    if (ImGui::TreeNode("アイススパイク (IceSpikeField)"))
     {
         m_IceSpikes.DrawImGui();
         ImGui::TreePop();
     }
-    if (ImGui::TreeNode("Spinning blades (BladeField)"))
+    if (ImGui::TreeNode("回る剣 (BladeField)"))
     {
         m_Blades.DrawImGui();
         ImGui::TreePop();
     }
-    if (ImGui::TreeNode("Vampire bats (BatField)"))
+    if (ImGui::TreeNode("吸血コウモリ (BatField)"))
     {
         m_Bats.DrawImGui();
         ImGui::TreePop();

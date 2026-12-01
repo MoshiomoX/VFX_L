@@ -29,7 +29,7 @@ public:
     // 世界の風（シーンが毎フレーム WeatherSystem::Wind を入れる）。windTime は波の時計（草と同じ物）
     WindState wind;
     float windTime = 0.0f;
-    // 局所の風源（竜巻・渦・砂旋・突風。SwarmSystem::GetLocalWind）。null = 無し。根の位置で引いて世界の風に足す
+    // 局所の風源（竜巻・渦・砂旋・突風。SwarmSystem::Wind().Local()）。null = 無し。根の位置で引いて世界の風に足す
     const LocalWind* localWind = nullptr;
 
     // Reallusion CC 骨（Shadowkin）のマント: Cloak1〜8（+ 横 5 列）を CC_Base_Spine02 に付ける（BoneMaps.h の kCCCape*）

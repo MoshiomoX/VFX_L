@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // SandFootprints.cpp
 // ============================================================
 #include "World/SandFootprints.h"
@@ -201,24 +201,24 @@ void SandFootprints::Render(CameraBase& camera, ID3D11ShaderResourceView* state,
 
 void SandFootprints::DrawImGui()
 {
-    if (!ImGui::CollapsingHeader("Sand Footprints (player)")) return;
+    if (!ImGui::CollapsingHeader("砂の足跡 (プレイヤー)")) return;
     auto& s = m_Settings;
-    ImGui::Checkbox("Enabled##foot", &s.enabled);
+    ImGui::Checkbox("有効##foot", &s.enabled);
     ImGui::SameLine();
-    ImGui::Text("prints %d", Count());
-    ImGui::DragFloat("Length (m)##foot", &s.length, 0.005f, 0.05f, 1.0f);
-    ImGui::DragFloat("Width (m)##foot", &s.width, 0.005f, 0.03f, 0.6f);
-    ImGui::SliderFloat("Strength##foot", &s.strength, 0.0f, 1.0f);
-    ImGui::DragFloat("Dent depth (m)##foot", &s.depth, 0.001f, 0.0f, 0.2f);
-    ImGui::DragFloat("Rim height (m)##foot", &s.berm, 0.001f, 0.0f, 0.1f);
-    ImGui::DragFloat("Sun on walls##foot", &s.sunGain, 0.01f, 0.0f, 3.0f);
-    ImGui::DragFloat("Floor dark##foot", &s.floorDark, 0.005f, 0.0f, 0.8f);
-    ImGui::DragFloat("Grain##foot", &s.grain, 0.01f, 0.0f, 1.5f);
-    ImGui::DragFloat("Life (s)##foot", &s.life, 0.1f, 1.0f, 120.0f);
-    ImGui::DragFloat("Fade time (s)##foot", &s.fadeTime, 0.05f, 0.1f, 30.0f);
-    ImGui::DragFloat("Wind erode (1/s)##foot", &s.windErode, 0.01f, 0.0f, 10.0f);
-    ImGui::DragFloat("Wet x##foot", &s.wetMul, 0.01f, 1.0f, 4.0f);
-    ImGui::DragFloat("Raise (m)##foot", &s.lift, 0.001f, 0.0f, 0.3f);
-    ImGui::SliderInt("Max prints##foot", &s.maxPrints, 8, 1024);
-    if (ImGui::Button("Clear##foot")) Clear();
+    ImGui::Text("足跡 %d", Count());
+    ImGui::DragFloat("長さ (m)##foot", &s.length, 0.005f, 0.05f, 1.0f);
+    ImGui::DragFloat("幅 (m)##foot", &s.width, 0.005f, 0.03f, 0.6f);
+    ImGui::SliderFloat("強さ##foot", &s.strength, 0.0f, 1.0f);
+    ImGui::DragFloat("くぼみの深さ (m)##foot", &s.depth, 0.001f, 0.0f, 0.2f);
+    ImGui::DragFloat("縁の盛り上がり (m)##foot", &s.berm, 0.001f, 0.0f, 0.1f);
+    ImGui::DragFloat("側面に当たる日光##foot", &s.sunGain, 0.01f, 0.0f, 3.0f);
+    ImGui::DragFloat("底の暗さ##foot", &s.floorDark, 0.005f, 0.0f, 0.8f);
+    ImGui::DragFloat("砂粒感##foot", &s.grain, 0.01f, 0.0f, 1.5f);
+    ImGui::DragFloat("寿命 (s)##foot", &s.life, 0.1f, 1.0f, 120.0f);
+    ImGui::DragFloat("フェード時間 (s)##foot", &s.fadeTime, 0.05f, 0.1f, 30.0f);
+    ImGui::DragFloat("風で消える速さ (1/s)##foot", &s.windErode, 0.01f, 0.0f, 10.0f);
+    ImGui::DragFloat("濡れた砂の倍率##foot", &s.wetMul, 0.01f, 1.0f, 4.0f);
+    ImGui::DragFloat("浮かせる高さ (m)##foot", &s.lift, 0.001f, 0.0f, 0.3f);
+    ImGui::SliderInt("最大数##foot", &s.maxPrints, 8, 1024);
+    if (ImGui::Button("クリア##foot")) Clear();
 }

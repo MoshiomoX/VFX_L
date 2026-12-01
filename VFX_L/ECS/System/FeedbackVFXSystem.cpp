@@ -1,7 +1,8 @@
-// ============================================================
+﻿// ============================================================
 // FeedbackVFXSystem.cpp
 // ============================================================
 #include "ECS/System/FeedbackVFXSystem.h"
+#include "VFX_Editor/VFXId.h"
 #include "Swarm/AreaVFXPlayer.h"
 #include "VFX_Editor/EntryType.h"
 #include "Component/TransformComponent.h"
@@ -153,41 +154,41 @@ void FeedbackVFXSystem::OnExpPicked(const Vector3& pos)
 // ============================================================
 void FeedbackVFXSystem::DrawImGui(Registry& reg, Entity player)
 {
-    if (!ImGui::CollapsingHeader("Feedback VFX"))
+    if (!ImGui::CollapsingHeader("フィードバックのエフェクト"))
         return;
 
     const Vector3 here = (reg.IsValid(player) && reg.Has<TransformComponent>(player))
         ? reg.Get<TransformComponent>(player).position : Vector3::Zero;
-    ImGui::Checkbox("Level up##fx", &m_LevelUp);
+    ImGui::Checkbox("レベルアップ##fx", &m_LevelUp);
     ImGui::SameLine(160.0f);
-    if (ImGui::Button("Test##fxLevel")) Play(kLevelUp, here, kLevelUpTime, true);
-    ImGui::Checkbox("Crate open##fx", &m_Crate);
+    if (ImGui::Button("テスト##fxLevel")) Play(kLevelUp, here, kLevelUpTime, true);
+    ImGui::Checkbox("宝箱を開ける##fx", &m_Crate);
     ImGui::SameLine(160.0f);
-    if (ImGui::Button("Test##fxCrate")) Play(kCrateOpen, here, kCrateOpenTime, false);
-    ImGui::Checkbox("Hurt##fx", &m_Hurt);
+    if (ImGui::Button("テスト##fxCrate")) Play(kCrateOpen, here, kCrateOpenTime, false);
+    ImGui::Checkbox("被弾##fx", &m_Hurt);
     ImGui::SameLine(160.0f);
-    if (ImGui::Button("Test##fxHurt")) Play(kHurt, here, kHurtTime, true);
-    ImGui::DragFloat("Hurt min interval (s)", &m_HurtInterval, 0.05f, 0.0f, 5.0f);
-    ImGui::Checkbox("Exp pickup##fx", &m_ExpPickup);
+    if (ImGui::Button("テスト##fxHurt")) Play(kHurt, here, kHurtTime, true);
+    ImGui::DragFloat("被弾の最小間隔 (s)", &m_HurtInterval, 0.05f, 0.0f, 5.0f);
+    ImGui::Checkbox("経験値の取得##fx", &m_ExpPickup);
     ImGui::SameLine(160.0f);
-    if (ImGui::Button("Test##fxExp")) Play(kExpPickup, here, kExpPickupTime, true);
-    ImGui::DragFloat("Pickup min interval (s)", &m_PickupInterval, 0.01f, 0.0f, 2.0f);
-    ImGui::Checkbox("Mana surge##fx", &m_Surge);
+    if (ImGui::Button("テスト##fxExp")) Play(kExpPickup, here, kExpPickupTime, true);
+    ImGui::DragFloat("取得の最小間隔 (s)", &m_PickupInterval, 0.01f, 0.0f, 2.0f);
+    ImGui::Checkbox("魔力解放##fx", &m_Surge);
     ImGui::SameLine(160.0f);
-    if (ImGui::Button("Test##fxSurge"))
+    if (ImGui::Button("テスト##fxSurge"))
     {
         if (m_SurgeAura && m_Player) m_Player->StopInstance(m_SurgeAura);
         Play(kSurgeBurst, here, kSurgeBurstTime, true);
         m_SurgeAura = Play(kSurgeAura, here, 3.0f, true);
     }
-    ImGui::Checkbox("Shield hit / break##fx", &m_Shield);
+    ImGui::Checkbox("シールド##fx", &m_Shield);
     ImGui::SameLine(160.0f);
-    if (ImGui::Button("Test##fxShieldHit")) Play(kShieldHit, here, kShieldHitTime, true);
+    if (ImGui::Button("テスト##fxShieldHit")) Play(kShieldHit, here, kShieldHitTime, true);
     ImGui::SameLine();
-    if (ImGui::Button("Test break##fxShieldBreak")) Play(kShieldBreak, here, kShieldBreakTime, false);
+    if (ImGui::Button("破壊をテスト##fxShieldBreak")) Play(kShieldBreak, here, kShieldBreakTime, false);
     m_Bubble.DrawImGui();
     ImGui::TextDisabled("Assets/Data/VFXData/LevelUp / CrateOpen / Hurt / ExpPickup.json");
     ImGui::TextDisabled("  ManaSurgeBurst / ManaSurgeAura / ShieldHit / ShieldBreak.json");
-    ImGui::TextDisabled("hits: HomingBolt -> VoidPop (0 damage area)");
-    if (ImGui::Button("Reload json") && m_Player) m_Player->ClearTemplates();
+    ImGui::TextDisabled("命中: HomingBolt -> VoidPop (ダメージ 0 の範囲攻撃)");
+    if (ImGui::Button("json を再読み込み") && m_Player) m_Player->ClearTemplates();
 }

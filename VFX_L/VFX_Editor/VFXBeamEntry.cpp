@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // VFXBeamEntry.cpp
 // ============================================================
 #include "VFX_Editor/VFXBeamEntry.h"
@@ -86,38 +86,38 @@ void VFXBeamEntry::Submit(VFXBeamRenderer& renderer, const Vector3& worldOffset,
 // ============================================================
 void VFXBeamEntry::OnImGui()
 {
-    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "Beam (start -> end ribbon, 3 layers)");
-    ImGui::TextDisabled("the end comes from the game (WeaponSystem); the editor uses Preview Dir / Length");
-    ImGui::DragFloat3("Offset", &offset.x, 0.05f);
-    ImGui::DragFloat3("Preview Dir", &previewDir.x, 0.05f, -1.0f, 1.0f);
-    ImGui::DragFloat("Preview Length (m)", &previewLength, 0.1f, 0.5f, 80.0f);
+    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "ビーム（始点 -> 終点の帯、3 層）");
+    ImGui::TextDisabled("終点はゲーム側 (WeaponSystem) が決める。エディタではプレビュー方向 / 長さを使う");
+    ImGui::DragFloat3("オフセット", &offset.x, 0.05f);
+    ImGui::DragFloat3("プレビュー方向", &previewDir.x, 0.05f, -1.0f, 1.0f);
+    ImGui::DragFloat("プレビューの長さ (m)", &previewLength, 0.1f, 0.5f, 80.0f);
     ImGui::Separator();
 
-    ImGui::DragFloat("Width (m)", &width, 0.01f, 0.02f, 10.0f);
-    ImGui::DragFloat("Core Ratio", &coreRatio, 0.01f, 0.05f, 1.0f);
-    ImGui::DragFloat("Glow Ratio", &glowRatio, 0.05f, 1.0f, 6.0f);
-    ImGui::DragFloat("Glow Alpha", &glowAlpha, 0.01f, 0.0f, 2.0f);
-    ImGui::ColorEdit4("Color (HDR)", &color.x, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
-    ImGui::ColorEdit4("Core Color", &coreColor.x, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
-    ImGui::Checkbox("Toon (hard-edged bands)", &toon);
+    ImGui::DragFloat("幅 (m)", &width, 0.01f, 0.02f, 10.0f);
+    ImGui::DragFloat("芯の割合", &coreRatio, 0.01f, 0.05f, 1.0f);
+    ImGui::DragFloat("グローの割合", &glowRatio, 0.05f, 1.0f, 6.0f);
+    ImGui::DragFloat("グローの不透明度", &glowAlpha, 0.01f, 0.0f, 2.0f);
+    ImGui::ColorEdit4("色 (HDR)", &color.x, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
+    ImGui::ColorEdit4("芯の色", &coreColor.x, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
+    ImGui::Checkbox("トゥーン（境界のくっきりした帯）", &toon);
     ImGui::Separator();
     // 稲妻
-    ImGui::DragFloat("Lightning Jitter (m)", &jitter, 0.01f, 0.0f, 5.0f);
-    ImGui::DragFloat("Lightning Rate (1/s)", &jitterRate, 0.5f, 1.0f, 120.0f);
-    ImGui::DragFloat("Lightning Fine", &jitterFine, 0.01f, 0.0f, 2.0f);
-    ImGui::TextDisabled("jitter > 0: the ribbon kinks sideways at every segment (re-rolled Rate times a second)");
+    ImGui::DragFloat("稲妻のブレ幅 (m)", &jitter, 0.01f, 0.0f, 5.0f);
+    ImGui::DragFloat("稲妻の更新頻度 (1/s)", &jitterRate, 0.5f, 1.0f, 120.0f);
+    ImGui::DragFloat("稲妻の細かいブレ", &jitterFine, 0.01f, 0.0f, 2.0f);
+    ImGui::TextDisabled("ブレ幅 > 0: 帯が区間ごとに横に折れ曲がる（1 秒に「更新頻度」回引き直す）");
     ImGui::Separator();
 
-    ImGui::DragFloat("Scroll Speed (m/s)", &scrollSpeed, 0.1f, -40.0f, 40.0f);
-    ImGui::DragFloat("Noise Scale (1/m)", &noiseScale, 0.05f, 0.05f, 10.0f);
-    ImGui::DragFloat("Noise Strength", &noiseStrength, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Tip Fade (m)", &tipFade, 0.05f, 0.0f, 10.0f);
-    ImGui::DragFloat("Root Fade (m)", &rootFade, 0.05f, 0.0f, 10.0f);
+    ImGui::DragFloat("スクロール速度 (m/s)", &scrollSpeed, 0.1f, -40.0f, 40.0f);
+    ImGui::DragFloat("ノイズの細かさ (1/m)", &noiseScale, 0.05f, 0.05f, 10.0f);
+    ImGui::DragFloat("ノイズの強さ", &noiseStrength, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("先端のフェード (m)", &tipFade, 0.05f, 0.0f, 10.0f);
+    ImGui::DragFloat("根元のフェード (m)", &rootFade, 0.05f, 0.0f, 10.0f);
     ImGui::Separator();
 
-    ImGui::DragFloat("Grow Time (s)", &growTime, 0.01f, 0.0f, 2.0f);
-    ImGui::DragFloat("Shrink Time (s)", &shrinkTime, 0.01f, 0.0f, 2.0f);
-    ImGui::TextDisabled("grow: root -> tip when it appears. shrink: root -> tip over the last seconds of the duration");
+    ImGui::DragFloat("伸びる時間 (s)", &growTime, 0.01f, 0.0f, 2.0f);
+    ImGui::DragFloat("縮む時間 (s)", &shrinkTime, 0.01f, 0.0f, 2.0f);
+    ImGui::TextDisabled("伸びる: 出現時に根元 -> 先端へ。縮む: 持続時間の最後の数秒で根元 -> 先端へ消える");
 }
 
 // ============================================================

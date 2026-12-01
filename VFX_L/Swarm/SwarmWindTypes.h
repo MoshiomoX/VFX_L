@@ -13,7 +13,7 @@ namespace Swarm
     // SwarmWindSourceCS が毎フレーム生きている砂旋から kMaxWindSources 枠の表に書く（空き = radius 0）。
     // 草（GrassVS）・落ち葉（DebrisUpdateCS）・粒子（ParticleUpdateCS）が WindSources.hlsli の式で世界の風に足す。
     // 一方向へ押す分（pushDir × push、中心で最大・縁で 0）も持てる = 突風（前へ吹く渦）。
-    // CPU の風源（SwarmSystem::AddWindBurst）も同じ CS が表に足す。
+    // CPU の風源（SwarmSystem::Wind().AddBurst）も同じ CS が表に足す。
     // HLSL の WindSource と同じ並び（48B）
     // ============================================================
     constexpr uint32_t kMaxWindSources = 16;

@@ -134,33 +134,33 @@ void DamageNumbers::Draw(TextRenderer& text, const Matrix& viewProj, float scree
 
 void DamageNumbers::DrawImGui()
 {
-    ImGui::Checkbox("Damage Numbers", &style.enabled);
-    ImGui::Text("active %d  total %u", ActiveCount(), m_TotalAdded);
-    ImGui::DragFloat("Life (s)", &style.life, 0.01f, 0.2f, 3.0f);
-    ImGui::DragFloat("Rise (m/s)", &style.rise, 0.05f, 0.0f, 5.0f);
-    ImGui::DragFloat("Scale", &style.scale, 0.01f, 0.1f, 2.0f);
-    ImGui::DragFloat("Kill Scale", &style.killScale, 0.01f, 0.1f, 2.0f);
-    ImGui::DragFloat("Player Scale", &style.playerScale, 0.01f, 0.1f, 2.0f);
-    ImGui::DragFloat("Big At", &style.bigAt, 1.0f, 1.0f, 1000.0f);
-    ImGui::DragFloat("Big Mul", &style.bigMul, 0.01f, 1.0f, 3.0f);
-    ImGui::DragFloat("Pop", &style.pop, 0.01f, 0.0f, 1.5f);
-    ImGui::DragFloat("Jitter (m)", &style.jitter, 0.01f, 0.0f, 1.5f);
-    ImGui::DragFloat("Fade From", &style.fadeFrom, 0.01f, 0.0f, 1.0f);
-    ImGui::DragInt("Max Count", &style.maxCount, 1, 10, 1000);
-    ImGui::ColorEdit4("Normal", &style.normalColor.x);
-    ImGui::ColorEdit4("Poison", &style.poisonColor.x);
-    ImGui::ColorEdit4("Kill", &style.killColor.x);
-    ImGui::ColorEdit4("Player", &style.playerColor.x);
-    ImGui::ColorEdit4("Heal", &style.healColor.x);
-    ImGui::ColorEdit4("Shadow", &style.shadowColor.x);
-    ImGui::Checkbox("Shadow too", &style.shadow);
-    ImGui::DragFloat("Outline (px)", &style.outlinePx, 0.1f, 0.0f, 6.0f);
-    ImGui::ColorEdit4("Outline", &style.outlineColor.x);
-    if (ImGui::TreeNode("Element Colors"))
+    ImGui::Checkbox("ダメージ数字を表示", &style.enabled);
+    ImGui::Text("表示中 %d  累計 %u", ActiveCount(), m_TotalAdded);
+    ImGui::DragFloat("寿命 (s)", &style.life, 0.01f, 0.2f, 3.0f);
+    ImGui::DragFloat("上昇速度 (m/s)", &style.rise, 0.05f, 0.0f, 5.0f);
+    ImGui::DragFloat("スケール", &style.scale, 0.01f, 0.1f, 2.0f);
+    ImGui::DragFloat("撃破時のスケール", &style.killScale, 0.01f, 0.1f, 2.0f);
+    ImGui::DragFloat("プレイヤー被弾のスケール", &style.playerScale, 0.01f, 0.1f, 2.0f);
+    ImGui::DragFloat("大きく出すダメージ値", &style.bigAt, 1.0f, 1.0f, 1000.0f);
+    ImGui::DragFloat("大きく出す倍率", &style.bigMul, 0.01f, 1.0f, 3.0f);
+    ImGui::DragFloat("ポップの強さ", &style.pop, 0.01f, 0.0f, 1.5f);
+    ImGui::DragFloat("位置のばらつき (m)", &style.jitter, 0.01f, 0.0f, 1.5f);
+    ImGui::DragFloat("フェード開始 (寿命比)", &style.fadeFrom, 0.01f, 0.0f, 1.0f);
+    ImGui::DragInt("最大数", &style.maxCount, 1, 10, 1000);
+    ImGui::ColorEdit4("通常", &style.normalColor.x);
+    ImGui::ColorEdit4("毒", &style.poisonColor.x);
+    ImGui::ColorEdit4("撃破", &style.killColor.x);
+    ImGui::ColorEdit4("プレイヤー", &style.playerColor.x);
+    ImGui::ColorEdit4("回復", &style.healColor.x);
+    ImGui::ColorEdit4("影の色##Shadow", &style.shadowColor.x);
+    ImGui::Checkbox("影も付ける", &style.shadow);
+    ImGui::DragFloat("アウトライン (px)", &style.outlinePx, 0.1f, 0.0f, 6.0f);
+    ImGui::ColorEdit4("アウトラインの色", &style.outlineColor.x);
+    if (ImGui::TreeNode("属性ごとの色"))
     {
-        static const char* kNames[kElements] = { "none", "fire", "ice", "lightning", "arcane", "earth", "poison", "wind", "light", "shatter" };
+        static const char* kNames[kElements] = { "なし", "炎", "氷", "雷", "秘術", "土", "毒", "風", "光", "粉砕" };
         for (int i = 1; i < kElements; ++i) ImGui::ColorEdit4(kNames[i], &style.elementColors[i].x);
-        ImGui::DragFloat("Shatter scale", &style.shatterMul, 0.01f, 1.0f, 3.0f);
+        ImGui::DragFloat("粉砕のスケール", &style.shatterMul, 0.01f, 1.0f, 3.0f);
         ImGui::TreePop();
     }
 }

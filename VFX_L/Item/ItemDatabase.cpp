@@ -2,6 +2,7 @@
 // ItemDatabase.cpp
 // ============================================================
 #include "Item/ItemDatabase.h"
+#include "VFX_Editor/VFXId.h"
 #include "Swarm/SwarmTypes.h"
 
 // ---- 各アイテムの定義（増やす時はここに include を1行）----

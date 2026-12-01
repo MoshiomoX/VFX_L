@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // LifestealHeal.cpp
 // ============================================================
 #include "Player/LifestealHeal.h"
@@ -41,11 +41,11 @@ LifestealHeal::Result LifestealHeal::Update(float dt, float stolen, HealthCompon
 
 void LifestealHeal::DrawImGui()
 {
-    if (!ImGui::TreeNode("Lifesteal (rune)")) return;
-    ImGui::Text("healed total %.1f   banked %.1f", m_Total, m_Bank);
-    ImGui::DragFloat("Ratio", &ratio, 0.001f, 0.0f, 1.0f);
-    ImGui::DragFloat("Cap per sec (x max HP, 0 = none)", &capPerSec, 0.001f, 0.0f, 1.0f);
-    ImGui::DragFloat("Bank (sec)", &bankSec, 0.05f, 0.0f, 10.0f);
-    ImGui::DragFloat("Show interval", &showInterval, 0.01f, 0.05f, 3.0f);
+    if (!ImGui::TreeNode("吸血 (ルーン)")) return;
+    ImGui::Text("回復の累計 %.1f   ため込み %.1f", m_Total, m_Bank);
+    ImGui::DragFloat("割合", &ratio, 0.001f, 0.0f, 1.0f);
+    ImGui::DragFloat("毎秒の上限 (最大 HP 比、0 = なし)", &capPerSec, 0.001f, 0.0f, 1.0f);
+    ImGui::DragFloat("ため込み (秒)", &bankSec, 0.05f, 0.0f, 10.0f);
+    ImGui::DragFloat("表示の間隔", &showInterval, 0.01f, 0.05f, 3.0f);
     ImGui::TreePop();
 }

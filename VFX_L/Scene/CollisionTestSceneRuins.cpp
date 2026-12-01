@@ -9,6 +9,7 @@
 // 動き（GPU）は SwarmEnemyAICS、湧き・蘇り・起こしは Enemy/MobSpawnerRuins.cpp
 // ============================================================
 #include "Scene/CollisionTestScene.h"
+#include "Swarm/SwarmSystem.h"
 #include "Audio/AudioSystem.h"
 #include "Component/ModelComponent.h"
 #include "Component/TransformComponent.h"
@@ -80,7 +81,7 @@ void CollisionTestScene::UpdateRuinsFoes(float dt, const Vector3& player)
     }
 
     // ---- 鎖の投げ ----
-    const auto& bomb = m_Swarm.GetKindParams();
+    const auto& bomb = m_Swarm->GetKindParams();
     static std::vector<MobSpawner::ChainThrow> s_Throws;
     s_Throws.clear();
     m_Mobs.ConsumeChainThrows(s_Throws);
@@ -112,7 +113,7 @@ void CollisionTestScene::UpdateRuinsFoes(float dt, const Vector3& player)
             const bool inSpan = along >= prev - playerR && along <= c.out + playerR;
             if (havePlayer && inSpan && side.Length() <= c.hitRadius + playerR && std::fabs(rel.y) <= kChainHitHeight)
             {
-                const float dmg = (c.damage >= 0.0f) ? c.damage : m_Swarm.GetAIParams().contactDamage * bomb.wardenDamageMul;
+                const float dmg = (c.damage >= 0.0f) ? c.damage : m_Swarm->GetAIParams().contactDamage * bomb.wardenDamageMul;
                 if (PlayerStateSystem::TryApplyHit(m_Registry, m_Player, dmg))
                 {
                     // 番人（Boss なら Boss）の前まで引き寄せる

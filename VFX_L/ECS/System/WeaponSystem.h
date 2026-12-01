@@ -13,7 +13,9 @@
 #include <string>
 #include <vector>
 #include <SimpleMath.h>
-#include "Swarm/SwarmTypes.h"
+#include "Swarm/SwarmAreaTypes.h"
+#include "Swarm/SwarmProjectileTypes.h"
+#include "Swarm/SwarmCBs.h"
 #include "Component/AreaStats.h"   // ActiveBeam::chainStats（連鎖の次の光線の元）
 
 class Registry;

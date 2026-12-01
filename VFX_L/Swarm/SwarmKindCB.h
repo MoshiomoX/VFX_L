@@ -96,7 +96,7 @@ namespace Swarm
         float    freezeTint = 1.0f;           // VS: 凍った体の氷色の強さ（0 = 色を変えない）
 
         // ---- トゲ玉（kEnemyKindSpikeBall）----
-        float    spikeBallScale = 1.4f;       // 体格（当たり / 接触の半径。見た目の半径は SwarmSystem::spikeBallLook.radius × これ）
+        float    spikeBallScale = 1.4f;       // 体格（当たり / 接触の半径。見た目の半径は SwarmKindProps::spikeBallLook.radius × これ）
         float    spikeBallDamageMul = 1.0f;   // 接触ダメージ（弾き飛ばしが本体）
         float    spikeBallExpMul = 4.0f;      // HP 60 = 雑魚 4 倍
         // MoveCS：体格 1 の玉が 1m 転がる毎に回る角度（rad）= spikeBallLook.rollRate / radius。SwarmSystem が毎ステップ入れる

@@ -3,6 +3,8 @@
 // CollisionTestScene の描画の順番と松明の光
 // ============================================================
 #include "Scene/CollisionTestScene.h"
+#include "Swarm/SwarmSystem.h"
+#include "Swarm/SwarmWindSources.h"
 #include "Component/TransformComponent.h"
 #include "Graphics/Light/PointLightManager.h"
 #include "UI/UIDeco.h"
@@ -29,7 +31,7 @@ void CollisionTestScene::Render(Renderer& renderer)
         DirectX::SimpleMath::Vector4 gustA[4], gustB[4];
         PROFILE_SCOPE_GPU("Wind trees (sway)");
         const uint32_t gustN = m_Debris.PackGusts(gustA, gustB, 4);
-        m_WindTrees.Step(m_Swarm.GetAreaSRV(), m_Swarm.GetAreaStateSRV(), m_Swarm.GetWindSourceSRV(), gustA, gustB, gustN);
+        m_WindTrees.Step(m_Swarm->GetAreaSRV(), m_Swarm->GetAreaStateSRV(), m_Swarm->Wind().SRV(), gustA, gustB, gustN);
     }
 
     // ---- 0) 太陽のシャドウマップ（段ごとに影を落とす物を深度だけで描く）→ シーンの HDR RT に戻す ----
@@ -60,7 +62,7 @@ void CollisionTestScene::Render(Renderer& renderer)
         { PROFILE_SCOPE_GPU("Models (ECS)"); m_RenderSystem.Render(m_Registry, renderer); }
         { PROFILE_SCOPE_GPU("Props (instanced)"); m_StaticProps.Render(renderer); }
         if (GetCamera()) { PROFILE_SCOPE_GPU("Wind trees (branches)"); m_WindTrees.RenderBranches(renderer, *GetCamera()); }
-        { PROFILE_SCOPE_GPU("Swarm draw"); m_Swarm.RenderOpaque(GetCamera(), renderer.GetLightData()); }
+        { PROFILE_SCOPE_GPU("Swarm draw"); m_Swarm->RenderOpaque(GetCamera(), renderer.GetLightData()); }
         // 光を受けるメッシュ粒子（石・矢。不透明で深度を書く）もアウトラインの前に（線が付くように）
         if (m_ShowParticle)
         {
@@ -78,33 +80,33 @@ void CollisionTestScene::Render(Renderer& renderer)
         {
             PROFILE_SCOPE_GPU("Grass");
             // 草の火を 1 歩進めてから草を描く（GPU の範囲が熱源。Flush の後なので範囲の池は読むだけ）
-            m_GrassFire.Step(m_Swarm.GetAreaSRV(), m_Swarm.GetAreaStateSRV(), m_Grass.GetGroundSRV());
+            m_GrassFire.Step(m_Swarm->GetAreaSRV(), m_Swarm->GetAreaStateSRV(), m_Grass.GetGroundSRV());
             m_Grass.SetFire(m_GrassFire.GetSRV(), m_GrassFire.GetSettings().ignite, m_GrassFire.GetDrySRV());
             // 爆発 / 光線 / 雑魚の足元も草を倒す（池は Flush の後なので読むだけ）
-            m_Grass.SetSwarmSources(m_Swarm.GetAreaSRV(), m_Swarm.GetAreaStateSRV(), m_Swarm.GetAreaEndSRV(),
-                m_Swarm.GetEnemySRV(), m_Swarm.GetEnemyStateSRV(), m_Swarm.GetEnemyExtraSRV(), m_Swarm.GetAIParams().centerAboveFeet);
-            m_Grass.SetWindSources(m_Swarm.GetWindSourceSRV());   // 砂旋の風源（草が輪になびく）
+            m_Grass.SetSwarmSources(m_Swarm->GetAreaSRV(), m_Swarm->GetAreaStateSRV(), m_Swarm->GetAreaEndSRV(),
+                m_Swarm->GetEnemySRV(), m_Swarm->GetEnemyStateSRV(), m_Swarm->GetEnemyExtraSRV(), m_Swarm->GetAIParams().centerAboveFeet);
+            m_Grass.SetWindSources(m_Swarm->Wind().SRV());   // 砂旋の風源（草が輪になびく）
             if (GetCamera()) m_Grass.Render(renderer, *GetCamera());   // 地形の後（深度で埋まる所を描かない）
             // 落ち葉（1 歩進めて描く。爆発の範囲と光線は読むだけ）
-            if (GetCamera()) m_Debris.Render(renderer, *GetCamera(), m_Swarm.GetAreaSRV(), m_Swarm.GetAreaStateSRV(), m_Swarm.GetAreaEndSRV(),
-                m_Swarm.GetWindSourceSRV());   // 砂旋の風源（落ち葉 / 砂屑が巻き上がる）
+            if (GetCamera()) m_Debris.Render(renderer, *GetCamera(), m_Swarm->GetAreaSRV(), m_Swarm->GetAreaStateSRV(), m_Swarm->GetAreaEndSRV(),
+                m_Swarm->Wind().SRV());   // 砂旋の風源（落ち葉 / 砂屑が巻き上がる）
             // 木の葉（アウトラインの後：葉 1 枚ずつに線が付かない）
             if (GetCamera()) { PROFILE_SCOPE_GPU("Wind trees (leaves)"); m_WindTrees.RenderLeaves(renderer, *GetCamera()); }
             // タンポポ（草の踏み跡は今フレームの物。風源で綿毛がほどけて飛ぶ）
-            if (GetCamera()) m_Dandelions.Render(renderer, *GetCamera(), m_Grass.GetTrampleSRV(), m_Swarm.GetWindSourceSRV(), PlayerPos());
+            if (GetCamera()) m_Dandelions.Render(renderer, *GetCamera(), m_Grass.GetTrampleSRV(), m_Swarm->Wind().SRV(), PlayerPos());
         }
         {
             // 水たまりの水面：半透明。草・落ち葉の後（水の縁の草の上に被らない）、群れの重ね描き（警告の輪・体力バー）の前
             PROFILE_SCOPE_GPU("Water");
             // 水の中を歩く雑魚も波紋を立てる（草の高さ = 飛んでいる物を除く）
-            m_Water.SetIceSources(m_GrassFire.GetHeatSRV(), m_Swarm.GetEnemyStatusUAV());
-            m_Water.SetSwarmEnemies(m_Swarm.GetEnemySRV(), m_Swarm.GetEnemyStateSRV(), m_Swarm.GetEnemyExtraSRV(), m_Grass.GetHeightSRV(),
-                m_Swarm.GetAIParams().centerAboveFeet);
-            if (GetCamera()) m_Water.Render(renderer, *GetCamera(), m_Swarm.GetAreaSRV(), m_Swarm.GetAreaStateSRV(), m_Swarm.GetWindSourceSRV());
+            m_Water.SetIceSources(m_GrassFire.GetHeatSRV(), m_Swarm->GetEnemyStatusUAV());
+            m_Water.SetSwarmEnemies(m_Swarm->GetEnemySRV(), m_Swarm->GetEnemyStateSRV(), m_Swarm->GetEnemyExtraSRV(), m_Grass.GetHeightSRV(),
+                m_Swarm->GetAIParams().centerAboveFeet);
+            if (GetCamera()) m_Water.Render(renderer, *GetCamera(), m_Swarm->GetAreaSRV(), m_Swarm->GetAreaStateSRV(), m_Swarm->Wind().SRV());
         }
         // 遺跡の瘴気：不透明な物・草・水の後（深度で隠れる所を描かない）、警告の輪・体力バーの前（霧の上に出る）
         { PROFILE_SCOPE_GPU("Miasma"); RenderMiasma(); }
-        { PROFILE_SCOPE_GPU("Swarm overlay"); m_Swarm.RenderOverlay(GetCamera(), renderer.GetLightData()); }
+        { PROFILE_SCOPE_GPU("Swarm overlay"); m_Swarm->RenderOverlay(GetCamera(), renderer.GetLightData()); }
     }
     else
     {
@@ -112,12 +114,12 @@ void CollisionTestScene::Render(Renderer& renderer)
         m_Outline.Render(ctx, Application::Get().GetGraphics(), GetCamera());
     }
     if (m_ShowSwarmDebug)
-        m_Swarm.RenderDebug(GetCamera());
+        m_Swarm->RenderDebug(GetCamera());
 
     {
         PROFILE_SCOPE_GPU("Billboards + sprites");
         // ---- 2a) CPU で出した液溜まり（地面なので連番画像より先。高さ場は群れの物を借りる）----
-        m_LiquidRenderer.SetTerrain(m_Swarm.GetHeightSRV(), m_Swarm.GetFrameCB());
+        m_LiquidRenderer.SetTerrain(m_Swarm->GetHeightSRV(), m_Swarm->GetFrameCB());
         m_LiquidRenderer.Render(Application::Get().GetGraphics().GetContext(), GetCamera(), renderer.GetLightData());
         // ---- 2) Mesh entry（光球の球など。深度は読むだけ）→ 連番画像（CPU の Sprite entry と、GPU の範囲が出した物）。粒子の前 ----
         m_Feedback.SubmitMeshes(m_MeshRenderer, m_Registry, m_Player);   // シールドの護罩（一時停止中も見えるようにここで積む）
@@ -129,8 +131,8 @@ void CollisionTestScene::Render(Renderer& renderer)
         m_MeshRenderer.Render(Application::Get().GetGraphics().GetContext(), GetCamera());
         m_SpriteRenderer.Render(Application::Get().GetGraphics().GetContext(), GetCamera());
         m_BeamRenderer.Render(Application::Get().GetGraphics().GetContext(), GetCamera());   // 光線（加算）
-        m_Swarm.RenderSprites(GetCamera());
-        m_Swarm.RenderProjTrails(GetCamera());   // GPU の弾が引く帯（Trail entry）
+        m_Swarm->RenderSprites(GetCamera());
+        m_Swarm->RenderProjTrails(GetCamera());   // GPU の弾が引く帯（Trail entry）
     }
 
     // ---- 3) 粒子（VFX 本体）----

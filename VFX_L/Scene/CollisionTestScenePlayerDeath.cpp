@@ -10,6 +10,7 @@
 // 時刻は全部実時間（m_DeathTimer）。Update が gameplay の後に毎フレーム呼ぶ
 // ============================================================
 #include "Scene/CollisionTestScene.h"
+#include "Swarm/SwarmSystem.h"
 #include "Audio/AudioSystem.h"
 #include "Component/DissolveComponent.h"
 #include "Component/SkinnedAnimComponent.h"
@@ -62,7 +63,7 @@ void CollisionTestScene::PushEnemiesAway(float radius)
     a.tickInterval = 1.0f;                       // 出た最初のステップで 1 回だけ
     a.timeLeft = 0.05f;
     a.pushQ = Swarm::kAreaForceMaxQ;             // 押しの強さ 1
-    m_Swarm.SpawnArea(a);
+    m_Swarm->SpawnArea(a);
     m_Grass.AddGust(m_DeathFeet, radius);
     m_Debris.AddGust(m_DeathFeet, radius);
 }

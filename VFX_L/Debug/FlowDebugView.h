@@ -7,7 +7,7 @@
 //   下地     2m のマスを 青 → 白 → 赤 で塗る：
 //            風の時 = 風速（0 → windHeatMax）、他 = 窓の中の歩ける所の高さ（低 → 高）。塞がったマスは暗い灰、水は紺。
 //            窓の下に色の目盛りと両端の値。矢印は白（黒い縁）
-//   風       世界の風（WindState::Velocity）+ 局所の風源（竜巻・渦・突風・砂旋。SwarmSystem::GetLocalWind、2〜3 フレーム遅れ）。
+//   風       世界の風（WindState::Velocity）+ 局所の風源（竜巻・渦・突風・砂旋。SwarmSystem::Wind().Local()、2〜3 フレーム遅れ）。
 //            マスの真ん中毎、長さ = 風速
 //   経路     雑魚が歩く向きの表（SwarmSystem::GetFlowField。2m のマス毎にプレイヤーへ向かう向き）。長さは一定
 //   群れ     雑魚の今の速度（DebugReadEnemies で crowdInterval 秒毎に読み戻し）を 2m のマス毎に平均。

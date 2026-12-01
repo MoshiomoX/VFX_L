@@ -16,7 +16,7 @@
 #pragma once
 #include "Enemy/Spawn/DifficultyCurve.h"
 #include "Enemy/Spawn/SpawnDirector.h"
-#include "Swarm/SwarmTypes.h"
+#include "Swarm/SwarmReadbackTypes.h"
 #include <SimpleMath.h>
 #include <cstdint>
 #include <vector>

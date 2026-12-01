@@ -3,6 +3,7 @@
 // TEMP-TEST: 戦闘シーンの自動テストの土台（シーンの部品への参照・名前の登録）
 // ============================================================
 #include "Debug/AutoTest/BattleAutoTest.h"
+#include "Swarm/SwarmSystem.h"
 
 namespace
 {
@@ -22,7 +23,7 @@ BattleAutoTest::BattleAutoTest(CollisionTestScene& scene)
     , m_Player(scene.m_Player)
     , m_Camera(scene.m_Camera)
     , m_Grid(scene.m_Grid)
-    , m_Swarm(scene.m_Swarm)
+    , m_Swarm(*scene.m_Swarm)
     , m_Mobs(scene.m_Mobs)
     , m_Stage(scene.m_Stage)
     , m_BossAttacks(scene.m_BossAttacks)

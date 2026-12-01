@@ -65,7 +65,7 @@ struct SpellStats
     float areaDamageMul = 1.0f;
 
     // 連鎖（連鎖のルーン）:敵に当たっても消えず、近くの別の敵へこの回数まで跳ぶ（GPU の HitCS / ProjMoveCS。
-    // Drop / Lob 型には効かない）。生成依頼の pathT に乗せて渡す
+    // Drop / Lob 型には効かない）。生成依頼の SpawnProjExtra.chains で渡す
     int   chainCount = 0;
 
     // 分身（分身のルーン）:弾が消える時に放つ分身の数。larpaSlot = TriggerBits の分身の枠（集約が決める。-1 = 無し）

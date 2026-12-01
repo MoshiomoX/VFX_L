@@ -2,10 +2,10 @@
 // LocalWind.h
 // 局所の風源（Swarm::WindSource の表）を CPU で引く（マントと転がり草が竜巻・渦・砂旋・突風に巻かれる）。
 //   表は GPU（SwarmWindSourceCS）が毎フレーム作り、SwarmSystem がリードバックして持っている（2〜3 フレーム遅れ。
-//   SwarmSystem::GetLocalWind）。Air() は Shader/Common/WindSources.hlsli の WindSourceAir と同じ式
+//   SwarmSystem::Wind().Local()）。Air() は Shader/Common/WindSources.hlsli の WindSourceAir と同じ式
 // ============================================================
 #pragma once
-#include "Swarm/SwarmTypes.h"
+#include "Swarm/SwarmWindTypes.h"
 #include <SimpleMath.h>
 #include <array>
 #include <algorithm>

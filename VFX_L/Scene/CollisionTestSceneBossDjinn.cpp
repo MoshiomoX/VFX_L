@@ -10,6 +10,8 @@
 //   ・二段目へ入った瞬間（咆哮と同じ）：足元から大きな砂の噴き上げ
 // ============================================================
 #include "Scene/CollisionTestScene.h"
+#include "Swarm/SwarmSystem.h"
+#include "Swarm/SwarmWindSources.h"
 #include "Audio/AudioSystem.h"
 #include "VFX_Editor/VFXId.h"
 
@@ -76,7 +78,7 @@ void CollisionTestScene::UpdateBossDjinnFx(float dt, const BossAttacks::Input& i
         w.updraft = 2.5f;
         w.inflow = 1.0f;
         w.fade = 1.0f;
-        m_Swarm.AddFrameWindSource(w);
+        m_Swarm->Wind().AddFrameSource(w);
     }
     else if (m_DjinnVortexVfx != 0)
     {
@@ -129,7 +131,7 @@ void CollisionTestScene::UpdateBossDjinnFx(float dt, const BossAttacks::Input& i
         w.updraft = 4.0f;
         w.inflow = 1.5f;
         w.fade = d.presence;
-        m_Swarm.AddFrameWindSource(w);
+        m_Swarm->Wind().AddFrameSource(w);
     }
 
     // ---- 炎の息：体の位置（浮いた高さ）に置き、扇の向きへ回す ----

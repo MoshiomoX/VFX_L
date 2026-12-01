@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // ShieldBubble.cpp
 // ============================================================
 #include "ECS/System/ShieldBubble.h"
@@ -86,30 +86,30 @@ void ShieldBubble::Submit(VFXMeshRenderer& renderer, const Vector3& pos)
 
 void ShieldBubble::DrawImGui()
 {
-    ImGui::Checkbox("Shield bubble (while shield > 0)", &enabled);
-    if (!ImGui::TreeNode("Bubble look"))
+    ImGui::Checkbox("シールドの泡 (シールド > 0 の間)", &enabled);
+    if (!ImGui::TreeNode("泡の見た目"))
         return;
-    ImGui::ColorEdit3("Color##bubble", &color.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
-    ImGui::DragFloat("Alpha##bubble", &alpha, 0.005f, 0.0f, 1.0f);
-    ImGui::DragFloat("Intensity##bubble", &intensity, 0.02f, 0.0f, 10.0f);
-    ImGui::Checkbox("Toon (hard bands)##bubble", &toon);
-    ImGui::DragFloat("Toon alpha##bubble", &toonAlpha, 0.005f, 0.0f, 1.0f);
-    ImGui::DragFloat("Intersect width (m)##bubble", &intersectWidth, 0.01f, 0.0f, 2.0f);
-    ImGui::ColorEdit3("Intersect color##bubble", &intersectColor.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
-    ImGui::Combo("Blend (non-toon)##bubble", &blend, "Additive\0Alpha\0");
-    ImGui::DragFloat("Spin deg/s##bubble", &spinDeg, 0.5f, -360.0f, 360.0f);
-    ImGui::DragFloat("Breathe##bubble", &breathe, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Breathe speed##bubble", &breatheSpeed, 0.05f, 0.0f, 20.0f);
-    ImGui::DragFloat("Appear time##bubble", &appearTime, 0.01f, 0.0f, 3.0f);
-    ImGui::ColorEdit3("Hit color##bubble", &hitColor.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
-    ImGui::DragFloat("Hit time##bubble", &hitTime, 0.01f, 0.0f, 3.0f);
-    ImGui::DragFloat("Hit alpha##bubble", &hitAlpha, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Hit scale##bubble", &hitScale, 0.005f, 0.0f, 1.0f);
-    ImGui::DragFloat("Hit fill##bubble", &hitFill, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Scale XZ##bubble", &scaleXZ, 0.0005f, 0.0f, 1.0f, "%.4f");
-    ImGui::DragFloat("Scale up##bubble", &scaleUp, 0.0005f, 0.0f, 1.0f, "%.4f");
-    ImGui::DragFloat("Scale down##bubble", &scaleDown, 0.0005f, 0.0f, 1.0f, "%.4f");
-    ImGui::DragFloat("Offset Y##bubble", &offsetY, 0.01f, -2.0f, 2.0f);
-    if (ImGui::Button("Test hit flash##bubble")) m_Hit = 1.0f;
+    ImGui::ColorEdit3("色##bubble", &color.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
+    ImGui::DragFloat("アルファ##bubble", &alpha, 0.005f, 0.0f, 1.0f);
+    ImGui::DragFloat("強度##bubble", &intensity, 0.02f, 0.0f, 10.0f);
+    ImGui::Checkbox("トゥーン (くっきりした帯)##bubble", &toon);
+    ImGui::DragFloat("トゥーンのアルファ##bubble", &toonAlpha, 0.005f, 0.0f, 1.0f);
+    ImGui::DragFloat("交差部分の幅 (m)##bubble", &intersectWidth, 0.01f, 0.0f, 2.0f);
+    ImGui::ColorEdit3("交差部分の色##bubble", &intersectColor.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
+    ImGui::Combo("ブレンド (トゥーン以外)##bubble", &blend, "加算\0アルファ\0");
+    ImGui::DragFloat("回転 deg/s##bubble", &spinDeg, 0.5f, -360.0f, 360.0f);
+    ImGui::DragFloat("膨らみ##bubble", &breathe, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("膨らみの速度##bubble", &breatheSpeed, 0.05f, 0.0f, 20.0f);
+    ImGui::DragFloat("出現時間##bubble", &appearTime, 0.01f, 0.0f, 3.0f);
+    ImGui::ColorEdit3("被弾時の色##bubble", &hitColor.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
+    ImGui::DragFloat("被弾時の時間##bubble", &hitTime, 0.01f, 0.0f, 3.0f);
+    ImGui::DragFloat("被弾時のアルファ##bubble", &hitAlpha, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("被弾時のスケール##bubble", &hitScale, 0.005f, 0.0f, 1.0f);
+    ImGui::DragFloat("被弾時の塗り##bubble", &hitFill, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("スケール XZ##bubble", &scaleXZ, 0.0005f, 0.0f, 1.0f, "%.4f");
+    ImGui::DragFloat("スケール 上##bubble", &scaleUp, 0.0005f, 0.0f, 1.0f, "%.4f");
+    ImGui::DragFloat("スケール 下##bubble", &scaleDown, 0.0005f, 0.0f, 1.0f, "%.4f");
+    ImGui::DragFloat("オフセット Y##bubble", &offsetY, 0.01f, -2.0f, 2.0f);
+    if (ImGui::Button("被弾の光をテスト##bubble")) m_Hit = 1.0f;
     ImGui::TreePop();
 }

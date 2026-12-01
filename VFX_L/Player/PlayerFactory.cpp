@@ -27,9 +27,12 @@
 #include "Graphics/Model/SkinnedModelGPU.h"
 #include "Manager/ResourceManager.h"
 #include "Core/Application.h"
+#include "ResourcePaths.h"
 
 namespace PlayerFactory
 {
+    const char* DefaultSkinnedModel() { return Res::Mdl::Shadowkin; }
+
     // ============================================================
     // 骨付きモデルを付ける。読めなければ false（呼び側がカプセルで代替）
     // ============================================================

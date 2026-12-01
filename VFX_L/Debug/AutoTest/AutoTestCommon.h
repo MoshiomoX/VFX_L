@@ -4,6 +4,7 @@
 // ============================================================
 #pragma once
 #include "Debug/AutoTest/BattleAutoTest.h"
+#include "Swarm/SwarmSystem.h"
 #include "Audio/AudioSystem.h"
 #include "Graphics/Renderer/TerrainSurface.h"
 

@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // VFXLiquidEntry.cpp
 // ============================================================
 #include "VFX_Editor/VFXLiquidEntry.h"
@@ -67,47 +67,47 @@ void VFXLiquidDef::FromJson(const json& j)
 
 void VFXLiquidDef::DrawImGui()
 {
-    ImGui::SeparatorText("Shape (SDF)");
-    ImGui::DragFloat("Radius (m, 0 = area)", &radius, 0.05f, 0.0f, 20.0f);
-    ImGui::DragFloat("Fill", &fill, 0.01f, 0.1f, 1.0f);
+    ImGui::SeparatorText("形 (SDF)");
+    ImGui::DragFloat("半径 (m, 0 = 範囲攻撃に合わせる)", &radius, 0.05f, 0.0f, 20.0f);
+    ImGui::DragFloat("充填率", &fill, 0.01f, 0.1f, 1.0f);
     int lb = (int)lobes, sp = (int)spatter;
-    if (ImGui::SliderInt("Lobes", &lb, 0, 7)) lobes = (uint32_t)lb;
-    if (ImGui::SliderInt("Spatter", &sp, 0, 8)) spatter = (uint32_t)sp;
-    ImGui::DragFloat("Spread (forward)", &spread, 0.01f, 0.0f, 2.0f);
-    ImGui::DragFloat("Blend (smooth union)", &blend, 0.005f, 0.0f, 1.0f);
-    ImGui::DragFloat("Wobble", &wobble, 0.002f, 0.0f, 0.2f);
+    if (ImGui::SliderInt("ふくらみの数", &lb, 0, 7)) lobes = (uint32_t)lb;
+    if (ImGui::SliderInt("飛び散りの数", &sp, 0, 8)) spatter = (uint32_t)sp;
+    ImGui::DragFloat("広がり (前方)", &spread, 0.01f, 0.0f, 2.0f);
+    ImGui::DragFloat("ブレンド (滑らかな結合)", &blend, 0.005f, 0.0f, 1.0f);
+    ImGui::DragFloat("揺らぎ", &wobble, 0.002f, 0.0f, 0.2f);
 
-    ImGui::SeparatorText("Time");
-    ImGui::DragFloat("Splash Time (s)", &splashTime, 0.01f, 0.01f, 2.0f);
-    ImGui::DragFloat("Dry Time (s)", &dryTime, 0.01f, 0.01f, 5.0f);
+    ImGui::SeparatorText("時間");
+    ImGui::DragFloat("飛び散る時間 (s)", &splashTime, 0.01f, 0.01f, 2.0f);
+    ImGui::DragFloat("乾く時間 (s)", &dryTime, 0.01f, 0.01f, 5.0f);
 
-    ImGui::SeparatorText("Surface");
-    ImGui::ColorEdit4("Deep Color", &deepColor.x, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
-    ImGui::ColorEdit4("Edge Color", &edgeColor.x, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
-    ImGui::DragFloat("Depth Width (m)", &depthWidth, 0.01f, 0.01f, 3.0f);
-    ImGui::DragFloat("Rim Width (m)", &rimWidth, 0.005f, 0.0f, 1.0f);
-    ImGui::DragFloat("Edge Bump (m)", &bump, 0.002f, 0.0f, 0.5f);
-    ImGui::DragFloat("Specular", &specGain, 0.02f, 0.0f, 10.0f);
-    ImGui::DragFloat("Roughness", &roughness, 0.005f, 0.04f, 1.0f);
-    ImGui::DragFloat("Point Lights", &pointGain, 0.01f, 0.0f, 2.0f);   // 点光源の拡散 + 照り返しの効き
-    ImGui::ColorEdit4("Sky Reflection (a = gain)", &skyColor.x, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
-    ImGui::DragFloat("Swirl", &swirl, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Swirl Scale (1/m)", &swirlScale, 0.05f, 0.05f, 10.0f);
+    ImGui::SeparatorText("表面");
+    ImGui::ColorEdit4("深い所の色", &deepColor.x, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
+    ImGui::ColorEdit4("ふちの色", &edgeColor.x, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
+    ImGui::DragFloat("深さの幅 (m)", &depthWidth, 0.01f, 0.01f, 3.0f);
+    ImGui::DragFloat("ふちの幅 (m)", &rimWidth, 0.005f, 0.0f, 1.0f);
+    ImGui::DragFloat("ふちの盛り上がり (m)", &bump, 0.002f, 0.0f, 0.5f);
+    ImGui::DragFloat("スペキュラー", &specGain, 0.02f, 0.0f, 10.0f);
+    ImGui::DragFloat("ラフネス", &roughness, 0.005f, 0.04f, 1.0f);
+    ImGui::DragFloat("点光源の効き", &pointGain, 0.01f, 0.0f, 2.0f);   // 点光源の拡散 + 照り返しの効き
+    ImGui::ColorEdit4("空の映り込み (a = 強さ)", &skyColor.x, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
+    ImGui::DragFloat("渦模様", &swirl, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("渦模様の細かさ (1/m)", &swirlScale, 0.05f, 0.05f, 10.0f);
     float vortex = Vortex(), twist = Twist();   // 渦（流沙）
-    bool vChanged = ImGui::DragFloat("Vortex Spin (rad/s)", &vortex, 0.01f, 0.0f, 20.0f);
-    vChanged |= ImGui::DragFloat("Vortex Twist (rad/m)", &twist, 0.01f, 0.0f, 20.0f);
+    bool vChanged = ImGui::DragFloat("渦の回転 (rad/s)", &vortex, 0.01f, 0.0f, 20.0f);
+    vChanged |= ImGui::DragFloat("渦のねじれ (rad/m)", &twist, 0.01f, 0.0f, 20.0f);
     if (vChanged) SetVortex(vortex, twist);
-    ImGui::DragFloat("Bubbles", &bubbles, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Bubble Gain", &bubbleGain, 0.01f, 0.0f, 3.0f);
+    ImGui::DragFloat("泡", &bubbles, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("泡の明るさ", &bubbleGain, 0.01f, 0.0f, 3.0f);
 
-    ImGui::SeparatorText("Glow");
-    ImGui::ColorEdit4("Glow (a = rim x)", &glowColor.x, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
-    ImGui::DragFloat("Halo Width (m)", &haloWidth, 0.01f, 0.0f, 3.0f);
-    ImGui::DragFloat("Halo Gain", &haloGain, 0.01f, 0.0f, 5.0f);
+    ImGui::SeparatorText("発光");
+    ImGui::ColorEdit4("発光色 (a = ふちの倍率)", &glowColor.x, ImGuiColorEditFlags_Float | ImGuiColorEditFlags_HDR);
+    ImGui::DragFloat("光の輪の幅 (m)", &haloWidth, 0.01f, 0.0f, 3.0f);
+    ImGui::DragFloat("光の輪の強さ", &haloGain, 0.01f, 0.0f, 5.0f);
 
-    ImGui::SeparatorText("Ground");
-    ImGui::DragFloat("Lift (m)", &lift, 0.001f, 0.0f, 0.3f);
-    ImGui::DragFloat("Cliff Cut (m)", &cliff, 0.01f, 0.05f, 5.0f);
+    ImGui::SeparatorText("地面");
+    ImGui::DragFloat("浮かせる高さ (m)", &lift, 0.001f, 0.0f, 0.3f);
+    ImGui::DragFloat("段差で切る高さ (m)", &cliff, 0.01f, 0.05f, 5.0f);
 }
 
 // ============================================================
@@ -154,13 +154,13 @@ void VFXLiquidEntry::Submit(VFXLiquidRenderer& renderer, const Vector3& worldOff
 // ============================================================
 void VFXLiquidEntry::OnImGui()
 {
-    ImGui::TextColored(ImVec4(0.5f, 1.0f, 0.5f, 1), "Liquid (a puddle on the ground, SDF droplets)");
-    ImGui::TextDisabled("GPU areas: drawn while the area lives, thrown-from direction, dries before it ends");
-    ImGui::DragFloat3("Offset", &offset.x, 0.05f);
-    ImGui::DragFloat3("Preview Dir (CPU)", &previewDir.x, 0.05f, -1.0f, 1.0f);
-    if (ImGui::Button("New shape")) m_Seed = (uint32_t)rand() * 2654435761u + (uint32_t)rand();
+    ImGui::TextColored(ImVec4(0.5f, 1.0f, 0.5f, 1), "液体（地面の水たまり、SDF の液滴）");
+    ImGui::TextDisabled("GPU の範囲攻撃: 範囲がある間だけ描画、投げた方向に広がり、終わる前に乾く");
+    ImGui::DragFloat3("オフセット", &offset.x, 0.05f);
+    ImGui::DragFloat3("プレビュー方向 (CPU)", &previewDir.x, 0.05f, -1.0f, 1.0f);
+    if (ImGui::Button("形を変える")) m_Seed = (uint32_t)rand() * 2654435761u + (uint32_t)rand();
     ImGui::SameLine();
-    ImGui::TextDisabled("seed %u", m_Seed);
+    ImGui::TextDisabled("シード %u", m_Seed);
     def.DrawImGui();
 }
 

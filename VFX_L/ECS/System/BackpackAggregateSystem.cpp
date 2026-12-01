@@ -2,6 +2,7 @@
 // BackpackAggregateSystem.cpp
 // ============================================================
 #include "ECS/System/BackpackAggregateSystem.h"
+#include "VFX_Editor/VFXId.h"
 #include "ECS/Registry.h"
 #include "Component/BackpackComponent.h"
 #include "Item/BackpackLogic.h"

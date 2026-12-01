@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // DebugManager.cpp
 // ============================================================
 #include "Debug/DebugManager.h"
@@ -20,12 +20,12 @@ namespace
     };
     const SceneEntry kSceneEntries[] =
     {
-        { SceneType::COLLISION_TEST, "Game Test",  VK_F1 },
-        { SceneType::VFX_EDITOR,     "VFX Editor", VK_F2 },
-        { SceneType::TITLE,          "Title",      VK_F3 },
-        { SceneType::PROJECTILE_EDITOR, "Projectile Editor", VK_F4 },
-        { SceneType::LEVEL_EDITOR, "Level Editor", VK_F6 },
-        { SceneType::SPELL_LAB, "Spell Lab", VK_F7 },
+        { SceneType::COLLISION_TEST, "ゲームテスト",  VK_F1 },
+        { SceneType::VFX_EDITOR,     "VFX エディタ", VK_F2 },
+        { SceneType::TITLE,          "タイトル",      VK_F3 },
+        { SceneType::PROJECTILE_EDITOR, "弾エディタ", VK_F4 },
+        { SceneType::LEVEL_EDITOR, "レベルエディタ", VK_F6 },
+        { SceneType::SPELL_LAB, "魔法の実験場", VK_F7 },
     };
     constexpr int kReloadKey = VK_F5;
     constexpr int kPanelsKey = VK_F10;   // デバッグパネルの表示切替
@@ -84,9 +84,9 @@ void DebugManager::BeginFrame()
     // パネルを全部隠している時（既定。F10 で表示）は Debug Info も出さない
     if (!m_ShowPanels) return;
 
-    ImGui::Begin("Debug Info");
+    ImGui::Begin("デバッグ情報###Debug Info");
     ImGui::Text("FPS: %.1f", m_Timer->GetFPS());
-    ImGui::Text("Delta: %.4f ms", m_Timer->DeltaTime() * 1000.0f);
+    ImGui::Text("フレーム時間: %.4f ms", m_Timer->DeltaTime() * 1000.0f);
     // 日本語の字体の確認（Noto Sans JP）。/utf-8 なので文字列リテラルはそのまま UTF-8
     ImGui::TextDisabled("字体: Noto Sans JP + Noto Sans SC（日本語・简体中文：这是简体字测试）  F10 でパネル切替");
 
@@ -99,30 +99,30 @@ void DebugManager::BeginFrame()
         ImGui::Checkbox("VSync", &present.vsync);
         ImGui::SameLine();
         ImGui::SetNextItemWidth(80.0f);
-        ImGui::DragFloat("FPS Cap", &present.fpsCap, 1.0f, 0.0f, 480.0f, present.fpsCap > 0.0f ? "%.0f" : "off");
-        ImGui::TextDisabled("swap chain: %s, tearing %s", gfx.IsFlipModel() ? "flip x3" : "blt",
-            gfx.IsTearingSupported() ? "ok" : "n/a");
+        ImGui::DragFloat("FPS 上限##FPS Cap", &present.fpsCap, 1.0f, 0.0f, 480.0f, present.fpsCap > 0.0f ? "%.0f" : "オフ");
+        ImGui::TextDisabled("スワップチェーン: %s, ティアリング %s", gfx.IsFlipModel() ? "flip x3" : "blt",
+            gfx.IsTearingSupported() ? "対応" : "非対応");
     }
 
     // DebugCamera切替
     bool useDebug = m_UseDebugCamera;
-    if (ImGui::Checkbox("Debug Camera", &useDebug))
+    if (ImGui::Checkbox("デバッグカメラ##Debug Camera", &useDebug))
     {
         SetUseDebugCamera(useDebug);
     }
     if (m_UseDebugCamera)
     {
-        ImGui::Text("Alt+LMB: Orbit  Alt+MMB: Track  Alt+RMB: Dolly");
-        ImGui::Text("RMB+WASD: Flight  Q/E: Up/Down");
-        ImGui::SliderFloat("Flight Speed", &m_DebugCamera.flightSpeed, 0.01f, 1.0f);
+        ImGui::Text("Alt+左ドラッグ: 回転  Alt+中ドラッグ: 平行移動  Alt+右ドラッグ: 前後移動");
+        ImGui::Text("右ドラッグ+WASD: 飛行  Q/E: 上昇/下降");
+        ImGui::SliderFloat("飛行速度##Flight Speed", &m_DebugCamera.flightSpeed, 0.01f, 1.0f);
     }
 
     ImGui::Separator();
-    ImGui::Checkbox("Show Grid", &m_ShowGrid);
+    ImGui::Checkbox("グリッドを表示##Show Grid", &m_ShowGrid);
     if (m_ShowGrid)
     {
-        ImGui::SliderFloat("Grid Size", &m_GridSize, 10.0f, 200.0f);
-        ImGui::SliderFloat("Axis Length", &m_AxisLength, 1.0f, 20.0f);
+        ImGui::SliderFloat("グリッドのサイズ##Grid Size", &m_GridSize, 10.0f, 200.0f);
+        ImGui::SliderFloat("軸の長さ##Axis Length", &m_AxisLength, 1.0f, 20.0f);
     }
 
     // ---- シーン切替 ----
@@ -132,7 +132,7 @@ void DebugManager::BeginFrame()
     {
         auto& sm = Application::Get().GetGame().GetSceneManager();
         const SceneType cur = sm.GetCurrentSceneType();
-        ImGui::Text("Scene: %s", SceneTypeName(cur));
+        ImGui::Text("シーン: %s", SceneTypeName(cur));
 
         for (const auto& e : kSceneEntries)
         {
@@ -152,7 +152,7 @@ void DebugManager::BeginFrame()
         ImGui::NewLine();
 
         ImGui::BeginDisabled(cur == SceneType::NONE);
-        if (ImGui::Button("Reload Scene (F5)")) RequestScene(cur);
+        if (ImGui::Button("シーンを再読み込み (F5)##Reload Scene (F5)")) RequestScene(cur);
         ImGui::EndDisabled();
     }
 

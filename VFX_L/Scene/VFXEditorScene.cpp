@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // VFXEditorScene.cpp
 // エフェクト編集用のシーン。粒子 + VFX Mesh + 参照用の骨付きモデル
 // ============================================================
@@ -501,56 +501,56 @@ void VFXEditorScene::SubmitBurst()
 // ============================================================
 void VFXEditorScene::DrawStressUI()
 {
-    if (!ImGui::CollapsingHeader("Burst Test"))
+    if (!ImGui::CollapsingHeader("バースト負荷テスト###Burst Test"))
         return;
 
     const uint32_t pool = m_ParticleSystem.GetMaxParticles();
 
-    ImGui::Text("Pool Size : %u", pool);
-    ImGui::TextDisabled("Fills the whole pool in a single frame.");
-    ImGui::TextDisabled("If the request exceeds the free slots, the EmitCS");
-    ImGui::TextDisabled("guard stops the extra threads. Nothing breaks.");
+    ImGui::Text("プールのサイズ : %u", pool);
+    ImGui::TextDisabled("1 フレームでプール全体を埋める。");
+    ImGui::TextDisabled("要求が空き枠を超えても、EmitCS のガードが");
+    ImGui::TextDisabled("余ったスレッドを止めるので何も壊れない。");
     ImGui::Separator();
 
-    ImGui::SliderInt("Burst Count", &m_BurstCount, 1000, (int)pool);
-    if (ImGui::Button("Full Pool")) m_BurstCount = (int)pool;
+    ImGui::SliderInt("バースト数", &m_BurstCount, 1000, (int)pool);
+    if (ImGui::Button("プール全体")) m_BurstCount = (int)pool;
     ImGui::SameLine();
-    if (ImGui::Button("Half"))      m_BurstCount = (int)pool / 2;
+    if (ImGui::Button("半分"))      m_BurstCount = (int)pool / 2;
     ImGui::SameLine();
-    if (ImGui::Button("Over x2"))   m_BurstCount = (int)pool * 2;
+    if (ImGui::Button("超過 x2"))   m_BurstCount = (int)pool * 2;
 
     ImGui::Spacing();
-    if (ImGui::Button("BURST", ImVec2(160, 40)))
+    if (ImGui::Button("バースト！##BURST", ImVec2(160, 40)))
         m_BurstPending = true;
     ImGui::SameLine();
-    ImGui::Checkbox("Loop (keep starving)", &m_BurstLoop);
+    ImGui::Checkbox("毎フレーム続ける（枠を枯渇させ続ける）", &m_BurstLoop);
     if (m_BurstLoop)
         ImGui::TextColored(ImVec4(1, 0.7f, 0.3f, 1),
-            "Requesting %d every frame -> dead list stays empty", m_BurstCount);
+            "毎フレーム %d 個を要求中 -> 空きリストはずっと空", m_BurstCount);
     ImGui::Separator();
 
-    ImGui::DragFloat3("Origin", m_BurstOrigin, 0.1f);
-    ImGui::DragFloat2("Speed  min/max", m_BurstSpeed, 0.1f, 0.0f, 60.0f);
-    ImGui::DragFloat2("Life   min/max", m_BurstLife, 0.1f, 0.1f, 30.0f);
-    ImGui::DragFloat2("Size   start/end", m_BurstSize, 0.005f, 0.001f, 2.0f);
-    ImGui::DragFloat("Gravity", &m_BurstGravity, 0.1f, -30.0f, 30.0f);
-    ImGui::DragFloat("Drag", &m_BurstDrag, 0.02f, 0.0f, 5.0f);
+    ImGui::DragFloat3("発生位置", m_BurstOrigin, 0.1f);
+    ImGui::DragFloat2("速度  最小/最大", m_BurstSpeed, 0.1f, 0.0f, 60.0f);
+    ImGui::DragFloat2("寿命  最小/最大", m_BurstLife, 0.1f, 0.1f, 30.0f);
+    ImGui::DragFloat2("サイズ  開始/終了", m_BurstSize, 0.005f, 0.001f, 2.0f);
+    ImGui::DragFloat("重力", &m_BurstGravity, 0.1f, -30.0f, 30.0f);
+    ImGui::DragFloat("空気抵抗", &m_BurstDrag, 0.02f, 0.0f, 5.0f);
     ImGui::Separator();
 
-    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "Result");
-    ImGui::Text("Requested this frame : %zu", m_LastBurstRequest);
-    ImGui::Text("Emitters submitted   : %zu / %zu",
+    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "結果");
+    ImGui::Text("このフレームの要求数 : %zu", m_LastBurstRequest);
+    ImGui::Text("送ったエミッター数   : %zu / %zu",
         m_LastEmitterCount, m_ParticleSystem.GetMaxEmitters());
-    ImGui::TextDisabled("How many actually spawned lives on the GPU only.");
+    ImGui::TextDisabled("実際に出現した数は GPU 側にしかない。");
     ImGui::Separator();
 
-    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "Flush CPU Time");
+    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "Flush の CPU 時間");
     ImVec4 c = (m_FlushMsAvg > 1.0) ? ImVec4(1, 0.4f, 0.4f, 1)
         : (m_FlushMsAvg > 0.3) ? ImVec4(1, 0.9f, 0.4f, 1)
         : ImVec4(0.4f, 1, 0.4f, 1);
-    ImGui::TextColored(c, "now %.4f ms   avg %.4f ms   peak %.4f ms",
+    ImGui::TextColored(c, "現在 %.4f ms   平均 %.4f ms   最大 %.4f ms",
         m_FlushMs, m_FlushMsAvg, m_FlushMsPeak);
-    if (ImGui::Button("Reset Peak"))
+    if (ImGui::Button("最大値をリセット"))
     {
         m_FlushMsPeak = 0.0;
         m_FlushMsAvg = 0.0;
@@ -564,88 +564,88 @@ void VFXEditorScene::DrawStressUI()
 // ============================================================
 void VFXEditorScene::DrawSceneUI()
 {
-    ImGui::Begin("VFX Scene");
+    ImGui::Begin("VFX シーン###VFX Scene");
 
     // ---------- 統計 ----------
-    ImGui::Text("Emitters : %zu / %zu", m_LastEmitterCount, m_ParticleSystem.GetMaxEmitters());
+    ImGui::Text("エミッター : %zu / %zu", m_LastEmitterCount, m_ParticleSystem.GetMaxEmitters());
     if (m_LastDropped > 0)
-        ImGui::TextColored(ImVec4(1, 0.4f, 0.4f, 1), "Dropped : %zu", m_LastDropped);
-    ImGui::TextDisabled("Alive count lives on the GPU only.");
+        ImGui::TextColored(ImVec4(1, 0.4f, 0.4f, 1), "あふれた数 : %zu", m_LastDropped);
+    ImGui::TextDisabled("生存数は GPU 側にしかない。");
     ImGui::Separator();
 
     // ---------- 投射物追従テスト ----------
-    if (ImGui::CollapsingHeader("Projectile Follow Test"))
+    if (ImGui::CollapsingHeader("弾の追従テスト###Projectile Follow Test"))
     {
         // 切り替えた瞬間は位置が飛ぶので、前の位置と繋がない
-        if (ImGui::Checkbox("Enable Follow", &m_FakeProjectileOn))
+        if (ImGui::Checkbox("追従を有効にする", &m_FakeProjectileOn))
             m_Effect.NotifyTeleport();
         ImGui::SameLine();
-        ImGui::Checkbox("Show Marker", &m_ShowFakeMarker);
+        ImGui::Checkbox("目印を表示", &m_ShowFakeMarker);
 
         if (m_FakeProjectileOn)
         {
-            ImGui::DragFloat3("Start", &m_FakeStart.x, 0.1f);
-            ImGui::DragFloat3("Dir", &m_FakeDir.x, 0.02f, -1.0f, 1.0f);
-            ImGui::DragFloat("Speed", &m_FakeSpeed, 0.5f, 0.0f, 100.0f);
-            ImGui::DragFloat("Range", &m_FakeRange, 0.5f, 1.0f, 100.0f);
-            ImGui::Text("Pos : %.2f, %.2f, %.2f", m_FakePos.x, m_FakePos.y, m_FakePos.z);
-            ImGui::ProgressBar(m_FakeTravel / m_FakeRange, ImVec2(-1, 0), "travel");
+            ImGui::DragFloat3("始点", &m_FakeStart.x, 0.1f);
+            ImGui::DragFloat3("方向", &m_FakeDir.x, 0.02f, -1.0f, 1.0f);
+            ImGui::DragFloat("速度", &m_FakeSpeed, 0.5f, 0.0f, 100.0f);
+            ImGui::DragFloat("範囲", &m_FakeRange, 0.5f, 1.0f, 100.0f);
+            ImGui::Text("位置 : %.2f, %.2f, %.2f", m_FakePos.x, m_FakePos.y, m_FakePos.z);
+            ImGui::ProgressBar(m_FakeTravel / m_FakeRange, ImVec2(-1, 0), "移動量");
 
             // 掃引発射の ON/OFF 見比べ。OFF だと Speed を上げた時に軌跡が点々になる
             bool sweepOn = m_Effect.IsSweepEnabled();
-            if (ImGui::Checkbox("Sweep Emit (fill trail gaps)", &sweepOn))
+            if (ImGui::Checkbox("掃引放出（軌跡のすき間を埋める）", &sweepOn))
                 m_Effect.SetSweepEnabled(sweepOn);
-            ImGui::TextDisabled("gap per frame without sweep: %.2f m fps", m_FakeSpeed / 60.0f);
+            ImGui::TextDisabled("掃引なしの 1 フレームあたりのすき間: %.2f m fps", m_FakeSpeed / 60.0f);
         }
         else
         {
-            ImGui::DragFloat3("Manual Offset", m_ManualOffset, 0.05f);
-            if (ImGui::Button("Reset Offset"))
+            ImGui::DragFloat3("手動オフセット", m_ManualOffset, 0.05f);
+            if (ImGui::Button("オフセットをリセット"))
                 m_ManualOffset[0] = m_ManualOffset[1] = m_ManualOffset[2] = 0.0f;
         }
     }
 
     // ---------- 再生制御 ----------
-    if (ImGui::CollapsingHeader("Playback", ImGuiTreeNodeFlags_DefaultOpen))
+    if (ImGui::CollapsingHeader("再生###Playback", ImGuiTreeNodeFlags_DefaultOpen))
     {
-        if (ImGui::Button("Play"))  m_Effect.Play();
+        if (ImGui::Button("再生"))  m_Effect.Play();
         ImGui::SameLine();
-        if (ImGui::Button("Stop"))  m_Effect.Stop();
+        if (ImGui::Button("停止"))  m_Effect.Stop();
         ImGui::SameLine();
-        if (ImGui::Button("Reset Particles")) m_ParticleSystem.ResetSystem();
+        if (ImGui::Button("パーティクルをリセット")) m_ParticleSystem.ResetSystem();
     }
 
     // ---------- 負荷テスト ----------
     DrawStressUI();
 
     // ---------- 環境 ----------
-    if (ImGui::CollapsingHeader("Environment"))
+    if (ImGui::CollapsingHeader("環境###Environment"))
     {
-        ImGui::DragFloat3("Light Dir", m_LightDir, 0.02f, -1.0f, 1.0f);
-        ImGui::DragFloat("Light Intensity", &m_LightIntensity, 0.05f, 0.0f, 10.0f);
-        ImGui::ColorEdit3("Ambient", m_AmbientColor);
+        ImGui::DragFloat3("ライトの向き", m_LightDir, 0.02f, -1.0f, 1.0f);
+        ImGui::DragFloat("ライトの強さ", &m_LightIntensity, 0.05f, 0.0f, 10.0f);
+        ImGui::ColorEdit3("環境光", m_AmbientColor);
     }
 
     // ---------- 参照モデル ----------
-    if (ImGui::CollapsingHeader("Reference Model"))
+    if (ImGui::CollapsingHeader("参照モデル###Reference Model"))
     {
-        ImGui::Checkbox("Show Model", &m_ShowModel);
-        ImGui::DragFloat3("Model Pos", m_ModelPos, 0.05f);
-        ImGui::DragFloat3("Model Rot", m_ModelRot, 1.0f);
-        ImGui::DragFloat3("Model Scale", m_ModelScale, 0.001f, 0.001f, 10.0f);
+        ImGui::Checkbox("モデルを表示", &m_ShowModel);
+        ImGui::DragFloat3("モデルの位置", m_ModelPos, 0.05f);
+        ImGui::DragFloat3("モデルの回転", m_ModelRot, 1.0f);
+        ImGui::DragFloat3("モデルのスケール", m_ModelScale, 0.001f, 0.001f, 10.0f);
 
         ImGui::Separator();
-        ImGui::Checkbox("Anim Play", &m_AnimPlay);
+        ImGui::Checkbox("アニメ再生", &m_AnimPlay);
         ImGui::SameLine();
-        ImGui::DragFloat("Anim Speed", &m_AnimSpeed, 0.05f, 0.0f, 4.0f);
-        if (ImGui::Button("Anim Reset")) m_AnimTime = 0.0f;
+        ImGui::DragFloat("アニメ速度", &m_AnimSpeed, 0.05f, 0.0f, 4.0f);
+        if (ImGui::Button("アニメを最初に戻す")) m_AnimTime = 0.0f;
 
         // クリップ選択（1 ファイル多クリップのモデル用。Mixamo 形式なら 1 個しか無い）
         if (m_SkinnedModel && m_SkinnedModel->GetClipCount() > 0)
         {
             const int count = m_SkinnedModel->GetClipCount();
             if (m_PreviewClip < 0 || m_PreviewClip >= count) m_PreviewClip = 0;
-            if (ImGui::BeginCombo("Anim Clip", m_SkinnedModel->GetClipName(m_PreviewClip).c_str()))
+            if (ImGui::BeginCombo("アニメクリップ", m_SkinnedModel->GetClipName(m_PreviewClip).c_str()))
             {
                 for (int i = 0; i < count; ++i)
                 {
@@ -662,7 +662,7 @@ void VFXEditorScene::DrawSceneUI()
         }
 
         // どのパーツが浮いているか特定する用
-        if (m_SkinnedModel && ImGui::TreeNode("SubMeshes"))
+        if (m_SkinnedModel && ImGui::TreeNode("サブメッシュ###SubMeshes"))
         {
             const auto& subs = m_SkinnedModel->GetSubMeshes();
             for (int i = 0; i < (int)subs.size(); ++i)
@@ -672,10 +672,10 @@ void VFXEditorScene::DrawSceneUI()
                 if (ImGui::Checkbox(subs[i].name.c_str(), &v))
                     m_SkinnedGPU.SetSubMeshVisible(i, v);
                 ImGui::SameLine();
-                ImGui::TextDisabled("(%zu verts)", subs[i].vertices.size());
+                ImGui::TextDisabled("(%zu 頂点)", subs[i].vertices.size());
                 ImGui::SameLine();
                 // 選択中の Particle entry（Shape=Mesh）をこの submesh から発射させる
-                if (ImGui::SmallButton("Use as emit source"))
+                if (ImGui::SmallButton("放出元にする"))
                     UseRefModelAsSource(i);
                 ImGui::PopID();
             }
@@ -687,15 +687,15 @@ void VFXEditorScene::DrawSceneUI()
     if (ImGui::CollapsingHeader("Bloom", ImGuiTreeNodeFlags_DefaultOpen))
     {
         auto& bp = Application::Get().GetGraphics().GetBloomParams();
-        ImGui::Checkbox("Enabled", &bp.enabled);
-        ImGui::DragFloat("Threshold", &bp.threshold, 0.01f, 0.0f, 4.0f);
-        ImGui::DragFloat("Knee", &bp.knee, 0.01f, 0.0f, 1.0f);
-        ImGui::DragFloat("Intensity", &bp.intensity, 0.01f, 0.0f, 5.0f);
+        ImGui::Checkbox("有効", &bp.enabled);
+        ImGui::DragFloat("しきい値", &bp.threshold, 0.01f, 0.0f, 4.0f);
+        ImGui::DragFloat("ニー（なめらかさ）", &bp.knee, 0.01f, 0.0f, 1.0f);
+        ImGui::DragFloat("強度", &bp.intensity, 0.01f, 0.0f, 5.0f);
         ImGui::Separator();
-        ImGui::DragFloat("Exposure", &bp.exposure, 0.01f, 0.1f, 8.0f);
-        ImGui::Checkbox("Tonemap (ACES)", &bp.tonemap);
+        ImGui::DragFloat("露出", &bp.exposure, 0.01f, 0.1f, 8.0f);
+        ImGui::Checkbox("トーンマップ (ACES)", &bp.tonemap);
         ImGui::SameLine();
-        ImGui::Checkbox("Gamma", &bp.gamma);
+        ImGui::Checkbox("ガンマ補正", &bp.gamma);
     }
 
     ImGui::End();

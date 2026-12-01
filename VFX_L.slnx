@@ -1,0 +1,12 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="Demo" />
+    <BuildType Name="Release" />
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="VFX_L/VFX_L.vcxproj">
+    <Platform Solution="Demo|x86" Project="x64" />
+  </Project>
+</Solution>

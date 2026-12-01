@@ -6,7 +6,7 @@
 // 見た目：回復した量を showInterval 秒毎にまとめて緑の「+n」、同じ間隔で赤い吸収のエフェクト（シーンが出す）
 // ============================================================
 #pragma once
-#include "Swarm/SwarmTypes.h"
+#include "Swarm/SwarmAreaTypes.h"
 
 struct HealthComponent;
 

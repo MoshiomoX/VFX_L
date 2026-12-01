@@ -85,7 +85,7 @@ public:
 
     // 描画の中、地形を描く前に 1 歩。areas / areaStates = SwarmSystem::GetAreaSRV / GetAreaStateSRV、
     // enemies / enemyStates / enemyExtra = 雑魚の足跡、height = GrassRenderer::GetHeightSRV、centerAboveFeet = AICB.centerAboveFeet
-    // windSources = SwarmSystem::GetWindSourceSRV（風に舞う砂）
+    // windSources = SwarmSystem::Wind().SRV()（風に舞う砂）
     void Step(ID3D11ShaderResourceView* areas, ID3D11ShaderResourceView* areaStates,
         ID3D11ShaderResourceView* enemies, ID3D11ShaderResourceView* enemyStates, ID3D11ShaderResourceView* enemyExtra,
         ID3D11ShaderResourceView* height, float centerAboveFeet, ID3D11ShaderResourceView* windSources);

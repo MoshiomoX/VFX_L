@@ -10,6 +10,7 @@
 // 垂直同期は VFXL_NO_VSYNC で切る。地形は VFXL_TERRAIN_SEED で固定する
 // ============================================================
 #include "Debug/AutoTest/AutoTestCommon.h"
+#include "Swarm/SwarmWindSources.h"
 #include "Graphics/Light/PointLightManager.h"
 #include "Core/DevUI.h"
 #include "Core/GameSettings.h"
@@ -164,7 +165,7 @@ void AutoTestStressFx::UpdateWind(bool on)
         w.updraft = 5.0f;
         w.inflow = 3.0f;
         w.fade = 1.0f;
-        m_Swarm.AddFrameWindSource(w);
+        m_Swarm.Wind().AddFrameSource(w);
 
         if (m_TwisterVfx[i] == 0)
             m_TwisterVfx[i] = m_AreaVFX.Play(VFXDatabase::GetFile(VFXId::Twister), p, 3600.0f, false, m_VFXContext);

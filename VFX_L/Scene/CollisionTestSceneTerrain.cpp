@@ -3,6 +3,8 @@
 // CollisionTestScene: 地形を建てる / 建て直す（seed から生成、または保存した地図 MapData から）
 // ============================================================
 #include "Scene/CollisionTestScene.h"
+#include "Swarm/SwarmSystem.h"
+#include "Swarm/SwarmWindSources.h"
 #include "Core/Application.h"
 #include "Component/InteractableComponent.h"
 #include "Component/TransformComponent.h"
@@ -132,13 +134,13 @@ void CollisionTestScene::RebuildTerrain()
     lap("grass");
 
     // GPU 側の格子表も差し替える（古い表のままだと弾が壁を抜ける）
-    m_Swarm.KillAll();
+    m_Swarm->KillAll();
     m_Mobs.ClearRuinsPending();   // 鎧の蘇り・骸骨の起き上がり待ちも捨てる（古い地形の位置に湧かないように）
     BuildClimbMap();   // 雑魚が登れる障害物
-    m_Swarm.UploadTerrain(m_Grid);
-    m_Swarm.BuildVFXTable();
-    m_GrassFire.BuildHeatTable(m_Swarm.GetVFXTable());
-    m_Sand.BuildTable(m_Swarm.GetVFXTable());
+    m_Swarm->UploadTerrain(m_Grid);
+    m_Swarm->BuildVFXTable();
+    m_GrassFire.BuildHeatTable(m_Swarm->GetVFXTable());
+    m_Sand.BuildTable(m_Swarm->GetVFXTable());
     lap("swarm");
     m_RebuildProfile = prof;
     if (!m_LabScene && !IsMenuScene()) RespawnCrates();   // 古い位置は新しい壁の中かもしれない。実験場・タイトル・ステージ選択は箱 / 門 / 磁石なし
@@ -184,7 +186,7 @@ std::wstring CollisionTestScene::EnterTrainingField(int field, uint32_t seed)
     gs.heightMin = def.grassHeightMin;
     gs.heightMax = def.grassHeightMax;
     m_GrassFire.SetActive(def.grass && gs.enabled);
-    m_Audio.Init(m_Swarm, m_StageIndex);   // 面の曲（範囲の音の表も作り直す。中身は同じ）
+    m_Audio.Init(*m_Swarm, m_StageIndex);   // 面の曲（範囲の音の表も作り直す。中身は同じ）
     InitBossFx(def.boss);   // トレーニングで呼ぶ Boss もその面の Boss
 
     RebuildTerrain();   // 実験場なので箱 / 門 / 磁石は置かない（RebuildTerrain が m_LabScene を見る）
@@ -220,14 +222,14 @@ void CollisionTestScene::UpdateWindToys(float dt)
     m_Dandelions.Tick(dt);
     Vector3 vel = Vector3::Zero;
     if (m_Registry.Has<RigidbodyComponent>(m_Player)) vel = m_Registry.Get<RigidbodyComponent>(m_Player).velocity;
-    m_Tumbleweeds.Update(m_Registry, m_Grid, dt, m_Weather.Wind(), m_Grass.Time(), &m_Swarm.GetLocalWind(), PlayerPos(), vel);
+    m_Tumbleweeds.Update(m_Registry, m_Grid, dt, m_Weather.Wind(), m_Grass.Time(), &m_Swarm->Wind().Local(), PlayerPos(), vel);
 
     // 風源が巻き上げる草屑：面の草の色に染める（砂漠は枯れ草、遺跡はくすんだ緑）
     // 草より明るい黄緑（同じ緑だと草の上で見えなかった）
     Vector3 shredTint(0.80f, 1.00f, 0.38f);
     if (m_TerrainConfig.biome == TerrainGenerator::Biome::Desert) shredTint = Vector3(0.95f, 0.82f, 0.48f);
     else if (m_TerrainConfig.biome == TerrainGenerator::Biome::Dungeon) shredTint = Vector3(0.72f, 0.82f, 0.44f);
-    m_GrassShreds.Update(dt, m_Swarm.GetLocalWind(), m_Grid, m_Grass.GetSettings().enabled, shredTint, m_AreaVFX, m_VFXContext);
+    m_GrassShreds.Update(dt, m_Swarm->Wind().Local(), m_Grid, m_Grass.GetSettings().enabled, shredTint, m_AreaVFX, m_VFXContext);
 }
 
 // ============================================================

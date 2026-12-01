@@ -371,47 +371,47 @@ bool SandField::DebugReadAt(const Vector3& pos, float& temp, float& dry, float& 
 
 void SandField::DrawImGui(const Vector3* player)
 {
-    if (!ImGui::CollapsingHeader("Sand Field (desert)")) return;
+    if (!ImGui::CollapsingHeader("砂面の状態 (砂漠)")) return;
     auto& s = m_Settings;
-    ImGui::Checkbox("Enabled##sand", &s.enabled);
+    ImGui::Checkbox("有効##sand", &s.enabled);
     ImGui::SameLine();
-    ImGui::TextDisabled(m_Active ? (m_Ready ? "active" : "not built") : "not a desert stage");
+    ImGui::TextDisabled(m_Active ? (m_Ready ? "動作中" : "未構築") : "砂漠のステージではない");
     if (player)
     {
-        if (ImGui::Button("Heat at player (r 3m)")) Stamp(*player, 3.0f, 1.2f, 0.0f);
+        if (ImGui::Button("プレイヤー位置を加熱 (半径 3m)")) Stamp(*player, 3.0f, 1.2f, 0.0f);
         ImGui::SameLine();
-        if (ImGui::Button("Wet at player (r 3m)")) Stamp(*player, 3.0f, 0.0f, 1.0f);
+        if (ImGui::Button("プレイヤー位置を濡らす (半径 3m)")) Stamp(*player, 3.0f, 0.0f, 1.0f);
     }
-    if (ImGui::Button("Reset sand")) Reset();
-    ImGui::DragFloat("Heat Spread", &s.heatDiffuse, 0.02f, 0.0f, 10.0f);
-    ImGui::DragFloat("Cooling (1/s)", &s.cool, 0.01f, 0.0f, 5.0f);
-    ImGui::DragFloat("Drying (1/s)", &s.dryRate, 0.002f, 0.0f, 1.0f, "%.3f");
-    ImGui::DragFloat("Drying x heat", &s.heatDry, 0.05f, 0.0f, 20.0f);
-    ImGui::SliderFloat("Haze above temp", &s.hazeHeat, 0.05f, 1.5f);
-    ImGui::DragFloat("Haze x", &s.hazeRate, 0.02f, 0.0f, 5.0f);
-    ImGui::DragFloat("Haze Radius (m)", &s.emitRadius, 0.5f, 5.0f, 200.0f);
-    ImGui::SeparatorText("Blowing sand (wind)");
-    ImGui::DragFloat("Lift Wind (m/s)", &s.dustLiftWind, 0.05f, 0.0f, 20.0f);
-    ImGui::DragFloat("Full Above (m/s)", &s.dustRange, 0.05f, 0.1f, 20.0f);
-    ImGui::SliderFloat("World Wind Share", &s.dustWorldShare, 0.0f, 1.0f);
-    ImGui::DragFloat("Dust x", &s.dustRate, 0.02f, 0.0f, 5.0f);
-    ImGui::DragFloat("Dust Radius (m)", &s.dustRadius, 0.5f, 5.0f, 200.0f);
-    ImGui::DragFloat("Dents fill x (blowing)", &s.trackWindFill, 0.1f, 0.0f, 50.0f);
+    if (ImGui::Button("砂をリセット")) Reset();
+    ImGui::DragFloat("熱の広がり", &s.heatDiffuse, 0.02f, 0.0f, 10.0f);
+    ImGui::DragFloat("冷える速さ (1/s)", &s.cool, 0.01f, 0.0f, 5.0f);
+    ImGui::DragFloat("乾く速さ (1/s)", &s.dryRate, 0.002f, 0.0f, 1.0f, "%.3f");
+    ImGui::DragFloat("熱による乾燥の倍率", &s.heatDry, 0.05f, 0.0f, 20.0f);
+    ImGui::SliderFloat("陽炎が出る温度", &s.hazeHeat, 0.05f, 1.5f);
+    ImGui::DragFloat("陽炎の倍率", &s.hazeRate, 0.02f, 0.0f, 5.0f);
+    ImGui::DragFloat("陽炎の半径 (m)", &s.emitRadius, 0.5f, 5.0f, 200.0f);
+    ImGui::SeparatorText("風で舞う砂");
+    ImGui::DragFloat("舞い始める風速 (m/s)", &s.dustLiftWind, 0.05f, 0.0f, 20.0f);
+    ImGui::DragFloat("最大になる風速の幅 (m/s)", &s.dustRange, 0.05f, 0.1f, 20.0f);
+    ImGui::SliderFloat("全体の風の影響", &s.dustWorldShare, 0.0f, 1.0f);
+    ImGui::DragFloat("砂塵の倍率", &s.dustRate, 0.02f, 0.0f, 5.0f);
+    ImGui::DragFloat("砂塵の半径 (m)", &s.dustRadius, 0.5f, 5.0f, 200.0f);
+    ImGui::DragFloat("くぼみが埋まる倍率 (風)", &s.trackWindFill, 0.1f, 0.0f, 50.0f);
     ImGui::Separator();
-    ImGui::DragFloat("Track Fill (1/s)", &s.trackFill, 0.002f, 0.0f, 1.0f, "%.3f");
-    ImGui::DragFloat("Track Blur", &s.trackBlur, 0.02f, 0.0f, 5.0f);
-    ImGui::DragFloat("Track x wind", &s.trackWind, 0.01f, 0.0f, 2.0f);
-    ImGui::DragFloat("Player Print r / depth", &s.playerRadius, 0.01f, 0.05f, 2.0f);
-    ImGui::DragFloat("Player Print depth (m)", &s.playerDepth, 0.005f, 0.0f, 0.5f);
-    ImGui::DragFloat("Mob Print r (m)", &s.mobRadius, 0.01f, 0.05f, 2.0f);
-    ImGui::DragFloat("Mob Print depth (m)", &s.mobDepth, 0.005f, 0.0f, 0.5f);
-    ImGui::DragFloat("Crater depth (m)", &s.craterDepth, 0.01f, 0.0f, 2.0f);
-    ImGui::DragFloat("Source Radius x", &s.sourceMul, 0.02f, 0.1f, 3.0f);
-    ImGui::SliderFloat("Wet sand brightness", &s.wetDark, 0.2f, 1.0f);
-    ImGui::SliderFloat("Hot sand tint", &s.heatTint, 0.0f, 1.0f);
-    ImGui::SliderFloat("Track normal", &s.trackStrength, 0.0f, 4.0f);
-    ImGui::Text("wind %.2f %.2f m/s, SandHaze recipe %u, SandDust recipe %u", m_Wind.x, m_Wind.y, m_HazeVfx, m_DustVfx);
-    ImGui::Checkbox("Show map (red = heat, green = dry)", &m_ShowMap);
+    ImGui::DragFloat("足跡が埋まる速さ (1/s)", &s.trackFill, 0.002f, 0.0f, 1.0f, "%.3f");
+    ImGui::DragFloat("足跡のぼかし", &s.trackBlur, 0.02f, 0.0f, 5.0f);
+    ImGui::DragFloat("足跡の風による倍率", &s.trackWind, 0.01f, 0.0f, 2.0f);
+    ImGui::DragFloat("プレイヤーの足跡の半径", &s.playerRadius, 0.01f, 0.05f, 2.0f);
+    ImGui::DragFloat("プレイヤーの足跡の深さ (m)", &s.playerDepth, 0.005f, 0.0f, 0.5f);
+    ImGui::DragFloat("雑魚の足跡の半径 (m)", &s.mobRadius, 0.01f, 0.05f, 2.0f);
+    ImGui::DragFloat("雑魚の足跡の深さ (m)", &s.mobDepth, 0.005f, 0.0f, 0.5f);
+    ImGui::DragFloat("クレーターの深さ (m)", &s.craterDepth, 0.01f, 0.0f, 2.0f);
+    ImGui::DragFloat("発生源の半径倍率", &s.sourceMul, 0.02f, 0.1f, 3.0f);
+    ImGui::SliderFloat("濡れた砂の明るさ", &s.wetDark, 0.2f, 1.0f);
+    ImGui::SliderFloat("熱い砂の色味", &s.heatTint, 0.0f, 1.0f);
+    ImGui::SliderFloat("足跡の法線の強さ", &s.trackStrength, 0.0f, 4.0f);
+    ImGui::Text("風 %.2f %.2f m/s、SandHaze レシピ %u、SandDust レシピ %u", m_Wind.x, m_Wind.y, m_HazeVfx, m_DustVfx);
+    ImGui::Checkbox("マップを表示 (赤 = 熱、緑 = 乾燥)", &m_ShowMap);
     if (m_ShowMap && m_SRV[m_Cur])
         ImGui::Image((ImTextureID)m_SRV[m_Cur].Get(), ImVec2(256, 256));
 }

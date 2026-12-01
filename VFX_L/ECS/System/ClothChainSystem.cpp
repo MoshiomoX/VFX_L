@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // ClothChainSystem.cpp
 // ============================================================
 #include "ECS/System/ClothChainSystem.h"
@@ -513,40 +513,40 @@ ClothChainComponent ClothChainSystem::CCCape()
 
 void ClothChainSystem::DrawImGui(ClothChainComponent& c)
 {
-    ImGui::Checkbox("Enabled##cape", &c.enabled);
-    if (c.failed) ImGui::TextColored(ImVec4(1, 0.4f, 0.4f, 1), "bones not found");
-    else if (c.ready) ImGui::Text("grid %d columns x %d rows, %d links, step %.3f ms (pose %.3f)", c.cols, c.rows, (int)c.links.size(), c.stepMs, c.poseMs);
-    ImGui::SliderFloat("Gravity##cape", &c.gravity, 0.0f, 30.0f);
-    ImGui::SliderFloat("Air Drag (1/s)", &c.drag, 0.0f, 5.0f);
-    ImGui::SliderFloat("Damping##cape", &c.damping, 0.0f, 0.2f);
-    ImGui::SliderFloat("Shape Stiffness Root", &c.stiffRoot, 0.0f, 1.0f);
-    ImGui::SliderFloat("Shape Stiffness Tip", &c.stiffTip, 0.0f, 1.0f);
-    ImGui::SliderFloat("Bend Stiffness", &c.bend, 0.0f, 1.0f);
-    ImGui::SliderFloat("Side Stretch (grid)", &c.sideStretch, 0.0f, 1.0f);
-    ImGui::SliderFloat("Shear (grid)", &c.shear, 0.0f, 1.0f);
-    ImGui::SliderFloat("Side Bend (grid, low = folds)", &c.sideBend, 0.0f, 1.0f);
-    ImGui::SliderFloat("Flutter (grid)", &c.flutter, 0.0f, 1.5f);
-    ImGui::SliderFloat("Flutter Freq (rad/s)", &c.flutterFreq, 1.0f, 30.0f);
-    ImGui::SliderFloat("World Wind x", &c.windMul, 0.0f, 3.0f);   // 向き・速さは Weather パネルの World Wind
-    ImGui::SliderFloat("Local Wind x (tornado / vortex / gust)", &c.localWindMul, 0.0f, 2.0f);
-    ImGui::SliderInt("Iterations##cape", &c.iterations, 1, 12);
-    ImGui::SliderFloat("Margin (cloth thickness)", &c.margin, 0.0f, 0.1f);
-    ImGui::SliderFloat("Ground Offset##cape", &c.groundOffset, 0.0f, 0.2f);
+    ImGui::Checkbox("有効##cape", &c.enabled);
+    if (c.failed) ImGui::TextColored(ImVec4(1, 0.4f, 0.4f, 1), "ボーンが見つからない");
+    else if (c.ready) ImGui::Text("グリッド %d 列 x %d 行、リンク %d、ステップ %.3f ms (ポーズ %.3f)", c.cols, c.rows, (int)c.links.size(), c.stepMs, c.poseMs);
+    ImGui::SliderFloat("重力##cape", &c.gravity, 0.0f, 30.0f);
+    ImGui::SliderFloat("空気抵抗 (1/s)", &c.drag, 0.0f, 5.0f);
+    ImGui::SliderFloat("減衰##cape", &c.damping, 0.0f, 0.2f);
+    ImGui::SliderFloat("形状の硬さ (根元)", &c.stiffRoot, 0.0f, 1.0f);
+    ImGui::SliderFloat("形状の硬さ (先端)", &c.stiffTip, 0.0f, 1.0f);
+    ImGui::SliderFloat("曲げの硬さ", &c.bend, 0.0f, 1.0f);
+    ImGui::SliderFloat("横方向の伸び (グリッド)", &c.sideStretch, 0.0f, 1.0f);
+    ImGui::SliderFloat("せん断 (グリッド)", &c.shear, 0.0f, 1.0f);
+    ImGui::SliderFloat("横方向の曲げ (グリッド、低い = ひだができる)", &c.sideBend, 0.0f, 1.0f);
+    ImGui::SliderFloat("はためき (グリッド)", &c.flutter, 0.0f, 1.5f);
+    ImGui::SliderFloat("はためきの周波数 (rad/s)", &c.flutterFreq, 1.0f, 30.0f);
+    ImGui::SliderFloat("全体の風の倍率", &c.windMul, 0.0f, 3.0f);   // 向き・速さは Weather パネルの World Wind
+    ImGui::SliderFloat("局所風の倍率 (竜巻 / 渦 / 突風)", &c.localWindMul, 0.0f, 2.0f);
+    ImGui::SliderInt("反復回数##cape", &c.iterations, 1, 12);
+    ImGui::SliderFloat("余裕 (布の厚み)", &c.margin, 0.0f, 0.1f);
+    ImGui::SliderFloat("地面からのオフセット##cape", &c.groundOffset, 0.0f, 0.2f);
     for (auto& col : c.colliders)
     {
         ImGui::PushID(&col);
         ImGui::SliderFloat((col.boneA + " -> " + col.boneB).c_str(), &col.radius, 0.0f, 0.3f);
         ImGui::PopID();
     }
-    if (ImGui::Button("Reset Cape")) { c.pos.clear(); c.prev.clear(); }
+    if (ImGui::Button("マントをリセット")) { c.pos.clear(); c.prev.clear(); }
     if (c.ready && (int)c.pos.size() == c.cols * c.rows)
     {
         const Vector3 d = c.CenterTip() - c.CenterRoot();
-        ImGui::Text("tip from root: %.2f m, drop %.2f m", d.Length(), -d.y);
+        ImGui::Text("根元から先端まで: %.2f m、垂れ下がり %.2f m", d.Length(), -d.y);
         if (c.cols > 1)
         {
             const float w = (c.pos[c.Node(c.cols - 1, c.rows - 1)] - c.pos[c.Node(0, c.rows - 1)]).Length();
-            ImGui::Text("hem width: %.2f m", w);
+            ImGui::Text("裾の幅: %.2f m", w);
         }
     }
 }

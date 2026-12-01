@@ -2,6 +2,7 @@
 // BattleAudio.cpp
 // ============================================================
 #include "Audio/BattleAudio.h"
+#include "Swarm/SwarmReadback.h"
 #include "Audio/AudioSystem.h"
 #include "ECS/Registry.h"
 #include "Component/RigidbodyComponent.h"
@@ -44,7 +45,7 @@ void BattleAudio::Update(float dt, SwarmSystem& swarm, Registry& reg, Entity pla
 
     // ---- GPU で生まれた範囲（命中・爆発・撃破・毒の池）----
     m_Births = {};
-    swarm.ConsumeAreaBirths(m_Births);
+    swarm.Readback().ConsumeAreaBirths(m_Births);
     for (uint32_t r = 1; r < Swarm::kAreaBirthKinds; ++r)
         if (m_Births[r] > 0 && !m_RecipeCue[r].empty())
             audio.PlayBurst(m_RecipeCue[r], m_Births[r]);

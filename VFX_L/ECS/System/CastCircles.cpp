@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // CastCircles.cpp
 // ============================================================
 #include "ECS/System/CastCircles.h"
@@ -156,16 +156,16 @@ void CastCircles::Submit(VFXMeshRenderer& renderer)
 
 void CastCircles::DrawImGui()
 {
-    ImGui::Checkbox("Foot circle", &footEnabled); ImGui::SameLine();
-    ImGui::Checkbox("Hand circle", &handEnabled);
-    ImGui::DragFloat("Foot size (m)", &footSize, 0.05f, 0.5f, 8.0f);
-    ImGui::DragFloat("Foot lift (m)", &footLift, 0.01f, 0.0f, 1.0f);
-    ImGui::SliderFloat("Foot alpha", &footAlpha, 0.0f, 1.0f);
-    ImGui::DragFloat("Foot intensity", &footIntensity, 0.05f, 0.0f, 6.0f);
-    ImGui::DragFloat("Foot spin (deg/s)", &footSpinDeg, 1.0f, -360.0f, 360.0f);
-    ImGui::DragFloat("Foot hold (s)", &holdTime, 0.01f, 0.0f, 3.0f);
-    ImGui::DragFloat("Foot fade out (s)", &fadeOut, 0.01f, 0.01f, 3.0f);
-    ImGui::DragFloat("Hand size (m)", &handSize, 0.01f, 0.1f, 3.0f);
-    ImGui::DragFloat("Hand life (s)", &handLife, 0.01f, 0.05f, 1.5f);
-    ImGui::DragFloat("Hand intensity", &handIntensity, 0.05f, 0.0f, 6.0f);
+    ImGui::Checkbox("足元の魔法陣", &footEnabled); ImGui::SameLine();
+    ImGui::Checkbox("手元の魔法陣", &handEnabled);
+    ImGui::DragFloat("足元: サイズ (m)", &footSize, 0.05f, 0.5f, 8.0f);
+    ImGui::DragFloat("足元: 浮かせる高さ (m)", &footLift, 0.01f, 0.0f, 1.0f);
+    ImGui::SliderFloat("足元: アルファ", &footAlpha, 0.0f, 1.0f);
+    ImGui::DragFloat("足元: 強度", &footIntensity, 0.05f, 0.0f, 6.0f);
+    ImGui::DragFloat("足元: 回転速度 (deg/s)", &footSpinDeg, 1.0f, -360.0f, 360.0f);
+    ImGui::DragFloat("足元: 維持時間 (s)", &holdTime, 0.01f, 0.0f, 3.0f);
+    ImGui::DragFloat("足元: フェードアウト (s)", &fadeOut, 0.01f, 0.01f, 3.0f);
+    ImGui::DragFloat("手元: サイズ (m)", &handSize, 0.01f, 0.1f, 3.0f);
+    ImGui::DragFloat("手元: 寿命 (s)", &handLife, 0.01f, 0.05f, 1.5f);
+    ImGui::DragFloat("手元: 強度", &handIntensity, 0.05f, 0.0f, 6.0f);
 }

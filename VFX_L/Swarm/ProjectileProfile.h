@@ -22,8 +22,9 @@
 // 捕捉する相手は今のところ「杖の狙い」（SwarmSystem::GetAimTarget と同じ優先度付きの敵）固定
 // ============================================================
 #pragma once
-#include "Swarm/SwarmTypes.h"
-#include "VFX_Editor/VFXId.h"
+#include "Swarm/SwarmProjectileTypes.h"
+#include "Swarm/SwarmReadbackTypes.h"
+#include "VFX_Editor/VFXIdFwd.h"
 #include <nlohmann/json.hpp>
 #include <string>
 #include <vector>

@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // HUDAnnounce.cpp
 // 画面の真ん中の案内（「湧きの波」の予告など）。
 //   文と出入りのフェードは StageDirector が決め、シーン → GameUI → HUDFrameInfo で受け取る。
@@ -42,10 +42,10 @@ void HUD::DrawAnnounce(SpriteRenderer& sprite, TextRenderer& text, const HUDFram
 
 void HUD::DrawAnnounceImGui()
 {
-    ImGui::Checkbox("Show Announce (center)", &m_Style.showAnnounce);
-    ImGui::DragFloat("Announce Y (screen)", &m_Style.announceY, 0.005f, 0.0f, 1.0f);
-    ImGui::DragFloat("Announce Scale", &m_Style.announceScale, 0.01f, 0.05f, 3.0f);
-    ImGui::DragFloat("Announce Punch", &m_Style.announcePunch, 0.01f, 0.0f, 2.0f);
-    ImGui::ColorEdit4("Announce Color", &m_Style.announceColor.x);
-    ImGui::ColorEdit4("Announce Gold (boss down)", &m_Style.announceGoldColor.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
+    ImGui::Checkbox("お知らせを表示 (中央)", &m_Style.showAnnounce);
+    ImGui::DragFloat("お知らせの Y (画面比)", &m_Style.announceY, 0.005f, 0.0f, 1.0f);
+    ImGui::DragFloat("お知らせのスケール", &m_Style.announceScale, 0.01f, 0.05f, 3.0f);
+    ImGui::DragFloat("お知らせの弾み", &m_Style.announcePunch, 0.01f, 0.0f, 2.0f);
+    ImGui::ColorEdit4("お知らせの色", &m_Style.announceColor.x);
+    ImGui::ColorEdit4("お知らせの金色 (ボス撃破)", &m_Style.announceGoldColor.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
 }

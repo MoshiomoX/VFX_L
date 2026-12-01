@@ -4,6 +4,7 @@
 // と、前の面からの引き継ぎ（ApplyRunCarry）
 // ============================================================
 #include "Scene/CollisionTestScene.h"
+#include "Swarm/SwarmSystem.h"
 #include "Component/HealthComponent.h"
 #include "Player/PlayerStatsComponent.h"
 #include "Player/PlayerFactory.h"
@@ -252,21 +253,21 @@ void CollisionTestScene::InitSwarm(const StageDef& stageDef, ID3D11Device* devic
 {
     // ---------- GPU 側 gameplay（雑魚・投射物・オーブ）----------
     // ※地形の生成後に呼ぶ。格子表をそのまま上げるため
-    m_Swarm.SetParticleSystem(&m_ParticleSystem);
-    if (!m_Swarm.Initialize(device, context))
+    m_Swarm->SetParticleSystem(&m_ParticleSystem);
+    if (!m_Swarm->Initialize(device, context))
         std::cout << "[Error] SwarmSystem init failed" << std::endl;
 
     BuildClimbMap();   // 雑魚が登れる障害物
-    m_Swarm.UploadTerrain(m_Grid);
-    m_Swarm.BuildVFXTable();
+    m_Swarm->UploadTerrain(m_Grid);
+    m_Swarm->BuildVFXTable();
     // 範囲攻撃と投射物の飛び方（エディタで作った json）を GPU の表へ。
     // 先に範囲：投射物の「命中で出す範囲」が範囲の番号を引くため
     AreaProfileDB::LoadAll();
-    m_Swarm.SetAreaDefs(AreaProfileDB::BuildDefs(m_Swarm.GetVFXTable()));
-    m_GrassFire.BuildHeatTable(m_Swarm.GetVFXTable());   // 範囲の heat → レシピ毎の表（範囲の profile と VFX 表の後）
-    m_Sand.BuildTable(m_Swarm.GetVFXTable());            // 範囲の heat / wet → 砂の面の表
+    m_Swarm->SetAreaDefs(AreaProfileDB::BuildDefs(m_Swarm->GetVFXTable()));
+    m_GrassFire.BuildHeatTable(m_Swarm->GetVFXTable());   // 範囲の heat → レシピ毎の表（範囲の profile と VFX 表の後）
+    m_Sand.BuildTable(m_Swarm->GetVFXTable());            // 範囲の heat / wet → 砂の面の表
     ProjectileProfileDB::LoadAll();
-    m_Swarm.SetMotions(ProjectileProfileDB::BuildMotions());
+    m_Swarm->SetMotions(ProjectileProfileDB::BuildMotions());
     m_WeaponSystem.SetAreaVFX(&m_AreaVFX, &m_VFXContext);
     // CPU で再生するエフェクトの雛形（と Mesh entry の FBX）を先に読む。初回の再生で読むと 1 フレーム飛ぶ
     for (int i = 0; i < VFXDatabase::Count(); ++i)
@@ -274,14 +275,14 @@ void CollisionTestScene::InitSwarm(const StageDef& stageDef, ID3D11Device* devic
         const VFXId id = VFXDatabase::At(i);
         if (!VFXDatabase::IsGpu(id)) m_AreaVFX.Preload(VFXDatabase::GetFile(id));
     }
-    m_Mobs.Init(m_Swarm);
-    m_Audio.Init(m_Swarm, m_StageIndex);   // 範囲の音の表（範囲の profile と VFX 表の後）
+    m_Mobs.Init(*m_Swarm);
+    m_Audio.Init(*m_Swarm, m_StageIndex);   // 範囲の音の表（範囲の profile と VFX 表の後）
     // 難度（表 × 何面目か × マップ × Tier）と敵の混ざり方
     m_ExpMul = m_Mobs.ApplyStage(stageDef, m_RunPos, m_RunTier);
     std::cout << "[CollisionTestScene] run map " << m_StageIndex << " tier " << m_RunTier << " pos " << m_RunPos
         << " -> table +" << m_Mobs.stageTimeOffsetMin << " min HP x" << m_Mobs.stageHpMul << " dmg x" << m_Mobs.stageDamageMul
         << " spawn x" << m_Mobs.stageSpawnMul << " exp x" << m_ExpMul << std::endl;
-    m_WeaponSystem.SetSwarm(&m_Swarm);
+    m_WeaponSystem.SetSwarm(m_Swarm.get());
     m_WeaponSystem.groundHeight = [this](float x, float z) { return m_Grid.SampleHeight(x, z); };   // アイススパイクの線を地面に合わせる
 }
 
@@ -402,7 +403,7 @@ void CollisionTestScene::InitStageFlow(const StageDef& stageDef, ID3D11Device* d
         RespawnCrates();
 
     // ---------- 天候（昼 → 夕 → 夜、面毎の出来事。照明を毎フレーム上書きする）----------
-    m_Weather.Init(stageDef, m_Stage.stageTime, m_Lighting, m_AreaVFX, &m_VFXContext, &m_Swarm, m_RunPos);
+    m_Weather.Init(stageDef, m_Stage.stageTime, m_Lighting, m_AreaVFX, &m_VFXContext, m_Swarm.get(), m_RunPos);
     if (m_LabScene)
     {
         // 実験場：昼のまま、天候の出来事なし。湧き停止・無敵・MP 無限・経験値 0 と 9x9 の枠は SpellLab が受け持つ
@@ -410,7 +411,7 @@ void CollisionTestScene::InitStageFlow(const StageDef& stageDef, ID3D11Device* d
         m_Weather.eventsEnabled = false;
         // 的・群れ・Boss・木箱はゲームの UI（トレーニングのメニュー、T / パッド RB）。視点は普段どおり回す
         m_GameUI.SetTrainingEnabled(true);
-        m_SpellLab.EnterLab(m_Registry, m_Player, m_Swarm, m_Mobs);
+        m_SpellLab.EnterLab(m_Registry, m_Player, *m_Swarm, m_Mobs);
     }
     if (m_TitleScene) InitTitle();     // 丘の上のプレイヤー・夕方の光・回るカメラ・メニュー（CollisionTestSceneTitle.cpp）
     if (m_SelectScene) InitSelect();   // 同じ景色 + ステージ選択の画面（CollisionTestSceneSelect.cpp）

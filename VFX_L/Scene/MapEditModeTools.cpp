@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // MapEditModeTools.cpp
 // 戦闘の地図の編集：地面に直接塗る道具（区域の筆・起伏の筆）と、その窓の欄。
 // どちらも左ボタンを押している間はデータだけ書き換え、離した時に作り直す
@@ -96,70 +96,70 @@ bool MapEditMode::UpdateTools(bool mouseFree, bool placing)
 void MapEditMode::DrawToolsUI(FlyCamera& camera)
 {
     // ---- 区域（平原 / 山頂 / 洞窟）を塗る ----
-    ImGui::SeparatorText("Zones (paint summit / plain / mine)");
+    ImGui::SeparatorText("区域 (山頂 / 平原 / 洞窟を塗る)");
     if (!MapTerrainEdit::CanEditZones(m_Map))
-        ImGui::TextDisabled("Zones need the three layers (summit / mine): this map has none, or was saved before zone editing.");
+        ImGui::TextDisabled("区域には 3 層 (山頂 / 洞窟) が必要: このマップには無いか、区域の編集ができる前に保存された。");
     else
     {
-        const char* modes[] = { "Off (select)", "Plain", "Summit (+16 m)", "Mine (-10 m, cave)" };
+        const char* modes[] = { "オフ (選択)", "平原", "山頂 (+16 m)", "洞窟 (-10 m)" };
         int mode = m_PaintZone + 1;
-        if (ImGui::Combo("Paint", &mode, modes, 4))
+        if (ImGui::Combo("塗る", &mode, modes, 4))
         {
             m_PaintZone = mode - 1;
             if (m_PaintZone >= 0) m_BrushMode = -1;   // 道具は 1 つだけ
         }
-        ImGui::SliderInt("Brush radius (cells)", &m_PaintRadius, 0, 8);
-        ImGui::TextDisabled("Hold LMB and drag on the ground. Cliffs, cave walls, roof");
-        ImGui::TextDisabled("rocks and torches are rebuilt when you release.");
-        if (ImGui::Button("Add Summit Ramp")) AddZoneRamp(camera, true);
-        ImGui::SetItemTooltip("Grass slope from the summit down to the plain. Put its high end on the summit edge");
+        ImGui::SliderInt("筆の半径 (マス)", &m_PaintRadius, 0, 8);
+        ImGui::TextDisabled("左ボタンを押したまま地面をドラッグ。崖・洞窟の壁・天井の");
+        ImGui::TextDisabled("岩・松明は離した時に作り直される。");
+        if (ImGui::Button("山頂の坂を追加")) AddZoneRamp(camera, true);
+        ImGui::SetItemTooltip("山頂から平原へ下る草の坂。高い端を山頂の縁に合わせる");
         ImGui::SameLine();
-        if (ImGui::Button("Add Mine Ramp")) AddZoneRamp(camera, false);
-        ImGui::SetItemTooltip("Dirt ramp inside the pit, down to the mine floor. Its high end is the cave mouth");
+        if (ImGui::Button("洞窟の坂を追加")) AddZoneRamp(camera, false);
+        ImGui::SetItemTooltip("穴の中で洞窟の床へ下る土の坂。高い端が洞窟の入口になる");
     }
 
     // ---- 起伏の筆 ----
-    ImGui::SeparatorText("Hills (sculpt gentle ground)");
+    ImGui::SeparatorText("起伏 (なだらかな地面を盛る / 削る)");
     if (!MapTerrainEdit::HasParts(m_Map) || !m_Map.relief)
-        ImGui::TextDisabled("This map has no editable relief (old file or relief off).");
+        ImGui::TextDisabled("このマップには編集できる起伏がない (古いファイルか、起伏がオフ)。");
     else
     {
-        const char* modes[] = { "Off (select)", "Raise", "Lower", "Smooth", "Flatten (to where you start)" };
+        const char* modes[] = { "オフ (選択)", "上げる", "下げる", "均す", "平らにする (押し始めの高さへ)" };
         int mode = m_BrushMode + 1;
-        if (ImGui::Combo("Sculpt", &mode, modes, 5))
+        if (ImGui::Combo("起伏の筆", &mode, modes, 5))
         {
             m_BrushMode = mode - 1;
             if (m_BrushMode >= 0) m_PaintZone = -1;
         }
         // "##brush"：丘の部品の欄にも "Radius (m)" があり、同じ窓で ID が被る（ImGui の警告）
-        ImGui::SliderFloat("Radius (m)##brush", &m_BrushRadius, 2.0f, 30.0f, "%.0f");
-        ImGui::SliderFloat("Strength##brush", &m_BrushStrength, 0.5f, 10.0f, "%.1f");
-        ImGui::SetItemTooltip("Raise / Lower: metres per second at the centre. Smooth / Flatten: how fast it settles");
-        ImGui::TextDisabled("Hold LMB on the plain or the summit. The ground is rebuilt when");
-        ImGui::TextDisabled("you release. Slopes stay walkable; plateau feet stay flat.");
+        ImGui::SliderFloat("半径 (m)##brush", &m_BrushRadius, 2.0f, 30.0f, "%.0f");
+        ImGui::SliderFloat("強さ##brush", &m_BrushStrength, 0.5f, 10.0f, "%.1f");
+        ImGui::SetItemTooltip("上げる / 下げる: 中心での 1 秒あたりのメートル。均す / 平らにする: 落ち着く速さ");
+        ImGui::TextDisabled("平原か山頂で左ボタンを押し続ける。離した時に地面が");
+        ImGui::TextDisabled("作り直される。坂は歩けるまま、台地の足元は平らなまま。");
     }
 
     // ---- 起伏の中身：全体の設定と丘の部品 ----
-    ImGui::SeparatorText("Relief (whole map) and hill parts");
+    ImGui::SeparatorText("起伏 (マップ全体) と丘の部品");
     if (!MapTerrainEdit::CanEditHills(m_Map))
-        ImGui::TextDisabled("This map was saved before hill editing existed: generate it again.");
+        ImGui::TextDisabled("このマップは丘の編集ができる前に保存された: もう一度生成する。");
     else
     {
         MapData::ReliefParams& rp = m_Map.reliefParams;
         bool changed = false;
-        changed |= ImGui::SliderFloat("Hill height (m)", &rp.hillHeight, 0.0f, 10.0f, "%.1f");
-        changed |= ImGui::SliderFloat("Hill size (m)", &rp.hillScale, 10.0f, 120.0f, "%.0f");
-        changed |= ImGui::SliderFloat("Ripple height (m)", &rp.detailHeight, 0.0f, 4.0f, "%.1f");
-        changed |= ImGui::SliderFloat("Ripple size (m)", &rp.detailScale, 4.0f, 60.0f, "%.0f");
-        changed |= ImGui::SliderFloat("Summit relief x", &rp.summitMul, 0.0f, 2.0f, "%.2f");
-        changed |= ImGui::SliderFloat("Max slope (deg)", &m_Map.reliefMaxSlopeDeg, 10.0f, 38.0f, "%.0f");
-        ImGui::SetItemTooltip("Mobs walk up to 40 deg. Diagonals get up to 1.41x this");
+        changed |= ImGui::SliderFloat("丘の高さ (m)", &rp.hillHeight, 0.0f, 10.0f, "%.1f");
+        changed |= ImGui::SliderFloat("丘の大きさ (m)", &rp.hillScale, 10.0f, 120.0f, "%.0f");
+        changed |= ImGui::SliderFloat("細かい起伏の高さ (m)", &rp.detailHeight, 0.0f, 4.0f, "%.1f");
+        changed |= ImGui::SliderFloat("細かい起伏の大きさ (m)", &rp.detailScale, 4.0f, 60.0f, "%.0f");
+        changed |= ImGui::SliderFloat("山頂の起伏倍率 x", &rp.summitMul, 0.0f, 2.0f, "%.2f");
+        changed |= ImGui::SliderFloat("最大の傾斜 (deg)", &m_Map.reliefMaxSlopeDeg, 10.0f, 38.0f, "%.0f");
+        ImGui::SetItemTooltip("雑魚は 40 deg まで登れる。斜め方向はこの最大 1.41x になる");
         if (changed) ApplyReliefChange();
 
-        ImGui::Text("Hill parts: %zu", m_Map.hills.size());
+        ImGui::Text("丘の部品: %zu", m_Map.hills.size());
         ImGui::SameLine();
-        ImGui::Checkbox("Show##hills", &m_ShowHills);
-        if (ImGui::Button("Add Hill"))
+        ImGui::Checkbox("表示##hills", &m_ShowHills);
+        if (ImGui::Button("丘を追加"))
         {
             const Vector3 c = ScreenCenterGround(camera);
             m_ShowHills = true;
@@ -168,9 +168,9 @@ void MapEditMode::DrawToolsUI(FlyCamera& camera)
             m_Dirty = true;
             m_ViewDirty = m_ReseatDirty = true;
         }
-        ImGui::SetItemTooltip("A round mound (or a hollow with negative height). Click inside its ring to select it");
+        ImGui::SetItemTooltip("丸い盛り上がり (高さをマイナスにすると窪み)。輪の中をクリックすると選択");
         ImGui::SameLine();
-        if (ImGui::Button("Remove All Hills"))
+        if (ImGui::Button("丘を全て削除"))
         {
             m_Map.hills.clear();
             m_Sel = {};
@@ -210,17 +210,17 @@ void MapEditMode::DrawHillInspector()
     const int hi = MapTerrainEdit::FindHill(m_Map, m_Sel.group);
     if (hi < 0) return;
     MapData::Hill& h = m_Map.hills[(size_t)hi];
-    ImGui::Text("Hill part");
-    ImGui::TextDisabled("Move with the gizmo. The ground is rebuilt when you release.");
+    ImGui::Text("丘の部品");
+    ImGui::TextDisabled("ギズモで動かす。離した時に地面が作り直される。");
     bool changed = false;
     float pos[2] = { h.x, h.z };
-    if (ImGui::DragFloat2("Position (x, z)##hill", pos, 0.1f)) { h.x = pos[0]; h.z = pos[1]; changed = true; }
-    changed |= ImGui::SliderFloat("Radius (m)##hill", &h.radius, 1.0f, 40.0f, "%.1f");
-    changed |= ImGui::SliderFloat("Height (m)##hill", &h.height, -6.0f, 10.0f, "%.1f");
-    ImGui::SetItemTooltip("Negative = a hollow. Steep sides are flattened to the max slope");
+    if (ImGui::DragFloat2("位置 (x, z)##hill", pos, 0.1f)) { h.x = pos[0]; h.z = pos[1]; changed = true; }
+    changed |= ImGui::SliderFloat("半径 (m)##hill", &h.radius, 1.0f, 40.0f, "%.1f");
+    changed |= ImGui::SliderFloat("高さ (m)##hill", &h.height, -6.0f, 10.0f, "%.1f");
+    ImGui::SetItemTooltip("マイナス = 窪み。急すぎる斜面は最大の傾斜まで緩められる");
     // 一番急な所の目安：1.54 × 高さ / 半径
     const float steep = DirectX::XMConvertToDegrees(std::atan(1.54f * std::fabs(h.height) / (std::max)(h.radius, 0.1f)));
     ImGui::TextColored(steep > m_Map.reliefMaxSlopeDeg ? ImVec4(1.0f, 0.7f, 0.3f, 1.0f) : ImVec4(0.7f, 0.7f, 0.7f, 1.0f),
-        "Steepest side about %.0f deg%s", steep, steep > m_Map.reliefMaxSlopeDeg ? "  (will be flattened to the limit)" : "");
+        "一番急な所は約 %.0f deg%s", steep, steep > m_Map.reliefMaxSlopeDeg ? "  (上限まで緩められる)" : "");
     if (changed) ApplyReliefChange();
 }

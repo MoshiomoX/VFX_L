@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // StaticPropRenderer.cpp
 // ============================================================
 #include "Graphics/Renderer/StaticPropRenderer.h"
@@ -350,11 +350,11 @@ void StaticPropRenderer::RenderDepth(ID3D11DeviceContext* ctx, const Matrix& vie
 // ============================================================
 void StaticPropRenderer::DrawImGui()
 {
-    ImGui::Checkbox("Draw Props", &m_Settings.enabled);
+    ImGui::Checkbox("置物を描画", &m_Settings.enabled);
     ImGui::SameLine();
-    ImGui::Checkbox("Frustum Cull", &m_Settings.frustumCull);
-    ImGui::DragFloat("Dist / Radius", &m_Settings.distPerRadius, 1.0f, 0.0f, 500.0f, "%.0f m per 1m");
-    ImGui::DragFloat("Max Distance", &m_Settings.maxDistance, 1.0f, 0.0f, 500.0f, "%.0f m (0 = off)");
-    ImGui::Text("props %d / %d drawn, %d models, %d draw calls",
+    ImGui::Checkbox("視錐台カリング", &m_Settings.frustumCull);
+    ImGui::DragFloat("描画距離 / 半径", &m_Settings.distPerRadius, 1.0f, 0.0f, 500.0f, "半径 1m あたり %.0f m");
+    ImGui::DragFloat("置物の最大描画距離", &m_Settings.maxDistance, 1.0f, 0.0f, 500.0f, "%.0f m (0 = オフ)");
+    ImGui::Text("置物 %d / %d 描画、モデル %d、ドローコール %d",
         m_Stats.drawn, m_Stats.registered, m_Stats.models, m_Stats.drawCalls);
 }

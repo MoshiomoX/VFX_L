@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // CollisionTestSceneSelect.cpp
 // ステージ選択（StageSelectScene = m_SelectScene。独立したシーン）。
 //   景色はタイトルと同じ作り（PlaceTitleStand / UpdateTitleWorld / UpdateTitleCamera）：選んだマップの地形（決まった seed）を
@@ -9,6 +9,7 @@
 //   Debug（F10 のパネル表示中）：「Unlock all」「Reset progress」の小さな ImGui 窓
 // ============================================================
 #include "Scene/CollisionTestScene.h"
+#include "Swarm/SwarmSystem.h"
 #include "Scene/RunResult.h"
 #include "Component/ModelComponent.h"
 #include "Component/ColliderComponent.h"
@@ -178,9 +179,9 @@ void CollisionTestScene::ActivateSelectWorld(int map)
     BuildMiasma();
     m_Debris.Build(m_Grid, m_TerrainConfig.seed, m_TerrainConfig.biome, m_Grass.GetHeightSRV());
     m_Water.Build(m_Grid, m_TerrainMap, m_TerrainConfig.biome);   // 水たまりの水面
-    m_Swarm.KillAll();
+    m_Swarm->KillAll();
     BuildClimbMap();   // 雑魚が登れる障害物
-    m_Swarm.UploadTerrain(m_Grid);
+    m_Swarm->UploadTerrain(m_Grid);
     // 地形の PS の定数（面毎の明るさ合わせ）は 3 つの面で共用：最後に建てた面の値のままなので、出した面の値へ書き直す
     TerrainSurface::Get().Activate((int)m_TerrainConfig.biome);
 
@@ -278,14 +279,14 @@ void CollisionTestScene::UpdateSelect(float dt)
         if (DebugManager::Get().GetShowPanels())
         {
             auto& p = GameProgress::Get();
-            ImGui::Begin("Stage Select (debug)");
-            ImGui::Text("map %d tier %d", m_SelectUI.Map(), m_SelectUI.Tier());
+            ImGui::Begin("ステージ選択 (デバッグ)###Stage Select (debug)");
+            ImGui::Text("マップ %d Tier %d", m_SelectUI.Map(), m_SelectUI.Tier());
             for (int m = 1; m <= GameProgress::kMaps; ++m)
-                ImGui::Text("map %d: %s  tiers cleared %d%d%d", m, p.IsMapUnlocked(m) ? "open" : "locked",
+                ImGui::Text("マップ %d: %s  クリア済みの Tier %d%d%d", m, p.IsMapUnlocked(m) ? "解放済み" : "未解放",
                     p.IsTierCleared(m, 1), p.IsTierCleared(m, 2), p.IsTierCleared(m, 3));
-            if (ImGui::Button("Unlock all")) { p.UnlockAll(); p.Save(); }
+            if (ImGui::Button("すべて解放##Unlock all")) { p.UnlockAll(); p.Save(); }
             ImGui::SameLine();
-            if (ImGui::Button("Reset progress")) { p.ResetAll(); p.Save(); m_SelectUI.SetSelection(1, 1); }
+            if (ImGui::Button("進行状況をリセット##Reset progress")) { p.ResetAll(); p.Save(); m_SelectUI.SetSelection(1, 1); }
             ImGui::End();
         }
     }
@@ -305,7 +306,7 @@ void CollisionTestScene::UpdateSelect(float dt)
                 std::vector<Swarm::EnemyExtra> extras;
                 int alive = 0;
                 std::string kinds;
-                if (m_Swarm.DebugReadEnemies(enemies, states, &extras))
+                if (m_Swarm->DebugReadEnemies(enemies, states, &extras))
                     for (size_t i = 0; i < states.size(); ++i)
                         if (states[i] != Swarm::kStateDead)
                         {

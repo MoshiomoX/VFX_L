@@ -13,6 +13,7 @@
 //            松明を点ける → 34 秒 look torchon（晴れた穴と暖かい霧）、試しの松明を外して done
 // ============================================================
 #include "Debug/AutoTest/AutoTestCommon.h"
+#include "Swarm/SwarmWindSources.h"
 #include "World/MiasmaField.h"
 #include "Debug/FrameProfiler.h"
 #include "VFX_Editor/VFXId.h"
@@ -109,7 +110,7 @@ void AutoTestMiasma::Run()
         w.updraft = 4.5f;
         w.inflow = 1.8f;
         w.fade = 1.0f;
-        if (t < 4.0f) m_Swarm.AddFrameWindSource(w);
+        if (t < 4.0f) m_Swarm.Wind().AddFrameSource(w);
         if (m_AutoStep == 3) { Look(Front(0.0f, 7.0f), 16.0f, 22.0f); m_AutoStep = 4; }
         if (m_AutoStep == 4 && t >= 2.0f)
         {
@@ -144,7 +145,7 @@ void AutoTestMiasma::Run()
     if (m_AutoStep == 10 && m_AutoTime >= 12.5f) { AutoTestLog("miasma look fire"); Probe("fire", Front(-5.0f, 5.0f)); m_AutoStep = 11; }
     if (m_AutoStep == 11 && m_AutoTime >= 14.0f)
     {
-        SwarmSystem::WindBurst b;   // = CollisionTestScene::AddGustWindBurst（突風の魔法と同じ風）
+        SwarmWindSources::Burst b;   // = CollisionTestScene::AddGustWindBurst（突風の魔法と同じ風）
         b.pos = Front(0.0f, 1.9f);
         b.radius = 3.4f;
         b.swirl = 11.0f;
@@ -153,7 +154,7 @@ void AutoTestMiasma::Run()
         b.dir = Vector2(0.0f, 1.0f);
         b.push = 11.0f;
         b.life = 0.8f;
-        m_Swarm.AddWindBurst(b);
+        m_Swarm.Wind().AddBurst(b);
         Look(Front(0.0f, 4.0f), 12.0f, 35.0f);
         m_AutoStep = 12;
     }

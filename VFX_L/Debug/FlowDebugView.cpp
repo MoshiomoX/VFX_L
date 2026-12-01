@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // FlowDebugView.cpp
 // 流れの見える化の窓（風・雑魚の経路の流れ場・群れの実際の動き）。説明は FlowDebugView.h
 // ============================================================
@@ -64,9 +64,9 @@ const char* FlowDebugView::ModeName() const
     switch (m_Mode)
     {
     case Mode::Wind:  return "風（世界の風 + 風源）";
-    case Mode::Path:  return "経路の流れ場（雑魚が向かう向き）";
-    case Mode::Crowd: return "群れの動き（今の速度の平均）";
-    default:          return "切";
+    case Mode::Path:  return "フローフィールド（雑魚が向かう向き）";
+    case Mode::Crowd: return "群れの動き（現在の速度の平均）";
+    default:          return "オフ";
     }
 }
 

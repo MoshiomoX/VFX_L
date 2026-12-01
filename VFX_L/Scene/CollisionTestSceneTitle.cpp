@@ -12,6 +12,9 @@
 //   ・プレイヤーは画面の右寄り、左は名前とメニュー（TitleScreenUI）
 // ============================================================
 #include "Scene/CollisionTestScene.h"
+#include "Swarm/SwarmGroundMarks.h"
+#include "Swarm/SwarmEnemyOverlay.h"
+#include "Swarm/SwarmSystem.h"
 #include "Scene/RunResult.h"
 #include "Component/TransformComponent.h"
 #include "Component/RigidbodyComponent.h"
@@ -292,13 +295,13 @@ void CollisionTestScene::UpdateTitleWorld(float dt, bool demo)
     {
         float radius = 0.4f;
         if (m_Registry.Has<ColliderComponent>(m_Player)) radius = m_Registry.Get<ColliderComponent>(m_Player).radius;
-        m_Swarm.Flush(*pp, radius, true, gdt, m_TotalTime);
+        m_Swarm->Flush(*pp, radius, true, gdt, m_TotalTime);
     }
-    m_Audio.Update(gdt, m_Swarm, m_Registry, m_Player, BattleAudio::State{});
+    m_Audio.Update(gdt, *m_Swarm, m_Registry, m_Player, BattleAudio::State{});
     m_Weather.Update(dt, 0.0f, GetCamera()->GetPosition(), GetCamera()->GetForward());
     m_AreaVFX.Update(gdt, pp ? *pp : Vector3::Zero);
     m_ParticleSystem.Flush(gdt, m_TotalTime);
-    m_Swarm.CollectLights();
+    m_Swarm->CollectLights();
 }
 
 // ============================================================
@@ -373,8 +376,8 @@ void CollisionTestScene::UpdateTitle(float dt)
 void CollisionTestScene::InitTitleDemo()
 {
     m_Audio.musicAuto = false;
-    m_Swarm.hpBar.enabled = false;   // 体力バーは出さない（群れが赤い棒だらけに見える）
-    m_Swarm.dropRing.enabled = false;   // メテオの着弾の警告の輪も出さない（スローだと長く残って地面が黄色い円だらけ）
+    m_Swarm->EnemyOverlay().hpBar.enabled = false;   // 体力バーは出さない（群れが赤い棒だらけに見える）
+    m_Swarm->GroundMarks().dropRing.enabled = false;   // メテオの着弾の警告の輪も出さない（スローだと長く残って地面が黄色い円だらけ）
     if (!m_Registry.IsValid(m_Player)) return;
     if (m_Registry.Has<ManaComponent>(m_Player))
     {
@@ -402,7 +405,7 @@ void CollisionTestScene::UpdateTitleDemo(float dt)
     if (m_TitleSpawnTimer <= 0.0f)
     {
         m_TitleSpawnTimer = kDemoSpawnInterval;
-        if (m_Swarm.GetCounters().aliveEnemies < kDemoMaxAlive)
+        if (m_Swarm->GetCounters().aliveEnemies < kDemoMaxAlive)
             SpawnTitleEnemies(kDemoBatch, kDemoMinDist, kDemoMaxDist);
     }
 
@@ -423,8 +426,8 @@ void CollisionTestScene::UpdateTitleDemo(float dt)
             const float r = kMeteorMinDist + (kMeteorMaxDist - kMeteorMinDist) * Rand01();
             const Vector3 dir(std::sin(a), 0.0f, std::cos(a));   // プレイヤー → 着弾点（石はプレイヤーの側から飛んで来る）
             Vector3 impact = pp + dir * r;
-            impact.y = m_Grid.SampleHeight(impact.x, impact.z) + m_Swarm.GetAIParams().centerAboveFeet;   // 普段の標的（雑魚の高さ）と同じ
-            m_Swarm.SpawnProjectile(prof.ResolveVFX(), impact, dir * prof.speed, prof.damage, prof.radius, prof.lifetime,
+            impact.y = m_Grid.SampleHeight(impact.x, impact.z) + m_Swarm->GetAIParams().centerAboveFeet;   // 普段の標的（雑魚の高さ）と同じ
+            m_Swarm->SpawnProjectile(prof.ResolveVFX(), impact, dir * prof.speed, prof.damage, prof.radius, prof.lifetime,
                 (uint32_t)s_Meteor, false, 0, true);
             AudioSystem::Get().Play(prof.castSound);
         }
@@ -436,7 +439,7 @@ void CollisionTestScene::UpdateTitleDemo(float dt)
         float target = tf.rotation.y;   // 敵が居なければそのまま
         Vector3 np, nv;
         float nd = 0.0f;
-        if (m_Swarm.GetAimTarget(np, nv, nd) && nd < 25.0f)
+        if (m_Swarm->GetAimTarget(np, nv, nd) && nd < 25.0f)
         {
             const Vector3 d = np - tf.position;
             if (d.x * d.x + d.z * d.z > 0.01f) target = DirectX::XMConvertToDegrees(std::atan2(d.x, d.z));
@@ -452,7 +455,7 @@ void CollisionTestScene::SpawnTitleEnemies(int count, float minDist, float maxDi
 {
     const Vector3* pp = PlayerPos();
     if (!pp) return;
-    const float gy = m_Swarm.GetAIParams().centerAboveFeet;
+    const float gy = m_Swarm->GetAIParams().centerAboveFeet;
     // カメラの反対側（画面の奥）の弧から出す：手前に出るとメニューの文字に重なる
     const float camYaw = DirectX::XMConvertToRadians(TitleCamYawDeg());
     for (int i = 0; i < count; ++i)
@@ -465,7 +468,7 @@ void CollisionTestScene::SpawnTitleEnemies(int count, float minDist, float maxDi
             if (!m_Grid.IsWalkableAt(Vector3(x, 0.0f, z))) continue;
             float hp = 15.0f, speed = 3.5f;
             m_Mobs.KindStats(Swarm::kEnemyKindMob, hp, speed);
-            m_Swarm.SpawnEnemy(Vector3(x, m_Grid.SampleHeight(x, z) + gy, z), kDemoHp, speed * kDemoSpeedMul, Swarm::kEnemyKindMob);
+            m_Swarm->SpawnEnemy(Vector3(x, m_Grid.SampleHeight(x, z) + gy, z), kDemoHp, speed * kDemoSpeedMul, Swarm::kEnemyKindMob);
             break;
         }
 }

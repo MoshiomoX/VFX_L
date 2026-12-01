@@ -9,6 +9,8 @@
 //   ・呪いの床：BossCurseFloor.json + 中で地面に居るプレイヤーは遅く・中心へ（PlayerStateComponent::groundSlow / groundPull）
 // ============================================================
 #include "Scene/CollisionTestScene.h"
+#include "Swarm/SwarmSystem.h"
+#include "Swarm/SwarmWindSources.h"
 #include "Audio/AudioSystem.h"
 #include "Component/RigidbodyComponent.h"
 #include "Player/PlayerStateComponent.h"
@@ -59,7 +61,7 @@ void CollisionTestScene::UpdateBossKingFx(float dt, const BossAttacks::Input& in
         w.updraft = 0.8f;
         w.inflow = 0.5f;
         w.fade = 1.0f;
-        m_Swarm.AddFrameWindSource(w);
+        m_Swarm->Wind().AddFrameSource(w);
     }
     else if (m_KingMistVfx != 0)
     {

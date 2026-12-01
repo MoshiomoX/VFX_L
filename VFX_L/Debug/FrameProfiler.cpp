@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // FrameProfiler.cpp
 // ============================================================
 #include "Debug/FrameProfiler.h"
@@ -208,10 +208,10 @@ std::string FrameProfiler::Summary() const
 
 void FrameProfiler::DrawImGui()
 {
-    if (!ImGui::CollapsingHeader("Frame Profiler")) return;
-    ImGui::Text("frame %.2f ms (1 s average).  CPU ms / GPU ms", m_ReportFrameMs);
-    ImGui::TextDisabled("GPU = timestamp gap; includes GPU idle time when the CPU is the bottleneck");
-    ImGui::TextDisabled("a section entered several times a frame: CPU and GPU are both the sum of the visits");
+    if (!ImGui::CollapsingHeader("フレームプロファイラ##Frame Profiler")) return;
+    ImGui::Text("フレーム %.2f ms (1 秒平均)。  CPU ms / GPU ms", m_ReportFrameMs);
+    ImGui::TextDisabled("GPU = タイムスタンプの差。CPU がボトルネックの時は GPU の待ち時間も含む");
+    ImGui::TextDisabled("1 フレームに何度も入る区間は、CPU / GPU ともに全回の合計");
     for (const Row& r : m_Report)
     {
         ImGui::Indent(12.0f * r.depth + 1.0f);

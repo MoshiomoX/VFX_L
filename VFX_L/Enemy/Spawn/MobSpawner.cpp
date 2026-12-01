@@ -1,8 +1,11 @@
-// ============================================================
+﻿// ============================================================
 // MobSpawner.cpp
 // ============================================================
 #include "Enemy/Spawn/MobSpawner.h"
+#include "Swarm/SwarmReadback.h"
+#include "Swarm/SwarmGroundMarks.h"
 #include "Swarm/SwarmSystem.h"
+#include "Swarm/SwarmCorpses.h"
 #include "Swarm/AreaProfile.h"
 #include "World/GridWorld.h"
 #include "World/StageConfig.h"
@@ -27,7 +30,7 @@ void MobSpawner::Init(SwarmSystem& swarm)
     // 爆発の見た目の範囲。AreaProfileDB::LoadAll の後に呼ばれる（無ければ 0 = 見た目無しで爆発だけ）
     swarm.GetKindParams().blastArea = (uint32_t)AreaProfileDB::IndexOf("BomberBlast");
     // 死んだ敵の足元の土煙（砕け散りと一緒に出る。無ければ 0 = 部品が飛ぶだけ）
-    swarm.corpse.deathArea = (uint32_t)AreaProfileDB::IndexOf("MobDeath");
+    swarm.Corpses().style.deathArea = (uint32_t)AreaProfileDB::IndexOf("MobDeath");
 
     // 難度の倍率を掛ける元
     baseContactDamage = swarm.GetAIParams().contactDamage;
@@ -157,7 +160,7 @@ void MobSpawner::SpawnFromEvents(const GridWorld& grid, const Vector3& player, S
 {
     static std::vector<Swarm::EnemyEvent> s_Events;
     s_Events.clear();
-    swarm.ConsumeEnemyEvents(s_Events);
+    swarm.Readback().ConsumeEnemyEvents(s_Events);
     if (s_Events.empty()) return;
 
     const float hp = m_SplitlingHp * m_HpMul;
@@ -247,7 +250,7 @@ void MobSpawner::Update(const GridWorld& grid, const Vector3& player, float dt, 
     int aliveForMobs = (int)swarm.GetCounters().aliveEnemies;
     if (finalGhostRate > 0.0f || finalDarkGhostRate > 0.0f)
     {
-        const auto& info = swarm.GetBossInfo();
+        const auto& info = swarm.Readback().GetBossInfo();
         aliveForMobs = aliveForMobs - (int)info.ghosts - (int)info.darkGhosts + ghostCap + darkGhostCap;
     }
     m_Director.Update(grid, player, dt,
@@ -276,7 +279,7 @@ void MobSpawner::Update(const GridWorld& grid, const Vector3& player, float dt, 
 // ============================================================
 void MobSpawner::SpawnGhosts(const Vector3& player, float dt, SwarmSystem& swarm)
 {
-    const auto& info = swarm.GetBossInfo();
+    const auto& info = swarm.Readback().GetBossInfo();
     const int alive = (int)swarm.GetCounters().aliveEnemies;
     auto budget = [&](float rate, float& accum, int cap, uint32_t now, int debug)
     {
@@ -321,120 +324,120 @@ void MobSpawner::SpawnGhosts(const Vector3& player, float dt, SwarmSystem& swarm
 void MobSpawner::DrawImGui(SwarmSystem& swarm)
 {
     // ---- 湧き管理 ----
-    ImGui::Checkbox("Director Enabled", &m_Director.enabled);
-    ImGui::Text("Mobs : %d / %d   (spawned %d, recycled %d)",
+    ImGui::Checkbox("湧き管理を有効##Director Enabled", &m_Director.enabled);
+    ImGui::Text("雑魚: %d / %d   (出現 %d, 再配置 %d)",
         m_Director.GetLastMobCount(), m_Director.spawnCap,
         m_Director.GetTotalSpawned(), m_Director.GetTotalRecycled());
-    ImGui::DragInt("Spawn Cap", &m_Director.spawnCap, 1, 0, 4096);
-    ImGui::DragFloat("Spawn / s Cap (normal)", &maxSpawnPerSecond, 0.1f, 0.0f, 100.0f);
+    ImGui::DragInt("同時出現の上限##Spawn Cap", &m_Director.spawnCap, 1, 0, 4096);
+    ImGui::DragFloat("毎秒の出現数の上限 (通常)##Spawn / s Cap (normal)", &maxSpawnPerSecond, 0.1f, 0.0f, 100.0f);
     ImGui::BeginDisabled(scaling);   // 難度が効いている間は毎フレーム上書きされる
-    ImGui::DragFloat("Spawn / s", &m_Director.spawnPerSecond, 0.05f, 0.0f, 200.0f);
+    ImGui::DragFloat("毎秒の出現数##Spawn / s", &m_Director.spawnPerSecond, 0.05f, 0.0f, 200.0f);
     ImGui::EndDisabled();
-    ImGui::DragInt("Max / Frame", &m_Director.maxPerFrame, 1, 1, 256);
-    ImGui::DragFloat("Ring Min", &m_Director.rMin, 0.5f, 5.0f, 100.0f);
-    ImGui::DragFloat("Ring Max", &m_Director.rMax, 0.5f, 5.0f, 120.0f);
-    ImGui::TextDisabled("recycle: enemies farther than Ring Max get teleported");
+    ImGui::DragInt("1 フレームの最大数##Max / Frame", &m_Director.maxPerFrame, 1, 1, 256);
+    ImGui::DragFloat("出現リング 最小##Ring Min", &m_Director.rMin, 0.5f, 5.0f, 100.0f);
+    ImGui::DragFloat("出現リング 最大##Ring Max", &m_Director.rMax, 0.5f, 5.0f, 120.0f);
+    ImGui::TextDisabled("再配置: 出現リング 最大より遠い敵は近くへ移す");
     ImGui::Separator();
 
     // ---- 難度（経過時間で上がる）----
-    ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.4f, 1), "Difficulty");
-    ImGui::Checkbox("Scale with time", &scaling);
-    ImGui::Text("run %.0f s  HP x%.2f  damage x%.2f  spawn %.2f /s  contact %.1f  blast %.1f",
+    ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.4f, 1), "難易度");
+    ImGui::Checkbox("経過時間で強くする##Scale with time", &scaling);
+    ImGui::Text("経過 %.0f s  HP x%.2f  ダメージ x%.2f  出現 %.2f /s  接触 %.1f  爆発 %.1f",
         m_RunTime, m_HpMul, m_DamageMul, m_Director.spawnPerSecond,
         swarm.GetAIParams().contactDamage, swarm.GetKindParams().blastDamage);
-    ImGui::Text("stage: table +%.0f min  HP x%.2f  damage x%.2f  spawn x%.2f   final x%.2f", stageTimeOffsetMin, stageHpMul, stageDamageMul, stageSpawnMul, finalStatMul);
+    ImGui::Text("ステージ: 表 +%.0f min  HP x%.2f  ダメージ x%.2f  出現 x%.2f   最終 x%.2f", stageTimeOffsetMin, stageHpMul, stageDamageMul, stageSpawnMul, finalStatMul);
     curve.DrawImGui(m_RunTime / 60.0f + stageTimeOffsetMin, stageTimeOffsetMin);   // 表（分・湧き・HP・ダメージ）と曲線（この面の分）、Save / Load / Reset
-    ImGui::DragFloat("Contact Damage (base)", &baseContactDamage, 0.5f, 0.0f, 200.0f);
-    ImGui::DragFloat("Blast Damage (base)", &baseBlastDamage, 0.5f, 0.0f, 400.0f);
+    ImGui::DragFloat("接触ダメージ (基準)##Contact Damage (base)", &baseContactDamage, 0.5f, 0.0f, 200.0f);
+    ImGui::DragFloat("爆発ダメージ (基準)##Blast Damage (base)", &baseBlastDamage, 0.5f, 0.0f, 400.0f);
     ImGui::Separator();
 
     // ---- 雑魚の初期値 ----
-    ImGui::DragFloat("Mob HP", &m_MobHp, 1.0f, 1.0f, 1000.0f);
-    ImGui::DragFloat("Mob Speed", &m_MobSpeed, 0.1f, 0.0f, 20.0f);
+    ImGui::DragFloat("雑魚 HP##Mob HP", &m_MobHp, 1.0f, 1.0f, 1000.0f);
+    ImGui::DragFloat("雑魚の速度##Mob Speed", &m_MobSpeed, 0.1f, 0.0f, 20.0f);
     ImGui::Separator();
 
     // ---- 自爆兵（湧きの割合・初期値は CPU、導火線と爆発は GPU の定数）----
     auto& bomb = swarm.GetKindParams();
-    ImGui::TextColored(ImVec4(1.0f, 0.5f, 0.4f, 1), "Bomber (GPU)");
-    ImGui::SliderFloat("Special Share Cap", &maxSpecialShare, 0.1f, 1.0f, "%.2f");
-    ImGui::SliderFloat("Bomber Ratio", &m_BomberRatio, 0.0f, 1.0f, "%.2f");
-    ImGui::DragFloat("Bomber HP", &m_BomberHp, 1.0f, 1.0f, 1000.0f);
-    ImGui::DragFloat("Bomber Speed", &m_BomberSpeed, 0.1f, 0.0f, 20.0f);
-    ImGui::DragFloat("Fuse Time (s)", &bomb.fuseTime, 0.05f, 0.1f, 5.0f);
-    ImGui::DragFloat("Trigger Margin", &bomb.triggerMargin, 0.01f, 0.0f, 2.0f);
-    ImGui::DragFloat("Blast Radius", &bomb.blastRadius, 0.05f, 0.5f, 10.0f);
-    ImGui::DragFloat("Fuse Swell", &bomb.swell, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Fuse Flash Gain", &bomb.flashGain, 0.1f, 1.0f, 10.0f);
-    ImGui::Text("Blast VFX area: #%u (AreaData/BomberBlast.json)", bomb.blastArea);
-    auto& ring = swarm.bomberRing;   // 点火中の足元の警告の輪（外周 = Blast Radius）
-    ImGui::Checkbox("Warning Ring", &ring.enabled);
-    ImGui::DragFloat("Ring Edge Width", &ring.edgeWidth, 0.005f, 0.0f, 0.5f);
-    ImGui::DragFloat("Ring Lift", &ring.lift, 0.005f, 0.0f, 0.3f);
-    ImGui::ColorEdit4("Ring Fill", &ring.fill.x);
-    ImGui::ColorEdit4("Ring Edge", &ring.edge.x);
-    ImGui::ColorEdit4("Ring Back", &ring.back.x);
-    if (ImGui::Button("Spawn 5 Bombers Nearby")) QueueDebugBombers(5);
+    ImGui::TextColored(ImVec4(1.0f, 0.5f, 0.4f, 1), "自爆兵 (GPU)");
+    ImGui::SliderFloat("特殊な敵の割合の上限", &maxSpecialShare, 0.1f, 1.0f, "%.2f");
+    ImGui::SliderFloat("自爆兵の割合", &m_BomberRatio, 0.0f, 1.0f, "%.2f");
+    ImGui::DragFloat("自爆兵 HP", &m_BomberHp, 1.0f, 1.0f, 1000.0f);
+    ImGui::DragFloat("自爆兵の速度", &m_BomberSpeed, 0.1f, 0.0f, 20.0f);
+    ImGui::DragFloat("導火線の時間 (s)##Fuse Time (s)", &bomb.fuseTime, 0.05f, 0.1f, 5.0f);
+    ImGui::DragFloat("点火距離の余裕##Trigger Margin", &bomb.triggerMargin, 0.01f, 0.0f, 2.0f);
+    ImGui::DragFloat("爆発半径##Blast Radius", &bomb.blastRadius, 0.05f, 0.5f, 10.0f);
+    ImGui::DragFloat("点火中の膨らみ##Fuse Swell", &bomb.swell, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("点火中の点滅の強さ##Fuse Flash Gain", &bomb.flashGain, 0.1f, 1.0f, 10.0f);
+    ImGui::Text("爆発エフェクトの範囲攻撃: #%u (AreaData/BomberBlast.json)", bomb.blastArea);
+    auto& ring = swarm.GroundMarks().bomberRing;   // 点火中の足元の警告の輪（外周 = Blast Radius）
+    ImGui::Checkbox("警告リング##Warning Ring", &ring.enabled);
+    ImGui::DragFloat("リングの縁の幅##Ring Edge Width", &ring.edgeWidth, 0.005f, 0.0f, 0.5f);
+    ImGui::DragFloat("リングの浮き##Ring Lift", &ring.lift, 0.005f, 0.0f, 0.3f);
+    ImGui::ColorEdit4("リングの塗り##Ring Fill", &ring.fill.x);
+    ImGui::ColorEdit4("リングの縁##Ring Edge", &ring.edge.x);
+    ImGui::ColorEdit4("リングの背景##Ring Back", &ring.back.x);
+    if (ImGui::Button("近くに自爆兵を 5 体出す")) QueueDebugBombers(5);
     ImGui::Separator();
 
     // ---- 最終ウェーブの幽霊（白 / 黒）。湧く速さは Stage の段（StageDirector）、ここは個体の値と上限 ----
-    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1.0f, 1), "Ghosts (final wave, GPU)");
+    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1.0f, 1), "幽霊 (最終ウェーブ, GPU)");
     {
-        const auto& info = swarm.GetBossInfo();
-        ImGui::Text("white %u / %d   dark %u / %d   (spawned %u / %u)   rate %.2f / %.2f per s",
+        const auto& info = swarm.Readback().GetBossInfo();
+        ImGui::Text("白 %u / %d   黒 %u / %d   (出現 %u / %u)   出現ペース %.2f / %.2f 体/s",
             info.ghosts, ghostCap, info.darkGhosts, darkGhostCap, m_GhostsSpawned, m_DarkGhostsSpawned, finalGhostRate, finalDarkGhostRate);
     }
-    ImGui::DragFloat("Ghost Speed x", &ghostSpeedMul, 0.05f, 1.0f, 6.0f);
-    ImGui::DragFloat("Ghost HP x", &ghostHpMul, 0.5f, 0.1f, 200.0f);
-    ImGui::DragInt("Ghost Cap", &ghostCap, 1, 0, 2000);
-    ImGui::DragFloat("Dark Ghost Speed x", &darkGhostSpeedMul, 0.05f, 1.0f, 6.0f);
-    ImGui::DragFloat("Dark Ghost HP x", &darkGhostHpMul, 1.0f, 0.1f, 1000.0f);
-    ImGui::DragInt("Dark Ghost Cap", &darkGhostCap, 1, 0, 500);
+    ImGui::DragFloat("幽霊の速度倍率", &ghostSpeedMul, 0.05f, 1.0f, 6.0f);
+    ImGui::DragFloat("幽霊の HP 倍率", &ghostHpMul, 0.5f, 0.1f, 200.0f);
+    ImGui::DragInt("幽霊の上限", &ghostCap, 1, 0, 2000);
+    ImGui::DragFloat("黒幽霊の速度倍率", &darkGhostSpeedMul, 0.05f, 1.0f, 6.0f);
+    ImGui::DragFloat("黒幽霊の HP 倍率", &darkGhostHpMul, 1.0f, 0.1f, 1000.0f);
+    ImGui::DragInt("黒幽霊の上限", &darkGhostCap, 1, 0, 500);
     {
         auto& kind = swarm.GetKindParams();
-        ImGui::DragFloat("Dark Ghost Scale", &kind.darkGhostScale, 0.05f, 0.5f, 4.0f);
-        ImGui::DragFloat("Dark Ghost Damage x", &kind.darkGhostDamageMul, 0.1f, 0.0f, 20.0f);
-        ImGui::DragFloat("Dark Ghost Exp x", &kind.darkGhostExpMul, 0.5f, 0.0f, 200.0f);
-        ImGui::DragFloat("Dark Ghost Alpha", &kind.darkGhostAlpha, 0.01f, 0.0f, 1.0f);
+        ImGui::DragFloat("黒幽霊のスケール", &kind.darkGhostScale, 0.05f, 0.5f, 4.0f);
+        ImGui::DragFloat("黒幽霊のダメージ倍率", &kind.darkGhostDamageMul, 0.1f, 0.0f, 20.0f);
+        ImGui::DragFloat("黒幽霊の経験値倍率", &kind.darkGhostExpMul, 0.5f, 0.0f, 200.0f);
+        ImGui::DragFloat("黒幽霊の不透明度", &kind.darkGhostAlpha, 0.01f, 0.0f, 1.0f);
     }
-    if (ImGui::Button("Spawn 5 Ghosts")) QueueDebugGhosts(5);
+    if (ImGui::Button("幽霊を 5 体出す")) QueueDebugGhosts(5);
     ImGui::SameLine();
-    if (ImGui::Button("Spawn 5 Dark Ghosts")) QueueDebugDarkGhosts(5);
+    if (ImGui::Button("黒幽霊を 5 体出す")) QueueDebugDarkGhosts(5);
     ImGui::Separator();
 
     // ---- スプリッター（湧きの割合は面の表 + 経過時間、初期値は CPU、体格・倍率は GPU の定数）----
-    ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.3f, 1), "Splitter (GPU)");
-    ImGui::Text("ratio now %.2f   splits %u -> splitlings %u", m_SplitterRatio, m_SplitEventsSeen, m_SplitlingsSpawned);
-    ImGui::DragFloat("Splitter Start (s)", &splitterStart, 5.0f, 0.0f, 1.0e9f);
-    ImGui::DragFloat("Splitter Ratio Start", &splitterRatioStart, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Splitter Ratio End", &splitterRatioEnd, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Splitter Ramp End (s)", &splitterRampEnd, 5.0f, 0.0f, 3600.0f);
-    ImGui::DragFloat("Splitter HP", &m_SplitterHp, 1.0f, 1.0f, 1000.0f);
-    ImGui::DragFloat("Splitter Speed", &m_SplitterSpeed, 0.1f, 0.0f, 20.0f);
-    ImGui::DragFloat("Splitter Scale", &bomb.splitterScale, 0.01f, 0.2f, 3.0f);
-    ImGui::DragFloat("Splitter Damage x", &bomb.splitterDamageMul, 0.05f, 0.0f, 10.0f);
-    ImGui::DragFloat("Splitter Exp x", &bomb.splitterExpMul, 0.05f, 0.0f, 20.0f);
-    ImGui::DragInt("Split Count", &m_SplitCount, 1, 0, 8);
-    ImGui::DragFloat("Split Spread (m)", &m_SplitSpread, 0.05f, 0.0f, 3.0f);
-    ImGui::DragFloat("Splitling HP", &m_SplitlingHp, 0.5f, 1.0f, 500.0f);
-    ImGui::DragFloat("Splitling Speed x", &m_SplitlingSpeedMul, 0.05f, 0.1f, 5.0f);
-    ImGui::DragFloat("Splitling Scale", &bomb.splitlingScale, 0.01f, 0.2f, 2.0f);
-    ImGui::DragFloat("Splitling Damage x", &bomb.splitlingDamageMul, 0.05f, 0.0f, 10.0f);
-    ImGui::DragFloat("Splitling Exp x", &bomb.splitlingExpMul, 0.05f, 0.0f, 10.0f);
-    if (ImGui::Button("Spawn 5 Splitters Nearby")) QueueDebugSplitters(5);
+    ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.3f, 1), "スプリッター (GPU)");
+    ImGui::Text("現在の割合 %.2f   分裂 %u -> 分裂体 %u", m_SplitterRatio, m_SplitEventsSeen, m_SplitlingsSpawned);
+    ImGui::DragFloat("スプリッターの出現開始 (s)", &splitterStart, 5.0f, 0.0f, 1.0e9f);
+    ImGui::DragFloat("スプリッターの割合 (開始時)", &splitterRatioStart, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("スプリッターの割合 (増加後)", &splitterRatioEnd, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("スプリッターの増加終了 (s)", &splitterRampEnd, 5.0f, 0.0f, 3600.0f);
+    ImGui::DragFloat("スプリッター HP", &m_SplitterHp, 1.0f, 1.0f, 1000.0f);
+    ImGui::DragFloat("スプリッターの速度", &m_SplitterSpeed, 0.1f, 0.0f, 20.0f);
+    ImGui::DragFloat("スプリッターのスケール", &bomb.splitterScale, 0.01f, 0.2f, 3.0f);
+    ImGui::DragFloat("スプリッターのダメージ倍率", &bomb.splitterDamageMul, 0.05f, 0.0f, 10.0f);
+    ImGui::DragFloat("スプリッターの経験値倍率", &bomb.splitterExpMul, 0.05f, 0.0f, 20.0f);
+    ImGui::DragInt("分裂数##Split Count", &m_SplitCount, 1, 0, 8);
+    ImGui::DragFloat("分裂の広がり (m)##Split Spread (m)", &m_SplitSpread, 0.05f, 0.0f, 3.0f);
+    ImGui::DragFloat("分裂体 HP", &m_SplitlingHp, 0.5f, 1.0f, 500.0f);
+    ImGui::DragFloat("分裂体の速度倍率", &m_SplitlingSpeedMul, 0.05f, 0.1f, 5.0f);
+    ImGui::DragFloat("分裂体のスケール", &bomb.splitlingScale, 0.01f, 0.2f, 2.0f);
+    ImGui::DragFloat("分裂体のダメージ倍率", &bomb.splitlingDamageMul, 0.05f, 0.0f, 10.0f);
+    ImGui::DragFloat("分裂体の経験値倍率", &bomb.splitlingExpMul, 0.05f, 0.0f, 10.0f);
+    if (ImGui::Button("近くにスプリッターを 5 体出す")) QueueDebugSplitters(5);
     ImGui::Separator();
 
-    ImGui::TextColored(ImVec4(0.4f, 0.9f, 0.6f, 1), "Brute (GPU)");
-    ImGui::Text("ratio now %.2f", m_BruteRatio);
-    ImGui::DragFloat("Brute Start (s)", &bruteStart, 5.0f, 0.0f, 1.0e9f);
-    ImGui::DragFloat("Brute Ratio Start", &bruteRatioStart, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Brute Ratio End", &bruteRatioEnd, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Brute Ramp End (s)", &bruteRampEnd, 5.0f, 0.0f, 3600.0f);
-    ImGui::DragFloat("Brute HP", &m_BruteHp, 1.0f, 1.0f, 2000.0f);
-    ImGui::DragFloat("Brute Speed", &m_BruteSpeed, 0.1f, 0.0f, 20.0f);
-    ImGui::DragFloat("Brute Scale", &bomb.bruteScale, 0.01f, 0.2f, 3.0f);
-    ImGui::DragFloat("Brute Damage x", &bomb.bruteDamageMul, 0.05f, 0.0f, 10.0f);
-    ImGui::DragFloat("Brute Exp x", &bomb.bruteExpMul, 0.05f, 0.0f, 20.0f);
-    if (ImGui::Button("Spawn 5 Brutes Nearby")) QueueDebugBrutes(5);
+    ImGui::TextColored(ImVec4(0.4f, 0.9f, 0.6f, 1), "重装兵 (GPU)");
+    ImGui::Text("現在の割合 %.2f", m_BruteRatio);
+    ImGui::DragFloat("重装兵の出現開始 (s)", &bruteStart, 5.0f, 0.0f, 1.0e9f);
+    ImGui::DragFloat("重装兵の割合 (開始時)", &bruteRatioStart, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("重装兵の割合 (増加後)", &bruteRatioEnd, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("重装兵の増加終了 (s)", &bruteRampEnd, 5.0f, 0.0f, 3600.0f);
+    ImGui::DragFloat("重装兵 HP", &m_BruteHp, 1.0f, 1.0f, 2000.0f);
+    ImGui::DragFloat("重装兵の速度", &m_BruteSpeed, 0.1f, 0.0f, 20.0f);
+    ImGui::DragFloat("重装兵のスケール", &bomb.bruteScale, 0.01f, 0.2f, 3.0f);
+    ImGui::DragFloat("重装兵のダメージ倍率", &bomb.bruteDamageMul, 0.05f, 0.0f, 10.0f);
+    ImGui::DragFloat("重装兵の経験値倍率", &bomb.bruteExpMul, 0.05f, 0.0f, 20.0f);
+    if (ImGui::Button("近くに重装兵を 5 体出す")) QueueDebugBrutes(5);
     ImGui::Separator();
 
     DrawChargerShieldImGui(swarm);   // 突撃兵・盾兵・凍結（MobSpawnerKinds.cpp）
@@ -442,21 +445,21 @@ void MobSpawner::DrawImGui(SwarmSystem& swarm)
 
     // ---- 雑魚 AI（GPU の定数。次の固定ステップから効く）----
     auto& ai = swarm.GetAIParams();
-    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "Mob AI (GPU)");
-    ImGui::DragFloat("Player Push Out", &ai.playerPushOut, 0.5f, 0.0f, 40.0f);
-    ImGui::DragFloat("Separation Radius", &ai.separationRadius, 0.05f, 0.5f, 5.0f);
-    ImGui::DragFloat("Separation Power", &ai.separationPower, 0.1f, 0.0f, 20.0f);
-    ImGui::DragFloat("Avoid Power", &ai.avoidPower, 0.1f, 0.0f, 20.0f);
-    ImGui::DragFloat("Look Ahead", &ai.lookAhead, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Center Above Feet", &ai.centerAboveFeet, 0.01f, -1.0f, 3.0f);
-    ImGui::DragFloat("Enemy Radius", &ai.enemyRadius, 0.01f, 0.1f, 2.0f);
-    ImGui::DragFloat("Velocity Lag", &ai.velocityLag, 0.5f, 1.0f, 40.0f);
-    ImGui::DragFloat("Max Speed Mul", &ai.maxSpeedMul, 0.05f, 1.0f, 4.0f);
-    ImGui::DragFloat("Turn Speed", &ai.turnSpeed, 0.5f, 1.0f, 40.0f);
+    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "雑魚 AI (GPU)");
+    ImGui::DragFloat("プレイヤーからの押し出し##Player Push Out", &ai.playerPushOut, 0.5f, 0.0f, 40.0f);
+    ImGui::DragFloat("分離の半径##Separation Radius", &ai.separationRadius, 0.05f, 0.5f, 5.0f);
+    ImGui::DragFloat("分離の強さ##Separation Power", &ai.separationPower, 0.1f, 0.0f, 20.0f);
+    ImGui::DragFloat("回避の強さ##Avoid Power", &ai.avoidPower, 0.1f, 0.0f, 20.0f);
+    ImGui::DragFloat("先読み##Look Ahead", &ai.lookAhead, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("足元から中心までの高さ##Center Above Feet", &ai.centerAboveFeet, 0.01f, -1.0f, 3.0f);
+    ImGui::DragFloat("敵の半径##Enemy Radius", &ai.enemyRadius, 0.01f, 0.1f, 2.0f);
+    ImGui::DragFloat("速度の追従##Velocity Lag", &ai.velocityLag, 0.5f, 1.0f, 40.0f);
+    ImGui::DragFloat("最大速度の倍率##Max Speed Mul", &ai.maxSpeedMul, 0.05f, 1.0f, 4.0f);
+    ImGui::DragFloat("旋回速度##Turn Speed", &ai.turnSpeed, 0.5f, 1.0f, 40.0f);
 
-    ImGui::DragFloat("Attack Interval", &ai.attackInterval, 0.05f, 0.1f, 5.0f);
-    ImGui::DragFloat("Hit Stun (s)", &ai.hitStun, 0.005f, 0.0f, 0.5f);
-    ImGui::DragFloat("Hit Flash Gain", &ai.hitFlash, 0.1f, 1.0f, 10.0f);
+    ImGui::DragFloat("攻撃間隔##Attack Interval", &ai.attackInterval, 0.05f, 0.1f, 5.0f);
+    ImGui::DragFloat("被弾時のひるみ (s)##Hit Stun (s)", &ai.hitStun, 0.005f, 0.0f, 0.5f);
+    ImGui::DragFloat("被弾時の光の強さ##Hit Flash Gain", &ai.hitFlash, 0.1f, 1.0f, 10.0f);
 }
 
 // 種類毎の今の HP と速さ（トレーニングの「群れを出す」。普段の湧きと同じ値）

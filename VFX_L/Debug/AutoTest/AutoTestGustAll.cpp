@@ -15,6 +15,7 @@
 // 行：`gustall cast <場面> ...` / `gustall wind ...` / `gustall result <場面> ...` / `gustall cape ...` / `gustall look <名>`
 // ============================================================
 #include "Debug/AutoTest/AutoTestCommon.h"
+#include "Swarm/SwarmWindSources.h"
 #include "VFX_Editor/VFXEffect.h"
 #include "VFX_Editor/VFXParticleEntry.h"
 #include "ECS/System/WeaponSystem.h"
@@ -341,7 +342,7 @@ void AutoTestGustAll::Run()
     {
         m_WindCheckAt = 1e9f;   // 場面ごとに 1 回
         std::string s;
-        for (const auto& w : m_Swarm.GetLocalWind().sources)
+        for (const auto& w : m_Swarm.Wind().Local().sources)
         {
             if (w.radius <= 0.0f) continue;
             char one[128];

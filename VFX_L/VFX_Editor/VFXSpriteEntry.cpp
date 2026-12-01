@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // VFXSpriteEntry.cpp
 // ============================================================
 #include "VFX_Editor/VFXSpriteEntry.h"
@@ -113,17 +113,17 @@ void VFXSpriteEntry::Submit(VFXSpriteRenderer& renderer, const Vector3& worldOff
 // ============================================================
 void VFXSpriteEntry::OnImGui()
 {
-    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "Sprite Sheet");
-    const bool changed = VFXFileList::Combo("Sheet", kSheetDir, { ".png" }, sheetPath);
+    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "スプライトシート");
+    const bool changed = VFXFileList::Combo("シート", kSheetDir, { ".png" }, sheetPath);
 
     const auto* s = GetSheet();
     if (!sheetPath.empty() && !s)
-        ImGui::TextColored(ImVec4(1, 0.4f, 0.4f, 1), "load failed");
+        ImGui::TextColored(ImVec4(1, 0.4f, 0.4f, 1), "読み込み失敗");
     if (s)
     {
-        ImGui::TextDisabled("%d frames, %.0f fps, %s, cell %dx%d",
+        ImGui::TextDisabled("%d コマ, %.0f fps, %s, セル %dx%d",
             s->frameCount, 1.0f / (std::max)(s->frameTime, 0.001f),
-            s->loop ? "loop" : "once", s->cellW, s->cellH);
+            s->loop ? "ループ" : "1 回", s->cellW, s->cellH);
 
         // 今のコマ（止まっている時は 0 コマ目）
         int frame = isPlaying ? CurrentFrame() : 0;
@@ -133,36 +133,36 @@ void VFXSpriteEntry::OnImGui()
             ImVec2(uv.x, uv.y), ImVec2(uv.x + uv.z, uv.y + uv.w),
             ImVec4(1, 1, 1, 1), ImVec4(0.4f, 0.4f, 0.4f, 1));
         ImGui::SameLine();
-        ImGui::TextDisabled("frame %d", frame);
+        ImGui::TextDisabled("コマ %d", frame);
 
         // 選び直した時は 1 回分の長さに合わせる（繰り返す物はそのまま）
         if (changed && !IsLooping())
             duration = s->frameTime * s->frameCount / (std::max)(speed, 0.01f);
-        if (ImGui::Button("Fit Duration"))
+        if (ImGui::Button("持続時間を合わせる"))
             duration = IsLooping() ? -1.0f : FrameTime() * s->frameCount;
         ImGui::SameLine();
-        ImGui::TextDisabled(IsLooping() ? "(loop: -1 = until the effect stops)" : "(one play)");
+        ImGui::TextDisabled(IsLooping() ? "（ループ: -1 = エフェクトが止まるまで）" : "（1 回再生）");
     }
     ImGui::Separator();
 
-    ImGui::DragFloat3("Offset", &offset.x, 0.05f);
-    ImGui::DragFloat("Size (m)", &size, 0.05f, 0.05f, 50.0f);
-    ImGui::TextDisabled("height of one frame; width follows the cell aspect");
-    const char* facingNames[] = { "Billboard (face camera)", "Upright (turn around Y)", "Ground (flat)" };
-    ImGui::Combo("Facing", &facing, facingNames, IM_ARRAYSIZE(facingNames));
-    ImGui::DragFloat("Rotation (deg)", &rotationDeg, 1.0f, -360.0f, 360.0f);
-    const char* anchorNames[] = { "Sheet pivot", "Center", "Bottom" };
-    ImGui::Combo("Anchor", &anchor, anchorNames, IM_ARRAYSIZE(anchorNames));
+    ImGui::DragFloat3("オフセット", &offset.x, 0.05f);
+    ImGui::DragFloat("サイズ (m)", &size, 0.05f, 0.05f, 50.0f);
+    ImGui::TextDisabled("1 コマの高さ。幅はセルの縦横比に合わせる");
+    const char* facingNames[] = { "ビルボード（カメラを向く）", "直立（Y 軸だけ回る）", "地面（水平）" };
+    ImGui::Combo("向き", &facing, facingNames, IM_ARRAYSIZE(facingNames));
+    ImGui::DragFloat("回転 (deg)", &rotationDeg, 1.0f, -360.0f, 360.0f);
+    const char* anchorNames[] = { "シートの基準点", "中央", "下端" };
+    ImGui::Combo("基準点", &anchor, anchorNames, IM_ARRAYSIZE(anchorNames));
     ImGui::Separator();
 
-    ImGui::ColorEdit4("Color", &color.x);
-    const char* blendNames[] = { "Alpha", "Additive (glow)" };
-    ImGui::Combo("Blend", &blend, blendNames, IM_ARRAYSIZE(blendNames));
-    ImGui::DragFloat("Speed", &speed, 0.01f, 0.05f, 10.0f);
-    const char* loopNames[] = { "From sheet", "Once", "Loop" };
-    ImGui::Combo("Loop", &loopMode, loopNames, IM_ARRAYSIZE(loopNames));
-    ImGui::Checkbox("Always on top (no depth test)", &onTop);
-    ImGui::TextDisabled("for effects on the player that the body would hide (CPU only)");
+    ImGui::ColorEdit4("色", &color.x);
+    const char* blendNames[] = { "アルファ", "加算（発光）" };
+    ImGui::Combo("ブレンド", &blend, blendNames, IM_ARRAYSIZE(blendNames));
+    ImGui::DragFloat("再生速度", &speed, 0.01f, 0.05f, 10.0f);
+    const char* loopNames[] = { "シートに従う", "1 回", "ループ" };
+    ImGui::Combo("ループ", &loopMode, loopNames, IM_ARRAYSIZE(loopNames));
+    ImGui::Checkbox("常に手前に表示（深度テストなし）", &onTop);
+    ImGui::TextDisabled("プレイヤーの体に隠れてしまうエフェクト用（CPU のみ）");
 }
 
 // ============================================================

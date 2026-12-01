@@ -21,7 +21,7 @@
 #include "ECS/Registry.h"
 #include "ECS/Entity.h"
 #include "ECS/System/ShieldBubble.h"
-#include "VFX_Editor/VFXId.h"
+#include "VFX_Editor/VFXIdFwd.h"
 #include <SimpleMath.h>
 #include <cstdint>
 #include <functional>

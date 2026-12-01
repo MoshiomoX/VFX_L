@@ -1,8 +1,9 @@
-// ============================================================
+﻿// ============================================================
 // ProjectileEditorScene.cpp
 // 投射物の飛び方の編集シーン
 // ============================================================
 #include "Scene/ProjectileEditorScene.h"
+#include "VFX_Editor/VFXId.h"
 #include "Core/Application.h"
 #include "Manager/ResourceManager.h"
 #include "ResourcePaths.h"
@@ -491,7 +492,7 @@ void ProjectileEditorScene::DrawGizmos()
     Gizmo::Options opt;
     opt.snap = m_GizmoSnap;
 
-    opt.label = "Muzzle";
+    opt.label = "発射口";
     Gizmo::Translate("proj_editor_muzzle", m_Muzzle, opt);
 
     // ---- 範囲の頁：目印を掴んで、出す場所を決める ----
@@ -499,7 +500,7 @@ void ProjectileEditorScene::DrawGizmos()
     {
         if (m_AreaPlace == 2)
         {
-            opt.label = "Area";
+            opt.label = "範囲攻撃";
             Gizmo::Translate("proj_editor_area_marker", m_AreaMarker, opt);
         }
         return;
@@ -546,27 +547,27 @@ void ProjectileEditorScene::DrawGizmos()
 // ============================================================
 void ProjectileEditorScene::DrawUI()
 {
-    ImGui::Begin("Projectile Editor");
+    ImGui::Begin("弾エディタ###Projectile Editor");
 
     // 開いている頁だけが自動で撃つ（m_Tab）
     const int prevTab = m_Tab;
     if (ImGui::BeginTabBar("##editor_tabs"))
     {
-        if (ImGui::BeginTabItem("Projectile (1)", nullptr,
+        if (ImGui::BeginTabItem("弾 (1)", nullptr,
             (m_TabRequest == 0) ? ImGuiTabItemFlags_SetSelected : ImGuiTabItemFlags_None))
         {
             m_Tab = 0;
             DrawProjectileTab();
             ImGui::EndTabItem();
         }
-        if (ImGui::BeginTabItem("Area: explosion / circle (2)", nullptr,
+        if (ImGui::BeginTabItem("範囲攻撃: 爆発 / 円 (2)", nullptr,
             (m_TabRequest == 1) ? ImGuiTabItemFlags_SetSelected : ImGuiTabItemFlags_None))
         {
             m_Tab = 1;
             DrawAreaTab();
             ImGui::EndTabItem();
         }
-        if (ImGui::BeginTabItem("Item Shapes (3)", nullptr,
+        if (ImGui::BeginTabItem("アイテム形状 (3)", nullptr,
             (m_TabRequest == 2) ? ImGuiTabItemFlags_SetSelected : ImGuiTabItemFlags_None))
         {
             m_Tab = 2;
@@ -595,13 +596,13 @@ void ProjectileEditorScene::DrawUI()
 void ProjectileEditorScene::DrawProjectileTab()
 {
     // ---------- プロファイル一覧 ----------
-    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "Profiles");
+    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "プロファイル");
     if (ImGui::BeginListBox("##profiles", ImVec2(-1, 110)))
     {
         for (int i = 0; i < ProjectileProfileDB::Count(); ++i)
         {
             const auto& pr = ProjectileProfileDB::At(i);
-            std::string label = pr.name + (i == 0 ? "  (built-in)" : "");
+            std::string label = pr.name + (i == 0 ? "  (組み込み)" : "");
             if (i == m_Selected && m_Dirty) label += " *";
             if (ImGui::Selectable(label.c_str(), i == m_Selected))
                 SelectProfile(i);
@@ -609,7 +610,7 @@ void ProjectileEditorScene::DrawProjectileTab()
         ImGui::EndListBox();
     }
 
-    if (ImGui::Button("New"))
+    if (ImGui::Button("新規"))
     {
         ProjectileProfile np;
         np.mode = Swarm::MotionMode::CurveOnce;
@@ -618,7 +619,7 @@ void ProjectileEditorScene::DrawProjectileTab()
         if (idx >= 0) { PushMotions(); SelectProfile(idx); m_Dirty = true; }
     }
     ImGui::SameLine();
-    if (ImGui::Button("Duplicate") && m_Selected >= 0)
+    if (ImGui::Button("複製") && m_Selected >= 0)
     {
         ProjectileProfile np = ProjectileProfileDB::At(m_Selected);
         np.name += "_copy";
@@ -626,7 +627,7 @@ void ProjectileEditorScene::DrawProjectileTab()
         if (idx >= 0) { PushMotions(); SelectProfile(idx); m_Dirty = true; }
     }
     ImGui::SameLine();
-    if (ImGui::Button("Reload All"))
+    if (ImGui::Button("全て再読み込み"))
     {
         ProjectileProfileDB::LoadAll();
         PushMotions();
@@ -640,25 +641,25 @@ void ProjectileEditorScene::DrawProjectileTab()
     bool changed = false;
 
     if (builtin)
-        ImGui::TextDisabled("built-in straight shot: not editable. Press New.");
+        ImGui::TextDisabled("組み込みの直進弾: 編集できない。「新規」を押す。");
 
     ImGui::BeginDisabled(builtin);
 
-    if (ImGui::InputText("Name", m_NameBuf, sizeof(m_NameBuf)))
+    if (ImGui::InputText("名前", m_NameBuf, sizeof(m_NameBuf)))
     {
         p.name = m_NameBuf;
         m_Dirty = true;
     }
 
     const char* modeNames[] = {
-        "Straight (no curve)",
-        "Curve, lock once (target dies -> fly straight)",
-        "Full tracking (target dies -> find another)",
-        "Drop from the sky (meteor: lands where the target stood)",
-        "Lob (thrown in an arc onto where the target stood, no hits on the way)",
-        "Orbit (circles the player: c1 = rad/s, radius, height)" };
+        "直進 (曲がらない)",
+        "曲線・一度だけロック (ターゲットが死ぬ -> 直進)",
+        "完全追尾 (ターゲットが死ぬ -> 別のを探す)",
+        "空から落下 (メテオ: ターゲットがいた場所に落ちる)",
+        "山なり (ターゲットがいた場所へ弧を描いて投げる、途中では当たらない)",
+        "周回 (プレイヤーの周りを回る: c1 = rad/s, 半径, 高さ)" };
     int mode = (int)p.mode;
-    if (ImGui::Combo("Mode", &mode, modeNames, 6))
+    if (ImGui::Combo("モード", &mode, modeNames, 6))
     {
         const Swarm::MotionMode prev = p.mode;
         p.mode = (Swarm::MotionMode)mode;
@@ -677,46 +678,46 @@ void ProjectileEditorScene::DrawProjectileTab()
 
     if (p.mode == Swarm::MotionMode::Drop)
     {
-        ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "Falls from the sky onto the target's position at fire time");
-        changed |= ImGui::DragFloat("Drop Height (m)", &p.c1.x, 0.1f, 1.0f, 60.0f);
-        changed |= ImGui::DragFloat("Back Offset (m)", &p.c1.y, 0.1f, 0.0f, 60.0f);
+        ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "発射時のターゲット位置に空から落ちる");
+        changed |= ImGui::DragFloat("落下の高さ (m)", &p.c1.x, 0.1f, 1.0f, 60.0f);
+        changed |= ImGui::DragFloat("後方オフセット (m)", &p.c1.y, 0.1f, 0.0f, 60.0f);
         const float fall = std::sqrt(p.c1.x * p.c1.x + p.c1.y * p.c1.y);
-        ImGui::TextDisabled("%.0f deg from the ground, about %.2f s to land at Speed",
+        ImGui::TextDisabled("地面から %.0f deg、「速度」で着地まで約 %.2f s",
             DirectX::XMConvertToDegrees(std::atan2(p.c1.x, p.c1.y)), fall / (std::max)(p.speed, 0.01f));
     }
     else if (p.mode != Swarm::MotionMode::Straight)
     {
-        ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "Curve (x = along, y = side, z = up; side/up are x distance)");
-        changed |= ImGui::DragFloat3("Control 1", &p.c1.x, 0.01f, -2.0f, 2.0f);
-        changed |= ImGui::DragFloat3("Control 2", &p.c2.x, 0.01f, -2.0f, 2.0f);
+        ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "曲線 (x = 進行方向, y = 横, z = 上; 横 / 上は距離に対する倍率)");
+        changed |= ImGui::DragFloat3("制御点 1", &p.c1.x, 0.01f, -2.0f, 2.0f);
+        changed |= ImGui::DragFloat3("制御点 2", &p.c2.x, 0.01f, -2.0f, 2.0f);
 
-        const char* mirrorNames[] = { "Fixed side", "Alternate left/right", "Random left/right", "Random direction (360)" };
+        const char* mirrorNames[] = { "片側固定", "左右交互", "左右ランダム", "ランダム方向 (360)" };
         int mirror = (int)p.mirror;
-        if (ImGui::Combo("Mirror", &mirror, mirrorNames, 4))
+        if (ImGui::Combo("左右反転", &mirror, mirrorNames, 4))
         {
             p.mirror = (ProjectileProfile::Mirror)mirror;
             changed = true;
         }
 
-        if (ImGui::Button("Preset: Side Arc")) { p.c1 = { 0.30f, 0.35f, 0.0f }; p.c2 = { 0.70f, 0.35f, 0.0f }; changed = true; }
+        if (ImGui::Button("プリセット: 横カーブ")) { p.c1 = { 0.30f, 0.35f, 0.0f }; p.c2 = { 0.70f, 0.35f, 0.0f }; changed = true; }
         ImGui::SameLine();
-        if (ImGui::Button("Lob")) { p.c1 = { 0.25f, 0.0f, 0.45f }; p.c2 = { 0.75f, 0.0f, 0.45f }; changed = true; }
+        if (ImGui::Button("山なり")) { p.c1 = { 0.25f, 0.0f, 0.45f }; p.c2 = { 0.75f, 0.0f, 0.45f }; changed = true; }
         ImGui::SameLine();
-        if (ImGui::Button("S-Curve")) { p.c1 = { 0.30f, 0.45f, 0.0f }; p.c2 = { 0.70f, -0.45f, 0.0f }; changed = true; }
+        if (ImGui::Button("S 字")) { p.c1 = { 0.30f, 0.45f, 0.0f }; p.c2 = { 0.70f, -0.45f, 0.0f }; changed = true; }
         ImGui::SameLine();
-        if (ImGui::Button("Line")) { p.c1 = { 0.33f, 0.0f, 0.0f }; p.c2 = { 0.66f, 0.0f, 0.0f }; changed = true; }
+        if (ImGui::Button("直線")) { p.c1 = { 0.33f, 0.0f, 0.0f }; p.c2 = { 0.66f, 0.0f, 0.0f }; changed = true; }
     }
 
     if (p.mode == Swarm::MotionMode::Track)
-        changed |= ImGui::DragFloat("Retarget Radius (0 = unlimited)", &p.retargetRadius, 0.5f, 0.0f, 200.0f);
+        changed |= ImGui::DragFloat("再ターゲット半径 (0 = 無制限)", &p.retargetRadius, 0.5f, 0.0f, 200.0f);
 
     // ---------- 命中した場所に出す範囲（爆発など）----------
     {
-        ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "On hit");
+        ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "命中時");
         const int cur = AreaProfileDB::IndexOf(p.hitArea);
-        if (ImGui::BeginCombo("Hit Area", cur > 0 ? AreaProfileDB::At(cur).name.c_str() : "(none)"))
+        if (ImGui::BeginCombo("命中時の範囲攻撃", cur > 0 ? AreaProfileDB::At(cur).name.c_str() : "（なし）"))
         {
-            if (ImGui::Selectable("(none)", cur == 0)) { p.hitArea.clear(); changed = true; }
+            if (ImGui::Selectable("（なし）", cur == 0)) { p.hitArea.clear(); changed = true; }
             for (int i = 1; i < AreaProfileDB::Count(); ++i)
                 if (ImGui::Selectable(AreaProfileDB::At(i).name.c_str(), i == cur))
                 {
@@ -727,39 +728,39 @@ void ProjectileEditorScene::DrawProjectileTab()
         }
         if (cur > 0)
         {
-            changed |= ImGui::Checkbox("Also when it expires / hits a wall", &p.hitAreaOnExpire);
+            changed |= ImGui::Checkbox("寿命切れ / 壁に当たった時も出す", &p.hitAreaOnExpire);
             const AreaProfile& ha = AreaProfileDB::At(cur);
             if (AreaProfileDB::FindVFXId(ha.vfxFile) == VFXId::None)
                 ImGui::TextColored(ImVec4(1, 0.6f, 0.3f, 1),
-                    "damage works, but no visuals: '%s' is not in VFXDatabase.\n"
-                    "Hit areas are born on the GPU, which can only emit registered VFX.",
-                    ha.vfxFile.empty() ? "(no vfx)" : ha.vfxFile.c_str());
+                    "ダメージは出るが見た目が出ない: '%s' が VFXDatabase に未登録。\n"
+                    "命中時の範囲攻撃は GPU で生まれるので、登録済みの VFX しか出せない。",
+                    ha.vfxFile.empty() ? "（VFX なし）" : ha.vfxFile.c_str());
         }
     }
 
     // ---- 弾の性能（ゲーム本体の基礎値。機能ルーンはこの上に掛かる）----
-    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "Projectile (base values used in game)");
-    changed |= ImGui::DragFloat("Speed", &p.speed, 0.1f, 0.5f, 100.0f);
-    changed |= ImGui::DragFloat("Lifetime", &p.lifetime, 0.05f, 0.1f, 30.0f);
-    changed |= ImGui::DragFloat("Radius", &p.radius, 0.01f, 0.05f, 3.0f);
-    changed |= ImGui::DragFloat("Damage", &p.damage, 0.5f, 0.0f, 1000.0f);
+    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "弾 (ゲームで使う基礎値)");
+    changed |= ImGui::DragFloat("速度", &p.speed, 0.1f, 0.5f, 100.0f);
+    changed |= ImGui::DragFloat("寿命", &p.lifetime, 0.05f, 0.1f, 30.0f);
+    changed |= ImGui::DragFloat("半径", &p.radius, 0.01f, 0.05f, 3.0f);
+    changed |= ImGui::DragFloat("ダメージ", &p.damage, 0.5f, 0.0f, 1000.0f);
     // 当たった敵を凍らせる秒数（0 = 凍らせない）
-    changed |= ImGui::DragFloat("Freeze (s)", &p.freezeTime, 0.05f, 0.0f, 10.0f);
+    changed |= ImGui::DragFloat("凍結 (s)", &p.freezeTime, 0.05f, 0.0f, 10.0f);
     // 生成後に止まる秒数と、止まった後の加速
-    changed |= ImGui::DragFloat("Hold (s)", &p.holdTime, 0.02f, 0.0f, 5.0f);
-    { static const char* kElem[] = { "none", "fire", "ice", "lightning", "arcane", "earth", "poison", "wind", "light" }; changed |= ImGui::Combo("Element (damage number colour)", &p.element, kElem, 9); }
-    changed |= ImGui::Checkbox("Ease In (start slow, arrive at 2x speed)", &p.easeIn);
+    changed |= ImGui::DragFloat("停止 (s)", &p.holdTime, 0.02f, 0.0f, 5.0f);
+    { static const char* kElem[] = { "なし", "炎", "氷", "雷", "秘術", "土", "毒", "風", "光" }; changed |= ImGui::Combo("属性 (ダメージ数字の色)", &p.element, kElem, 9); }
+    changed |= ImGui::Checkbox("イーズイン (遅く出て 2x 速度で着く)", &p.easeIn);
     // 貫通：最初の命中の後に貫く敵の数。1 体毎に威力 x0.8
-    changed |= ImGui::SliderInt("Pierce (extra enemies)", &p.pierce, 0, 15);
+    changed |= ImGui::SliderInt("貫通 (追加で貫く敵の数)", &p.pierce, 0, 15);
 
     // ---- 見た目 ----
-    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "Visual");
+    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "見た目");
     {
         // VFX json を VFXDatabase の登録一覧から選ぶ（GPU の弾は登録済みの物しか出せない）
-        const char* cur = p.vfxFile.empty() ? "(none)" : p.vfxFile.c_str();
-        if (ImGui::BeginCombo("VFX", cur))
+        const char* cur = p.vfxFile.empty() ? "（なし）" : p.vfxFile.c_str();
+        if (ImGui::BeginCombo("エフェクト", cur))
         {
-            if (ImGui::Selectable("(none)", p.vfxFile.empty())) { p.vfxFile.clear(); changed = true; }
+            if (ImGui::Selectable("（なし）", p.vfxFile.empty())) { p.vfxFile.clear(); changed = true; }
             for (int i = 0; i < VFXDatabase::Count(); ++i)
             {
                 if (!VFXDatabase::IsGpu(VFXDatabase::At(i))) continue;   // CPU だけの物（プレイヤーの動きなど）は弾に付けられない
@@ -771,9 +772,9 @@ void ProjectileEditorScene::DrawProjectileTab()
             ImGui::EndCombo();
         }
         if (!p.vfxFile.empty() && p.ResolveVFX() == VFXId::None)
-            ImGui::TextColored(ImVec4(1, 0.6f, 0.3f, 1), "'%s' is not in VFXDatabase (no visuals on GPU)", p.vfxFile.c_str());
-        changed |= ImGui::DragFloat("Visual Size", &p.visualSize, 0.01f, 0.05f, 5.0f);
-        changed |= ImGui::DragFloat("Visual Stretch", &p.visualStretch, 0.01f, 0.0f, 5.0f);
+            ImGui::TextColored(ImVec4(1, 0.6f, 0.3f, 1), "'%s' は VFXDatabase に未登録 (GPU では見た目が出ない)", p.vfxFile.c_str());
+        changed |= ImGui::DragFloat("見た目のサイズ", &p.visualSize, 0.01f, 0.05f, 5.0f);
+        changed |= ImGui::DragFloat("見た目の伸び", &p.visualStretch, 0.01f, 0.0f, 5.0f);
     }
 
     if (changed)
@@ -782,7 +783,7 @@ void ProjectileEditorScene::DrawProjectileTab()
         PushMotions();
     }
 
-    if (ImGui::Button("Save"))
+    if (ImGui::Button("保存"))
     {
         if (ProjectileProfileDB::Save(m_Selected)) m_Dirty = false;
     }
@@ -793,24 +794,24 @@ void ProjectileEditorScene::DrawProjectileTab()
     ImGui::Separator();
 
     // ---------- 試射 ----------
-    if (ImGui::CollapsingHeader("Firing", ImGuiTreeNodeFlags_DefaultOpen))
+    if (ImGui::CollapsingHeader("試射", ImGuiTreeNodeFlags_DefaultOpen))
     {
-        ImGui::Checkbox("Auto Fire", &m_AutoFire);
+        ImGui::Checkbox("自動発射", &m_AutoFire);
         ImGui::SameLine();
-        if (ImGui::Button("Fire Once")) { m_VolleyLeft = (std::max)(1, m_Volley); m_VolleyTimer = 0.0f; m_NextVolleyRandom = m_RandomEachShot; }
+        if (ImGui::Button("1 回発射")) { m_VolleyLeft = (std::max)(1, m_Volley); m_VolleyTimer = 0.0f; m_NextVolleyRandom = m_RandomEachShot; }
 
         // ---- 乱数曲線 ----
-        if (ImGui::Button("Fire Random Curve (R)")) { m_VolleyLeft = (std::max)(1, m_Volley); m_VolleyTimer = 0.0f; m_NextVolleyRandom = true; }
+        if (ImGui::Button("ランダムな曲線で発射 (R)")) { m_VolleyLeft = (std::max)(1, m_Volley); m_VolleyTimer = 0.0f; m_NextVolleyRandom = true; }
         ImGui::SameLine();
-        ImGui::Checkbox("Random every shot", &m_RandomEachShot);
-        ImGui::DragFloat("Random Side (+/-)", &m_RandSide, 0.01f, 0.0f, 2.0f);
-        ImGui::DragFloat("Random Up (0..)", &m_RandUp, 0.01f, 0.0f, 2.0f);
-        ImGui::TextDisabled("pink line = last random curve. the profile itself is not changed");
-        ImGui::DragFloat("Interval", &m_FireInterval, 0.01f, 0.05f, 5.0f);
-        ImGui::SliderInt("Shots per Volley", &m_Volley, 1, 8);
-        ImGui::DragFloat("Volley Delay", &m_VolleyDelay, 0.005f, 0.0f, 1.0f);
-        if (ImGui::DragFloat3("Muzzle", &m_Muzzle.x, 0.1f)) {}
-        ImGui::Checkbox("Show Projectile Spheres", &m_ShowDebugSpheres);
+        ImGui::Checkbox("毎発ランダム", &m_RandomEachShot);
+        ImGui::DragFloat("ランダム: 横 (+/-)", &m_RandSide, 0.01f, 0.0f, 2.0f);
+        ImGui::DragFloat("ランダム: 上 (0..)", &m_RandUp, 0.01f, 0.0f, 2.0f);
+        ImGui::TextDisabled("ピンクの線 = 直前のランダム曲線。プロファイル自体は変わらない");
+        ImGui::DragFloat("間隔", &m_FireInterval, 0.01f, 0.05f, 5.0f);
+        ImGui::SliderInt("一斉射撃の弾数", &m_Volley, 1, 8);
+        ImGui::DragFloat("一斉射撃の遅延", &m_VolleyDelay, 0.005f, 0.0f, 1.0f);
+        if (ImGui::DragFloat3("発射口", &m_Muzzle.x, 0.1f)) {}
+        ImGui::Checkbox("弾の球を表示", &m_ShowDebugSpheres);
     }
 }
 
@@ -873,7 +874,7 @@ void ProjectileEditorScene::CastArea()
 void ProjectileEditorScene::DrawAreaTab()
 {
     // ---------- 一覧 ----------
-    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "Area Profiles");
+    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "範囲攻撃のプロファイル");
     if (ImGui::BeginListBox("##areas", ImVec2(-1, 110)))
     {
         for (int i = 1; i < AreaProfileDB::Count(); ++i)
@@ -886,7 +887,7 @@ void ProjectileEditorScene::DrawAreaTab()
         ImGui::EndListBox();
     }
 
-    if (ImGui::Button("New Explosion"))
+    if (ImGui::Button("新規: 爆発"))
     {
         AreaProfile np;
         np.kind = AreaProfile::Kind::OneShot;
@@ -895,7 +896,7 @@ void ProjectileEditorScene::DrawAreaTab()
         if (idx >= 0) { PushMotions(); SelectArea(idx); m_AreaDirty = true; }
     }
     ImGui::SameLine();
-    if (ImGui::Button("New Circle"))
+    if (ImGui::Button("新規: 円"))
     {
         AreaProfile np;
         np.kind = AreaProfile::Kind::Lasting;
@@ -910,7 +911,7 @@ void ProjectileEditorScene::DrawAreaTab()
         if (idx >= 0) { PushMotions(); SelectArea(idx); m_AreaDirty = true; }
     }
     ImGui::SameLine();
-    if (ImGui::Button("Duplicate##area") && m_AreaSelected > 0)
+    if (ImGui::Button("複製##area") && m_AreaSelected > 0)
     {
         AreaProfile np = AreaProfileDB::At(m_AreaSelected);
         np.name += "_copy";
@@ -918,7 +919,7 @@ void ProjectileEditorScene::DrawAreaTab()
         if (idx >= 0) { PushMotions(); SelectArea(idx); m_AreaDirty = true; }
     }
     ImGui::SameLine();
-    if (ImGui::Button("Reload All##area"))
+    if (ImGui::Button("全て再読み込み##area"))
     {
         AreaProfileDB::LoadAll();
         m_AreaVFX.ClearTemplates();   // VFX の json を編集し直した時もこれで読み直す
@@ -930,7 +931,7 @@ void ProjectileEditorScene::DrawAreaTab()
 
     if (m_AreaSelected <= 0)
     {
-        ImGui::TextDisabled("no area profile yet. Press New Explosion / New Circle.");
+        ImGui::TextDisabled("範囲攻撃のプロファイルがまだない。「新規: 爆発」/「新規: 円」を押す。");
         return;
     }
 
@@ -938,90 +939,90 @@ void ProjectileEditorScene::DrawAreaTab()
     AreaProfile& p = AreaProfileDB::At(m_AreaSelected);
     bool changed = false;
 
-    if (ImGui::InputText("Name##area", m_AreaNameBuf, sizeof(m_AreaNameBuf)))
+    if (ImGui::InputText("名前##area", m_AreaNameBuf, sizeof(m_AreaNameBuf)))
     {
         p.name = m_AreaNameBuf;
         m_AreaDirty = true;
         PushMotions();   // 投射物の hitArea は名前で引くので、表を作り直す
     }
 
-    const char* kindNames[] = { "One shot (explosion)", "Lasting (circle / burning ground)", "Beam (capsule from the player)",
-        "Roam (moving, the Twister)", "Detonate (blows up every shot in the air)", "Blades (swords spinning round the player)", "Bats (bite, then fly back and heal)" };
+    const char* kindNames[] = { "単発 (爆発)", "持続 (円 / 燃える地面)", "ビーム (プレイヤーから伸びるカプセル)",
+        "移動 (動き回る、竜巻)", "起爆 (空中の弾を全部爆発させる)", "剣 (プレイヤーの周りを回る剣)", "コウモリ (噛んで戻り、回復する)" };
     int kind = (int)p.kind;
-    if (ImGui::Combo("Kind", &kind, kindNames, 7))
+    if (ImGui::Combo("種類", &kind, kindNames, 7))
     {
         p.kind = (AreaProfile::Kind)kind;
         changed = true;
     }
 
-    changed |= ImGui::DragFloat("Radius##area", &p.radius, 0.05f, 0.2f, 60.0f);
-    changed |= ImGui::DragFloat("Half Height", &p.halfHeight, 0.05f, 0.1f, 30.0f);
+    changed |= ImGui::DragFloat("半径##area", &p.radius, 0.05f, 0.2f, 60.0f);
+    changed |= ImGui::DragFloat("高さの半分", &p.halfHeight, 0.05f, 0.1f, 30.0f);
     if (p.kind == AreaProfile::Kind::OneShot)
     {
-        changed |= ImGui::DragFloat("Damage##area", &p.damage, 0.5f, 0.0f, 100000.0f);
-        changed |= ImGui::DragFloat("Linger (sec, visuals only)", &p.duration, 0.01f, 0.05f, 10.0f);
+        changed |= ImGui::DragFloat("ダメージ##area", &p.damage, 0.5f, 0.0f, 100000.0f);
+        changed |= ImGui::DragFloat("残る時間 (sec, 見た目だけ)", &p.duration, 0.01f, 0.05f, 10.0f);
     }
     else
     {
-        changed |= ImGui::DragFloat("Damage per Tick", &p.damage, 0.5f, 0.0f, 100000.0f);
-        changed |= ImGui::DragFloat("Duration (sec)", &p.duration, 0.05f, 0.1f, 120.0f);
-        changed |= ImGui::DragFloat("Tick Interval", &p.tickInterval, 0.01f, 0.02f, 10.0f);
+        changed |= ImGui::DragFloat("1 tick のダメージ", &p.damage, 0.5f, 0.0f, 100000.0f);
+        changed |= ImGui::DragFloat("持続時間 (sec)", &p.duration, 0.05f, 0.1f, 120.0f);
+        changed |= ImGui::DragFloat("tick 間隔", &p.tickInterval, 0.01f, 0.02f, 10.0f);
         const float ticks = std::floor(p.duration / (std::max)(p.tickInterval, 0.02f)) + 1.0f;
-        ImGui::TextDisabled("about %.0f ticks, %.0f damage in total, %.1f dps",
+        ImGui::TextDisabled("約 %.0f tick、合計 %.0f ダメージ、%.1f dps",
             ticks, ticks * p.damage, p.damage / (std::max)(p.tickInterval, 0.02f));
     }
     if (p.kind == AreaProfile::Kind::Bats)
     {
-        changed |= ImGui::SliderInt("Bat Count", &p.batCount, 1, 12);
-        changed |= ImGui::DragFloat("Bat Speed (m/s)", &p.batSpeed, 0.1f, 1.0f, 40.0f);
-        changed |= ImGui::DragFloat("Heal (share of bite)", &p.batHeal, 0.01f, 0.0f, 2.0f);
-        ImGui::TextDisabled("battle only: the test cast here is a still circle");
+        changed |= ImGui::SliderInt("コウモリの数", &p.batCount, 1, 12);
+        changed |= ImGui::DragFloat("コウモリの速度 (m/s)", &p.batSpeed, 0.1f, 1.0f, 40.0f);
+        changed |= ImGui::DragFloat("回復 (噛んだダメージに対する割合)", &p.batHeal, 0.01f, 0.0f, 2.0f);
+        ImGui::TextDisabled("戦闘でのみ動く: ここでの試し撃ちは止まった円になる");
     }
     if (p.kind == AreaProfile::Kind::Blades)
     {
-        changed |= ImGui::SliderInt("Blade Count", &p.bladeCount, 1, 8);
-        changed |= ImGui::DragFloat("Blade Length (m)", &p.bladeLength, 0.05f, 0.2f, 10.0f);
-        changed |= ImGui::DragFloat("Spin Speed (deg/s)", &p.spinSpeed, 5.0f, -3000.0f, 3000.0f);
-        ImGui::TextDisabled("battle only: the test cast here is a still circle");
+        changed |= ImGui::SliderInt("剣の数", &p.bladeCount, 1, 8);
+        changed |= ImGui::DragFloat("剣の長さ (m)", &p.bladeLength, 0.05f, 0.2f, 10.0f);
+        changed |= ImGui::DragFloat("回転速度 (deg/s)", &p.spinSpeed, 5.0f, -3000.0f, 3000.0f);
+        ImGui::TextDisabled("戦闘でのみ動く: ここでの試し撃ちは止まった円になる");
     }
     if (p.kind == AreaProfile::Kind::Roam)
     {
-        changed |= ImGui::DragFloat("Roam Speed (m/s)", &p.roamSpeed, 0.05f, 0.0f, 20.0f);   // 竜巻：プレイヤーに一番近い敵の方へ進む
-        ImGui::TextDisabled("battle only: the test cast here is a still circle");
+        changed |= ImGui::DragFloat("移動速度 (m/s)", &p.roamSpeed, 0.05f, 0.0f, 20.0f);   // 竜巻：プレイヤーに一番近い敵の方へ進む
+        ImGui::TextDisabled("戦闘でのみ動く: ここでの試し撃ちは止まった円になる");
     }
     if (p.kind == AreaProfile::Kind::Beam)
     {
-        changed |= ImGui::DragFloat("Length (m)", &p.length, 0.1f, 1.0f, 80.0f);
-        changed |= ImGui::DragFloat("Charge (sec, no damage)", &p.chargeTime, 0.01f, 0.0f, 3.0f);
-        ImGui::TextDisabled("radius = beam half width. The start rides on the player; the end is clipped by terrain");
+        changed |= ImGui::DragFloat("長さ (m)", &p.length, 0.1f, 1.0f, 80.0f);
+        changed |= ImGui::DragFloat("溜め (sec, ダメージなし)", &p.chargeTime, 0.01f, 0.0f, 3.0f);
+        ImGui::TextDisabled("半径 = ビームの幅の半分。始点はプレイヤーに付いて動き、終点は地形で切られる");
     }
-    changed |= ImGui::Checkbox("Follow caster (when cast on the player)", &p.followCaster);
-    changed |= ImGui::Checkbox("Hit stun on damage", &p.stun);
-    changed |= ImGui::SliderFloat("Slow (per tick)", &p.slow, 0.0f, 1.0f, "%.2f");   // 0.4 = 40% 遅く（エリート・Boss は半分）
-    changed |= ImGui::SliderFloat("Freeze (sec)", &p.freeze, 0.0f, 3.75f, "%.2f");    // 当たった敵を凍らせる（0.25 秒刻み。エリート・Boss は半分）
-    changed |= ImGui::SliderFloat("Toxin share (drains over 1 s)", &p.toxin, 0.0f, 1.0f, "%.2f");   // 威力のこの割合は毒素として溜め、1 秒かけて削る
-    { static const char* kElem[] = { "none", "fire", "ice", "lightning", "arcane", "earth", "poison", "wind", "light" }; changed |= ImGui::Combo("Element (damage number colour)", &p.element, kElem, 9); }
+    changed |= ImGui::Checkbox("詠唱者に追従 (プレイヤーに出した時)", &p.followCaster);
+    changed |= ImGui::Checkbox("ダメージ時に硬直させる", &p.stun);
+    changed |= ImGui::SliderFloat("減速 (tick 毎)", &p.slow, 0.0f, 1.0f, "%.2f");   // 0.4 = 40% 遅く（エリート・Boss は半分）
+    changed |= ImGui::SliderFloat("凍結 (sec)", &p.freeze, 0.0f, 3.75f, "%.2f");    // 当たった敵を凍らせる（0.25 秒刻み。エリート・Boss は半分）
+    changed |= ImGui::SliderFloat("毒素の割合 (1 s かけて削る)", &p.toxin, 0.0f, 1.0f, "%.2f");   // 威力のこの割合は毒素として溜め、1 秒かけて削る
+    { static const char* kElem[] = { "なし", "炎", "氷", "雷", "秘術", "土", "毒", "風", "光" }; changed |= ImGui::Combo("属性 (ダメージ数字の色)", &p.element, kElem, 9); }
     if (p.kind == AreaProfile::Kind::Lasting)
-        changed |= ImGui::Checkbox("Splash only (damage on the first tick)", &p.splashOnly);   // 泥沼：落ちた時だけダメージ、残る沼は減速だけ
-    changed |= ImGui::Checkbox("Camera Shake", &p.cameraShake);   // 戦闘で出た時にカメラを揺らす（爆発だけ）
-    changed |= ImGui::SliderFloat("Grass Fire (heat, < 0 = cold)", &p.heat, -2.0f, 1.5f, "%.2f");   // 草に火を付ける熱（GrassFireField。0 = 付けない）
-    changed |= ImGui::SliderFloat("Wet sand", &p.wet, 0.0f, 1.0f, "%.2f");   // 砂漠の砂を濡らす（SandField）
+        changed |= ImGui::Checkbox("着弾時だけ (最初の tick だけダメージ)", &p.splashOnly);   // 泥沼：落ちた時だけダメージ、残る沼は減速だけ
+    changed |= ImGui::Checkbox("カメラの揺れ", &p.cameraShake);   // 戦闘で出た時にカメラを揺らす（爆発だけ）
+    changed |= ImGui::SliderFloat("草の延焼 (熱、< 0 = 冷気)", &p.heat, -2.0f, 1.5f, "%.2f");   // 草に火を付ける熱（GrassFireField。0 = 付けない）
+    changed |= ImGui::SliderFloat("砂を濡らす", &p.wet, 0.0f, 1.0f, "%.2f");   // 砂漠の砂を濡らす（SandField）
     if (p.kind != AreaProfile::Kind::Beam)
     {
-        changed |= ImGui::SliderFloat("Push away (knockback)", &p.push, 0.0f, 1.0f, "%.2f");   // 突風：プレイヤーから離れる方へ（1 = 約 3.5m。エリート半分・ボス 0）
-        changed |= ImGui::SliderFloat("Pull to centre", &p.pull, 0.0f, 1.0f, "%.2f");          // 渦：範囲の中心へ（push と同じ 4 bit、push が優先）
+        changed |= ImGui::SliderFloat("押し出し (ノックバック)", &p.push, 0.0f, 1.0f, "%.2f");   // 突風：プレイヤーから離れる方へ（1 = 約 3.5m。エリート半分・ボス 0）
+        changed |= ImGui::SliderFloat("中心へ引き寄せ", &p.pull, 0.0f, 1.0f, "%.2f");          // 渦：範囲の中心へ（push と同じ 4 bit、push が優先）
         if (p.push > 0.0f && p.pull > 0.0f)
-            ImGui::TextColored(ImVec4(1, 0.6f, 0.3f, 1), "push and pull share the same bits: push wins");
-        changed |= ImGui::DragFloat("Forward offset (m)", &p.forward, 0.05f, 0.0f, 10.0f);     // プレイヤーに出す時、標的の方へ寄せる
+            ImGui::TextColored(ImVec4(1, 0.6f, 0.3f, 1), "押し出しと引き寄せは同じビットを使う: 押し出しが優先");
+        changed |= ImGui::DragFloat("前方オフセット (m)", &p.forward, 0.05f, 0.0f, 10.0f);     // プレイヤーに出す時、標的の方へ寄せる
     }
     if (p.stun && p.kind == AreaProfile::Kind::Lasting)
-        ImGui::TextColored(ImVec4(1, 0.6f, 0.3f, 1), "stun + short tick interval = enemies stay frozen inside");
+        ImGui::TextColored(ImVec4(1, 0.6f, 0.3f, 1), "硬直 + 短い tick 間隔 = 中の敵が固まり続ける");
 
     // ---------- 見た目 ----------
-    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "Visuals (made in the VFX Editor, F2)");
-    if (ImGui::BeginCombo("VFX##area", p.vfxFile.empty() ? "(none)" : p.vfxFile.c_str()))
+    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "見た目 (VFX エディタ F2 で作る)");
+    if (ImGui::BeginCombo("エフェクト##area", p.vfxFile.empty() ? "（なし）" : p.vfxFile.c_str()))
     {
-        if (ImGui::Selectable("(none)", p.vfxFile.empty())) { p.vfxFile.clear(); changed = true; }
+        if (ImGui::Selectable("（なし）", p.vfxFile.empty())) { p.vfxFile.clear(); changed = true; }
         for (const auto& f : m_VfxFiles)
             if (ImGui::Selectable(f.c_str(), f == p.vfxFile)) { p.vfxFile = f; changed = true; }
         ImGui::EndCombo();
@@ -1029,11 +1030,11 @@ void ProjectileEditorScene::DrawAreaTab()
     if (!p.vfxFile.empty())
     {
         if (AreaProfileDB::FindVFXId(p.vfxFile) == VFXId::None)
-            ImGui::TextDisabled("not in VFXDatabase: fine for items, but invisible as a projectile Hit Area");
+            ImGui::TextDisabled("VFXDatabase に未登録: アイテムなら問題ないが、弾の「命中時の範囲攻撃」では見えない");
         else
-            ImGui::TextDisabled("in VFXDatabase: also works as a projectile Hit Area (particles only)");
+            ImGui::TextDisabled("VFXDatabase に登録済み: 弾の「命中時の範囲攻撃」でも使える (パーティクルのみ)");
     }
-    ImGui::TextDisabled("the VFX is not scaled by Radius: author it at the size you want");
+    ImGui::TextDisabled("エフェクトは半径でスケールされない: 欲しいサイズで作っておく");
 
     if (changed)
     {
@@ -1041,7 +1042,7 @@ void ProjectileEditorScene::DrawAreaTab()
         PushMotions();
     }
 
-    if (ImGui::Button("Save##area"))
+    if (ImGui::Button("保存##area"))
     {
         if (AreaProfileDB::Save(m_AreaSelected)) m_AreaDirty = false;
     }
@@ -1050,18 +1051,18 @@ void ProjectileEditorScene::DrawAreaTab()
     ImGui::Separator();
 
     // ---------- 試し撃ち ----------
-    if (ImGui::CollapsingHeader("Casting", ImGuiTreeNodeFlags_DefaultOpen))
+    if (ImGui::CollapsingHeader("試し撃ち", ImGuiTreeNodeFlags_DefaultOpen))
     {
-        ImGui::Checkbox("Auto Cast", &m_AreaAutoCast);
+        ImGui::Checkbox("自動で出す", &m_AreaAutoCast);
         ImGui::SameLine();
-        if (ImGui::Button("Cast Once (C)")) CastArea();
-        ImGui::DragFloat("Interval##area", &p.previewInterval, 0.05f, 0.1f, 30.0f);
+        if (ImGui::Button("1 回出す (C)")) CastArea();
+        ImGui::DragFloat("間隔##area", &p.previewInterval, 0.05f, 0.1f, 30.0f);
 
-        const char* placeNames[] = { "At nearest target", "At muzzle (= the player)", "At marker (drag the gizmo)" };
-        ImGui::Combo("Where", &m_AreaPlace, placeNames, 3);
+        const char* placeNames[] = { "一番近いターゲットの位置", "発射口の位置 (= プレイヤー)", "マーカーの位置 (ギズモをドラッグ)" };
+        ImGui::Combo("出す場所", &m_AreaPlace, placeNames, 3);
         if (m_AreaPlace == 1)
-            ImGui::TextDisabled("move the Muzzle gizmo while a circle is up to check Follow caster");
-        ImGui::TextDisabled("orange = live area, white flash = damage tick, dark ring = next cast");
+            ImGui::TextDisabled("円が出ている間に発射口のギズモを動かして「詠唱者に追従」を確認する");
+        ImGui::TextDisabled("オレンジ = 有効な範囲、白い光 = ダメージ tick、暗い輪 = 次に出す場所");
     }
 }
 
@@ -1071,38 +1072,38 @@ void ProjectileEditorScene::DrawAreaTab()
 void ProjectileEditorScene::DrawCommonUI()
 {
     // ---------- 標的 ----------
-    if (ImGui::CollapsingHeader("Targets", ImGuiTreeNodeFlags_DefaultOpen))
+    if (ImGui::CollapsingHeader("ターゲット", ImGuiTreeNodeFlags_DefaultOpen))
     {
-        ImGui::SliderInt("Count", &m_TargetCount, 1, 30);
-        ImGui::DragFloat("Distance", &m_TargetDistance, 0.2f, 2.0f, 60.0f);
-        ImGui::DragFloat("Spread", &m_TargetSpread, 0.2f, 0.0f, 60.0f);
+        ImGui::SliderInt("数", &m_TargetCount, 1, 30);
+        ImGui::DragFloat("距離", &m_TargetDistance, 0.2f, 2.0f, 60.0f);
+        ImGui::DragFloat("広がり", &m_TargetSpread, 0.2f, 0.0f, 60.0f);
         ImGui::DragFloat("HP", &m_TargetHp, 1.0f, 1.0f, 100000.0f);
-        ImGui::DragFloat("Move Speed (0 = still)", &m_TargetSpeed, 0.05f, 0.0f, 10.0f);
-        ImGui::Checkbox("Auto Respawn", &m_AutoRespawn);
+        ImGui::DragFloat("移動速度 (0 = 静止)", &m_TargetSpeed, 0.05f, 0.0f, 10.0f);
+        ImGui::Checkbox("自動で再出現", &m_AutoRespawn);
         ImGui::SameLine();
-        if (ImGui::Button("Respawn Now")) RespawnTargets();
-        ImGui::TextDisabled("low HP: targets die mid-flight, shows what each mode does then");
+        if (ImGui::Button("今すぐ再出現")) RespawnTargets();
+        ImGui::TextDisabled("HP が低いと飛んでいる途中でターゲットが死ぬ。その時の各モードの動きを確認できる");
     }
 
     // ---------- 表示 / 状態 ----------
-    if (ImGui::CollapsingHeader("View"))
+    if (ImGui::CollapsingHeader("表示"))
     {
-        ImGui::Checkbox("Show Curve", &m_ShowCurve);
+        ImGui::Checkbox("曲線を表示", &m_ShowCurve);
         ImGui::SameLine();
-        ImGui::Checkbox("Show Gizmos", &m_ShowGizmos);
-        ImGui::DragFloat("Gizmo Snap (0 = off, Ctrl = free)", &m_GizmoSnap, 0.05f, 0.0f, 5.0f);
+        ImGui::Checkbox("ギズモを表示", &m_ShowGizmos);
+        ImGui::DragFloat("ギズモのスナップ (0 = オフ, Ctrl = 自由)", &m_GizmoSnap, 0.05f, 0.0f, 5.0f);
         ImGui::SameLine();
-        ImGui::Checkbox("Show Grid", &m_ShowGrid);
-        ImGui::DragFloat3("Light Dir", m_LightDir, 0.02f, -1.0f, 1.0f);
+        ImGui::Checkbox("グリッドを表示", &m_ShowGrid);
+        ImGui::DragFloat3("ライトの向き", m_LightDir, 0.02f, -1.0f, 1.0f);
     }
 
     const auto& c = m_Swarm.GetCounters();
     ImGui::Separator();
-    ImGui::Text("alive targets %u   alive projectiles %u   kills %u",
+    ImGui::Text("生存ターゲット %u   生存弾 %u   撃破 %u",
         c.aliveEnemies, c.aliveProjectiles, c.killCount);
-    ImGui::Text("alive areas %u   ticking this step %u   area vfx %zu",
+    ImGui::Text("有効な範囲攻撃 %u   このステップで tick %u   範囲攻撃のエフェクト %zu",
         c.aliveAreas, c.tickingAreas, m_AreaVFX.GetActiveCount());
-    ImGui::Text("swarm flush %.3f ms   substeps %d", m_Swarm.GetFlushMs(), m_Swarm.GetLastSubSteps());
+    ImGui::Text("swarm flush %.3f ms   サブステップ %d", m_Swarm.GetFlushMs(), m_Swarm.GetLastSubSteps());
 }
 
 // ============================================================

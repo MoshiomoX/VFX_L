@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // VFXDatabase.cpp
 // エフェクトのデータベース（VFXId → json）。GPU の弾・範囲と、CPU だけで出すエフェクトの両方
 // ============================================================
@@ -185,14 +185,14 @@ namespace VFXDatabase
     {
         switch (g)
         {
-        case Group::Spell:    return "Spells / hits / areas (GPU)";
-        case Group::Player:   return "Player motion (CPU)";
-        case Group::Feedback: return "Combat feedback (CPU)";
-        case Group::Boss:     return "Boss (CPU)";
-        case Group::Weather:  return "Weather (CPU)";
-        case Group::Summon:   return "Summons (CPU)";
-        case Group::SpellCpu: return "Spells, CPU side (CPU)";
-        case Group::Enemy:    return "Enemies (CPU)";
+        case Group::Spell:    return "魔法 / 命中 / 範囲攻撃 (GPU)";
+        case Group::Player:   return "プレイヤーの動作 (CPU)";
+        case Group::Feedback: return "戦闘のフィードバック (CPU)";
+        case Group::Boss:     return "ボス (CPU)";
+        case Group::Weather:  return "天気 (CPU)";
+        case Group::Summon:   return "召喚 (CPU)";
+        case Group::SpellCpu: return "魔法・CPU 側 (CPU)";
+        case Group::Enemy:    return "敵 (CPU)";
         default:              return "?";
         }
     }

@@ -11,6 +11,8 @@
 //     （PlayerStateComponent::groundSlow）。石になった / 解けた瞬間に石の砕け
 // ============================================================
 #include "Scene/CollisionTestScene.h"
+#include "Swarm/SwarmSystem.h"
+#include "Swarm/SwarmWindSources.h"
 #include "Audio/AudioSystem.h"
 #include "Player/PlayerStateComponent.h"
 #include "VFX_Editor/VFXId.h"
@@ -114,7 +116,7 @@ void CollisionTestScene::UpdateBossBeastFx(float dt, const BossAttacks::Input& i
         w.updraft = 0.5f;
         w.inflow = -2.0f;   // 外へ（羽ばたきの下向きの風が地面で広がる）
         w.fade = 1.0f;
-        m_Swarm.AddFrameWindSource(w);
+        m_Swarm->Wind().AddFrameSource(w);
         if (m_BeastPrevWing > 0.25f && out.beast.wing <= 0.25f)
         {
             m_Grass.AddGust(bossGround, 5.0f);

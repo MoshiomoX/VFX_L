@@ -1,7 +1,8 @@
-// ============================================================
+﻿// ============================================================
 // PlayerVFXSystem.cpp
 // ============================================================
 #include "ECS/System/PlayerVFXSystem.h"
+#include "VFX_Editor/VFXId.h"
 #include "ECS/System/SkinnedAnimSystem.h"
 #include "Component/TransformComponent.h"
 #include "Component/RigidbodyComponent.h"
@@ -323,40 +324,40 @@ void PlayerVFXSystem::UpdateTrail(bool on, const Vector3& anchor)
 
 void PlayerVFXSystem::DrawImGui()
 {
-    if (!ImGui::CollapsingHeader("Player Motion VFX")) return;
-    ImGui::Checkbox("Enabled##PlayerVFX", &enabled);
+    if (!ImGui::CollapsingHeader("プレイヤーの動作エフェクト")) return;
+    ImGui::Checkbox("有効##PlayerVFX", &enabled);
     if (!enabled) return;
-    ImGui::Checkbox("Cast flash", &castFlash); ImGui::SameLine();
-    ImGui::Checkbox("Cast circles", &castCircles); ImGui::SameLine();
-    ImGui::Checkbox("Cast pulse", &castPulse);
-    ImGui::Checkbox("Foot pebbles", &footDust); ImGui::SameLine();
-    ImGui::Checkbox("Jump / land", &jumpLand); ImGui::SameLine();
-    ImGui::Checkbox("Slide pebbles", &slideDust);
-    ImGui::Checkbox("Speed trail", &speedTrail); ImGui::SameLine();
-    ImGui::Checkbox("Hit flash", &hitFlash); ImGui::SameLine();
-    ImGui::Checkbox("Water splash", &waterFx);
+    ImGui::Checkbox("詠唱の閃光", &castFlash); ImGui::SameLine();
+    ImGui::Checkbox("魔法陣", &castCircles); ImGui::SameLine();
+    ImGui::Checkbox("詠唱の波動", &castPulse);
+    ImGui::Checkbox("足元の小石", &footDust); ImGui::SameLine();
+    ImGui::Checkbox("ジャンプ / 着地", &jumpLand); ImGui::SameLine();
+    ImGui::Checkbox("スライディングの小石", &slideDust);
+    ImGui::Checkbox("スピードトレイル", &speedTrail); ImGui::SameLine();
+    ImGui::Checkbox("被弾の閃光", &hitFlash); ImGui::SameLine();
+    ImGui::Checkbox("水しぶき", &waterFx);
     ImGui::SameLine();
-    ImGui::TextDisabled(m_PrevInWater ? "(in water)" : "");
-    ImGui::DragFloat("Cast min gap (s)", &castMinGap, 0.005f, 0.0f, 0.5f);
-    ImGui::DragFloat("Cast tint gain", &castTintGain, 0.05f, 0.2f, 4.0f);
-    ImGui::DragFloat("Cast pulse gap (s)", &pulseGap, 0.01f, 0.0f, 2.0f);
-    ImGui::SliderFloat("Cast glow strength", &castGlowStrength, 0.0f, 1.0f);
-    if (ImGui::TreeNode("Cast circles"))
+    ImGui::TextDisabled(m_PrevInWater ? "(水中)" : "");
+    ImGui::DragFloat("詠唱の最小間隔 (s)", &castMinGap, 0.005f, 0.0f, 0.5f);
+    ImGui::DragFloat("詠唱の色味の強さ", &castTintGain, 0.05f, 0.2f, 4.0f);
+    ImGui::DragFloat("詠唱の波動の間隔 (s)", &pulseGap, 0.01f, 0.0f, 2.0f);
+    ImGui::SliderFloat("詠唱の光の強さ", &castGlowStrength, 0.0f, 1.0f);
+    if (ImGui::TreeNode("魔法陣の設定"))
     {
         m_Circles.DrawImGui();
         ImGui::TreePop();
     }
-    ImGui::DragFloat("Foot interval (s @ ref speed)", &footInterval, 0.01f, 0.08f, 1.0f);
-    ImGui::DragFloat("Land min air (s)", &landMinAir, 0.01f, 0.0f, 2.0f);
-    ImGui::DragFloat("Land heavy fall speed", &landHeavySpeed, 0.1f, 1.0f, 40.0f);
-    ImGui::DragFloatRange2("Slide interval fast / slow", &slideIntervalFast, &slideIntervalSlow, 0.002f, 0.01f, 0.5f);
-    ImGui::DragFloatRange2("Trail speed off / on", &trailSpeedOff, &trailSpeedOn, 0.1f, 0.0f, 40.0f);
-    ImGui::DragFloat("Hit flash time (s)", &hitFlashTime, 0.01f, 0.02f, 1.0f);
-    ImGui::SliderFloat("Hit flash strength", &hitFlashStrength, 0.0f, 1.0f);
-    ImGui::ColorEdit3("Hurt flash color", &hurtFlashColor.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
-    ImGui::ColorEdit3("Shield flash color", &shieldFlashColor.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
-    ImGui::ColorEdit3("Pebble tint", &dustTint.x);
-    if (ImGui::Button("Test hit flash")) { m_Flash = 1.0f; m_FlashColor = hurtFlashColor; }
+    ImGui::DragFloat("足音の間隔 (基準速度での s)", &footInterval, 0.01f, 0.08f, 1.0f);
+    ImGui::DragFloat("着地: 最低滞空時間 (s)", &landMinAir, 0.01f, 0.0f, 2.0f);
+    ImGui::DragFloat("着地: 重い着地の落下速度", &landHeavySpeed, 0.1f, 1.0f, 40.0f);
+    ImGui::DragFloatRange2("スライディングの間隔 速い / 遅い", &slideIntervalFast, &slideIntervalSlow, 0.002f, 0.01f, 0.5f);
+    ImGui::DragFloatRange2("トレイルの速度 オフ / オン", &trailSpeedOff, &trailSpeedOn, 0.1f, 0.0f, 40.0f);
+    ImGui::DragFloat("被弾の閃光の時間 (s)", &hitFlashTime, 0.01f, 0.02f, 1.0f);
+    ImGui::SliderFloat("被弾の閃光の強さ", &hitFlashStrength, 0.0f, 1.0f);
+    ImGui::ColorEdit3("ダメージ時の閃光の色", &hurtFlashColor.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
+    ImGui::ColorEdit3("シールド被弾時の閃光の色", &shieldFlashColor.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
+    ImGui::ColorEdit3("小石の色味", &dustTint.x);
+    if (ImGui::Button("被弾の閃光をテスト")) { m_Flash = 1.0f; m_FlashColor = hurtFlashColor; }
     ImGui::TextDisabled("Assets/Data/VFXData/CastFlash / CastPulse / FootDust / JumpDust / AirJumpRing /");
     ImGui::TextDisabled("  LandDust / LandDustHeavy / SlideDust / SpeedTrail.json");
 }

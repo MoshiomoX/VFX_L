@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // WindGrid.cpp
 // ============================================================
 #include "World/WindGrid.h"
@@ -234,7 +234,7 @@ void WindGrid::CopyForCPU()
     D3D11_BOX box = { 0, 0, 0, (UINT)kX, (UINT)kReadY, (UINT)kZ };
     m_Context->CopySubresourceRegion(m_Staging[i].Get(), 0, 0, 0, 0, m_Tex[m_Cur].Get(), 0, &box);
     m_StagingOrigin[i] = m_Origin;
-    m_StagingUsed[i] = true;
+    m_StagingUsed[i] = true;    
     m_StagingNext = (i + 1) % kStaging;
 }
 
@@ -297,21 +297,21 @@ Vector3 WindGrid::BlendCPU(const Vector3& formula, const Vector3& p) const
 
 void WindGrid::DrawImGui()
 {
-    if (!ImGui::CollapsingHeader("Wind Grid (God of War style, 3D)")) return;
+    if (!ImGui::CollapsingHeader("風速グリッド (God of War 方式、3D)")) return;
     ImGui::PushID("windgrid");
-    ImGui::Checkbox("Enabled", &settings.enabled);
+    ImGui::Checkbox("有効", &settings.enabled);
     ImGui::SameLine();
-    if (ImGui::Button("Clear (drop the lingering wind)")) Reset();
-    ImGui::Text("%dx%dx%d, origin (%.0f, %.0f, %.0f)  cpu %s", kX, kY, kZ, m_Origin.x, m_Origin.y, m_Origin.z, m_CpuValid ? "ok" : "-");
-    ImGui::DragFloat("Linger (decay time, s)", &settings.decayTime, 0.01f, 0.02f, 5.0f);
-    ImGui::DragFloat("Follow sources (relax 1/s)", &settings.relax, 0.5f, 0.0f, 100.0f);
-    ImGui::DragFloat("Source gain", &settings.motorGain, 0.01f, 0.0f, 3.0f);
-    ImGui::SliderInt("Diffuse iterations", &settings.diffuseIters, 0, 8);
-    ImGui::DragFloat("Diffuse", &settings.diffuse, 0.005f, 0.0f, 0.5f);
-    ImGui::DragFloat("Full up to (m above feet)", &settings.heightFull, 0.05f, 0.0f, 8.0f);
-    ImGui::DragFloat("Zero at (m above feet)", &settings.heightZero, 0.05f, 0.1f, 12.0f);
-    ImGui::DragFloat("Carried by weather wind x", &settings.advectWindShare, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Edge fade (m)", &settings.edgeFade, 0.1f, 0.0f, 30.0f);
-    ImGui::Checkbox("CPU readback (cape, tumbleweeds, F8)", &settings.cpuReadback);
+    if (ImGui::Button("クリア (残っている風を消す)")) Reset();
+    ImGui::Text("%dx%dx%d、原点 (%.0f, %.0f, %.0f)  CPU %s", kX, kY, kZ, m_Origin.x, m_Origin.y, m_Origin.z, m_CpuValid ? "OK" : "-");
+    ImGui::DragFloat("風の残り方 (減衰時間, s)", &settings.decayTime, 0.01f, 0.02f, 5.0f);
+    ImGui::DragFloat("風源への追従 (緩和 1/s)", &settings.relax, 0.5f, 0.0f, 100.0f);
+    ImGui::DragFloat("風源の強さ", &settings.motorGain, 0.01f, 0.0f, 3.0f);
+    ImGui::SliderInt("拡散の反復回数", &settings.diffuseIters, 0, 8);
+    ImGui::DragFloat("拡散", &settings.diffuse, 0.005f, 0.0f, 0.5f);
+    ImGui::DragFloat("最大のままの高さ (足元から m)", &settings.heightFull, 0.05f, 0.0f, 8.0f);
+    ImGui::DragFloat("ゼロになる高さ (足元から m)", &settings.heightZero, 0.05f, 0.1f, 12.0f);
+    ImGui::DragFloat("天気の風に流される倍率", &settings.advectWindShare, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("端のフェード (m)", &settings.edgeFade, 0.1f, 0.0f, 30.0f);
+    ImGui::Checkbox("CPU リードバック (マント、転がり草、F8)", &settings.cpuReadback);
     ImGui::PopID();
 }

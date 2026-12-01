@@ -1,7 +1,8 @@
-// ============================================================
+﻿// ============================================================
 // GrassFireField.cpp
 // ============================================================
 #include "World/GrassFireField.h"
+#include "VFX_Editor/VFXId.h"
 #include "World/GridWorld.h"
 #include "Graphics/Shader/ComputeShader.h"
 #include "Graphics/Shader/ShaderPath.h"
@@ -312,37 +313,37 @@ bool GrassFireField::DebugReadStats(uint32_t& burning, uint32_t& charred) const
 
 void GrassFireField::DrawImGui(const Vector3* player)
 {
-    if (!ImGui::CollapsingHeader("Grass Fire")) return;
+    if (!ImGui::CollapsingHeader("草の延焼")) return;
     auto& s = m_Settings;
-    ImGui::Checkbox("Enabled##fire", &s.enabled);
+    ImGui::Checkbox("有効##fire", &s.enabled);
     ImGui::SameLine();
-    ImGui::TextDisabled(m_Active ? (m_Ready ? "active" : "not built") : "no grass on this stage");
-    if (player && ImGui::Button("Ignite at player (r 2m)")) Ignite(*player, 2.0f);
+    ImGui::TextDisabled(m_Active ? (m_Ready ? "動作中" : "未構築") : "このステージには草がない");
+    if (player && ImGui::Button("プレイヤー位置に着火 (半径 2m)")) Ignite(*player, 2.0f);
     ImGui::SameLine();
-    if (ImGui::Button("Extinguish all")) Reset();
-    ImGui::SliderFloat("Dry Grass Cover", &s.dryCover, 0.05f, 0.6f, "%.2f");
-    ImGui::DragFloat("Dry Patch Scale (m)", &s.dryScale, 0.5f, 4.0f, 60.0f);
-    ImGui::TextDisabled("(cover / scale apply on the next Regenerate)");
-    ImGui::SliderFloat("Reburn Fuel", &s.reburn, 0.05f, 1.0f, "%.2f");
+    if (ImGui::Button("すべて消火")) Reset();
+    ImGui::SliderFloat("枯れ草の割合", &s.dryCover, 0.05f, 0.6f, "%.2f");
+    ImGui::DragFloat("枯れ草のまだらのスケール (m)", &s.dryScale, 0.5f, 4.0f, 60.0f);
+    ImGui::TextDisabled("(割合 / スケールは次の再生成で反映)");
+    ImGui::SliderFloat("再延焼に必要な燃料", &s.reburn, 0.05f, 1.0f, "%.2f");
     ImGui::SameLine();
     ImGui::TextDisabled("(%.0f s)", s.reburn / (std::max)(s.regrow, 1e-3f));
-    ImGui::DragFloat("Fire Damage / s", &s.fireDps, 0.1f, 0.0f, 200.0f);
-    ImGui::DragFloat("Fire Tick (s)", &s.fireTick, 0.01f, 0.05f, 2.0f, "%.2f");
-    ImGui::SliderFloat("Ignite Temp", &s.ignite, 0.05f, 1.5f);
-    ImGui::DragFloat("Cooling (1/s)", &s.cool, 0.01f, 0.0f, 5.0f);
-    ImGui::DragFloat("Spread (diffuse)", &s.diffuse, 0.02f, 0.0f, 10.0f);
-    ImGui::DragFloat("Downwind x wind", &s.downwind, 0.02f, 0.0f, 3.0f);
-    ImGui::DragFloat("Burn Rate (1/s)", &s.burnRate, 0.01f, 0.01f, 5.0f, "%.2f");
+    ImGui::DragFloat("炎のダメージ / s", &s.fireDps, 0.1f, 0.0f, 200.0f);
+    ImGui::DragFloat("炎のダメージ間隔 (s)", &s.fireTick, 0.01f, 0.05f, 2.0f, "%.2f");
+    ImGui::SliderFloat("着火温度", &s.ignite, 0.05f, 1.5f);
+    ImGui::DragFloat("冷える速さ (1/s)", &s.cool, 0.01f, 0.0f, 5.0f);
+    ImGui::DragFloat("広がり (拡散)", &s.diffuse, 0.02f, 0.0f, 10.0f);
+    ImGui::DragFloat("風下への広がり x 風", &s.downwind, 0.02f, 0.0f, 3.0f);
+    ImGui::DragFloat("燃える速さ (1/s)", &s.burnRate, 0.01f, 0.01f, 5.0f, "%.2f");
     ImGui::SameLine();
-    ImGui::TextDisabled("(%.1f s per cell)", 1.0f / (std::max)(s.burnRate, 0.01f));
-    ImGui::DragFloat("Heat Release (1/s)", &s.release, 0.02f, 0.0f, 10.0f);
-    ImGui::DragFloat("Regrow (1/s)", &s.regrow, 0.001f, 0.0f, 1.0f, "%.3f");
-    ImGui::DragFloat("Rain Cooling x", &s.rainCool, 0.1f, 0.0f, 20.0f);
-    ImGui::DragFloat("Source Radius x", &s.sourceMul, 0.02f, 0.1f, 3.0f);
-    ImGui::DragFloat("Particles x", &s.emitRate, 0.02f, 0.0f, 5.0f);
-    ImGui::DragFloat("Particle Radius (m)", &s.emitRadius, 0.5f, 5.0f, 200.0f);
-    ImGui::Text("wind %.2f m/s, rain %.2f, GrassFire recipe %u", m_Wind.speed * m_Wind.strength, m_Rain, m_FireVfx);
-    ImGui::Checkbox("Show map (red = heat, green = fuel)", &m_ShowMap);
+    ImGui::TextDisabled("(1 マス %.1f s)", 1.0f / (std::max)(s.burnRate, 0.01f));
+    ImGui::DragFloat("発熱 (1/s)", &s.release, 0.02f, 0.0f, 10.0f);
+    ImGui::DragFloat("再生 (1/s)", &s.regrow, 0.001f, 0.0f, 1.0f, "%.3f");
+    ImGui::DragFloat("雨で冷える倍率", &s.rainCool, 0.1f, 0.0f, 20.0f);
+    ImGui::DragFloat("発生源の半径倍率", &s.sourceMul, 0.02f, 0.1f, 3.0f);
+    ImGui::DragFloat("パーティクルの倍率", &s.emitRate, 0.02f, 0.0f, 5.0f);
+    ImGui::DragFloat("パーティクルの半径 (m)", &s.emitRadius, 0.5f, 5.0f, 200.0f);
+    ImGui::Text("風 %.2f m/s、雨 %.2f、GrassFire レシピ %u", m_Wind.speed * m_Wind.strength, m_Rain, m_FireVfx);
+    ImGui::Checkbox("マップを表示 (赤 = 熱、緑 = 燃料)", &m_ShowMap);
     if (m_ShowMap && m_SRV[m_Cur])
         ImGui::Image((ImTextureID)m_SRV[m_Cur].Get(), ImVec2(256, 256));
 }

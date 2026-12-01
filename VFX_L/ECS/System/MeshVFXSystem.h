@@ -14,7 +14,7 @@
 // ============================================================
 #pragma once
 #include "ECS/Entity.h"
-#include "VFX_Editor/VFXId.h"
+#include "VFX_Editor/VFXIdFwd.h"
 #include <memory>
 #include <vector>
 #include <string>

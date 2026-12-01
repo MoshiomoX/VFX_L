@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // AmbientOcclusion.cpp
 // ============================================================
 #include "Graphics/PostProcess/AmbientOcclusion.h"
@@ -184,17 +184,17 @@ void AmbientOcclusion::Render(ID3D11DeviceContext* context, Graphics& graphics, 
 void AmbientOcclusion::DrawImGui()
 {
     ImGui::Checkbox("SSAO", &m_Params.enabled);
-    ImGui::DragFloat("AO Radius (m)", &m_Params.radius, 0.02f, 0.1f, 4.0f);
-    ImGui::DragFloat("AO Bias (m)", &m_Params.bias, 0.002f, 0.0f, 0.3f, "%.3f");
-    ImGui::SliderFloat("AO Strength", &m_Params.strength, 0.0f, 2.5f);
-    ImGui::DragFloat("AO Max Distance (m)", &m_Params.maxDistance, 0.5f, 5.0f, 300.0f);
-    ImGui::SliderFloat("AO Blur Depth Tolerance", &m_Params.blurTolerance, 0.005f, 0.3f, "%.3f");
-    ImGui::Checkbox("Half resolution", &m_Params.halfRes);
+    ImGui::DragFloat("AO の半径 (m)", &m_Params.radius, 0.02f, 0.1f, 4.0f);
+    ImGui::DragFloat("AO のバイアス (m)", &m_Params.bias, 0.002f, 0.0f, 0.3f, "%.3f");
+    ImGui::SliderFloat("AO の強さ", &m_Params.strength, 0.0f, 2.5f);
+    ImGui::DragFloat("AO の最大距離 (m)", &m_Params.maxDistance, 0.5f, 5.0f, 300.0f);
+    ImGui::SliderFloat("AO ぼかしの深度許容値", &m_Params.blurTolerance, 0.005f, 0.3f, "%.3f");
+    ImGui::Checkbox("半分の解像度", &m_Params.halfRes);
     ImGui::SameLine();
     ImGui::TextDisabled("(%u x %u)", m_Width, m_Height);
-    ImGui::SeparatorText("How the shading uses it");
-    ImGui::SliderFloat("Toon Border Shift (N.L)", &m_Params.borderShift, 0.0f, 1.0f);
-    ImGui::SliderFloat("Ambient Multiply", &m_Params.ambientMul, 0.0f, 1.0f);
-    ImGui::Checkbox("AO Debug View (grey)", &m_Params.debugView);
-    ImGui::TextDisabled("the shading reads last frame's AO (static world reprojects exactly)");
+    ImGui::SeparatorText("陰影での使い方");
+    ImGui::SliderFloat("トゥーンの境目をずらす量 (N.L)", &m_Params.borderShift, 0.0f, 1.0f);
+    ImGui::SliderFloat("環境光への乗算", &m_Params.ambientMul, 0.0f, 1.0f);
+    ImGui::Checkbox("AO のデバッグ表示 (グレー)", &m_Params.debugView);
+    ImGui::TextDisabled("陰影は前フレームの AO を読む (動かない背景はぴったり再投影される)");
 }

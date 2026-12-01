@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // Tumbleweeds.cpp
 // ============================================================
 #include "World/Tumbleweeds.h"
@@ -335,31 +335,31 @@ bool Tumbleweeds::GetDebug(int i, Vector3& pos, Vector3& vel, bool& airborne) co
 
 void Tumbleweeds::DrawImGui(Registry& reg, const GridWorld& grid, const Vector3& center)
 {
-    if (!ImGui::CollapsingHeader("Tumbleweeds (wind)")) return;
+    if (!ImGui::CollapsingHeader("転がり草 (風)")) return;
     auto& s = m_Settings;
-    ImGui::Text("on field %d", (int)m_Weeds.size());
-    bool reset = ImGui::Checkbox("Enabled##tw", &s.enabled);
-    reset |= ImGui::SliderInt("Count Desert", &s.countDesert, 0, 40);
-    reset |= ImGui::SliderInt("Count Ruins", &s.countRuins, 0, 40);
-    reset |= ImGui::SliderInt("Count Grassland", &s.countGrass, 0, 40);
-    ImGui::DragFloatRange2("Radius##tw", &s.radiusMin, &s.radiusMax, 0.01f, 0.1f, 1.5f);
-    ImGui::DragFloatRange2("Respawn Ring (upwind)", &s.respawnMin, &s.respawnMax, 0.5f, 5.0f, 80.0f);
-    ImGui::SliderFloat("Despawn Distance", &s.despawn, 20.0f, 100.0f);
-    ImGui::SliderFloat("Gravity##tw", &s.gravity, 1.0f, 30.0f);
-    ImGui::SliderFloat("Air Drag (1/s)##tw", &s.airDrag, 0.1f, 5.0f);
-    ImGui::SliderFloat("Ground Drag (1/s)##tw", &s.groundDrag, 0.1f, 5.0f);
-    ImGui::SliderFloat("Roll Friction##tw", &s.rollFriction, 0.0f, 3.0f);
-    ImGui::SliderFloat("Slope Pull##tw", &s.slopePull, 0.0f, 2.0f);
-    ImGui::SliderFloat("Bounce##tw", &s.bounce, 0.0f, 0.9f);
-    ImGui::SliderFloat("Hops / s##tw", &s.hopRate, 0.0f, 4.0f);
-    ImGui::SliderFloat("Hop Speed##tw", &s.hopSpeed, 0.0f, 6.0f);
-    ImGui::SliderFloat("Updraft x (local wind)", &s.liftMul, 0.0f, 6.0f);
-    ImGui::SliderFloat("Suck to Core x", &s.suck, 0.0f, 10.0f);
-    ImGui::DragFloatRange2("Local Wind Fade Height", &s.localFadeLow, &s.localFadeHigh, 0.1f, 0.0f, 20.0f);
-    ImGui::SliderFloat("Player Kick##tw", &s.kick, 0.0f, 4.0f);
-    ImGui::SliderFloat("Player Kick Up##tw", &s.kickUp, 0.0f, 8.0f);
-    bool recolor = ImGui::ColorEdit3("Color Desert##tw", &s.colorDesert.x);
-    recolor |= ImGui::ColorEdit3("Color Ruins##tw", &s.colorRuins.x);
-    if (ImGui::Button("Re-place around player##tw") || reset || recolor)
+    ImGui::Text("フィールド上 %d", (int)m_Weeds.size());
+    bool reset = ImGui::Checkbox("有効##tw", &s.enabled);
+    reset |= ImGui::SliderInt("数 (砂漠)", &s.countDesert, 0, 40);
+    reset |= ImGui::SliderInt("数 (遺跡)", &s.countRuins, 0, 40);
+    reset |= ImGui::SliderInt("数 (草原)", &s.countGrass, 0, 40);
+    ImGui::DragFloatRange2("半径##tw", &s.radiusMin, &s.radiusMax, 0.01f, 0.1f, 1.5f);
+    ImGui::DragFloatRange2("再出現リング (風上)", &s.respawnMin, &s.respawnMax, 0.5f, 5.0f, 80.0f);
+    ImGui::SliderFloat("消える距離", &s.despawn, 20.0f, 100.0f);
+    ImGui::SliderFloat("重力##tw", &s.gravity, 1.0f, 30.0f);
+    ImGui::SliderFloat("空気抵抗 (1/s)##tw", &s.airDrag, 0.1f, 5.0f);
+    ImGui::SliderFloat("地面の抵抗 (1/s)##tw", &s.groundDrag, 0.1f, 5.0f);
+    ImGui::SliderFloat("転がり摩擦##tw", &s.rollFriction, 0.0f, 3.0f);
+    ImGui::SliderFloat("坂を転がる力##tw", &s.slopePull, 0.0f, 2.0f);
+    ImGui::SliderFloat("跳ね返り##tw", &s.bounce, 0.0f, 0.9f);
+    ImGui::SliderFloat("跳ねる回数 / s##tw", &s.hopRate, 0.0f, 4.0f);
+    ImGui::SliderFloat("跳ねる速度##tw", &s.hopSpeed, 0.0f, 6.0f);
+    ImGui::SliderFloat("上昇気流の倍率 (局所風)", &s.liftMul, 0.0f, 6.0f);
+    ImGui::SliderFloat("中心への吸い込み倍率", &s.suck, 0.0f, 10.0f);
+    ImGui::DragFloatRange2("局所風が弱まる高さ", &s.localFadeLow, &s.localFadeHigh, 0.1f, 0.0f, 20.0f);
+    ImGui::SliderFloat("プレイヤーが蹴る強さ##tw", &s.kick, 0.0f, 4.0f);
+    ImGui::SliderFloat("プレイヤーが蹴り上げる強さ##tw", &s.kickUp, 0.0f, 8.0f);
+    bool recolor = ImGui::ColorEdit3("色 (砂漠)##tw", &s.colorDesert.x);
+    recolor |= ImGui::ColorEdit3("色 (遺跡)##tw", &s.colorRuins.x);
+    if (ImGui::Button("プレイヤーの周りに置き直す##tw") || reset || recolor)
         Reset(reg, grid, m_Biome, (uint32_t)m_Rng(), center);
 }

@@ -74,7 +74,7 @@ public:
     void SetWind(const WindState& wind, float time) { m_Wind = wind; m_WindTime = time; }
 
     // 草の後：1 歩進めて描く。trample = GrassRenderer::GetTrampleSRV（今フレームの踏み跡）、
-    // windSources = SwarmSystem::GetWindSourceSRV（null = 無し）、player = プレイヤーの体の中心（null = 居ない）
+    // windSources = SwarmSystem::Wind().SRV()（null = 無し）、player = プレイヤーの体の中心（null = 居ない）
     void Render(Renderer& renderer, CameraBase& camera, ID3D11ShaderResourceView* trample, ID3D11ShaderResourceView* windSources,
         const DirectX::SimpleMath::Vector3* player);
 

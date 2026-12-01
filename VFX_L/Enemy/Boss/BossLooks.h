@@ -6,7 +6,7 @@
 // 草原は「苔むした岩の巨人」：灰色の岩と苔の皮 + 苔の帽子・草と花・石の角・緑に光る目 + 光る紋の胸板 +
 // 苔の載った肩の大岩・岩の拳。
 // 皮は Tools/BuildBossSkin.ps1 が Kenney Blocky H / O から塗り直した物。飾りは焼いた雑魚の網の部品の寸法
-// （Model::SubMesh の boundsMin / Max）に合わせて HexahedronBatch で積み、SwarmSystem::SetBossLook に渡す
+// （Model::SubMesh の boundsMin / Max）に合わせて HexahedronBatch で積み、SwarmListLooks::SetBoss に渡す
 // ============================================================
 #pragma once
 #include "Enemy/Boss/BossBrain.h"

@@ -13,7 +13,7 @@
 #pragma once
 #include "SpellID.h"
 #include "Item/ItemRarity.h"
-#include "VFX_Editor/VFXId.h"
+#include "VFX_Editor/VFXIdFwd.h"
 #include <string>
 #include "Component/WandComponent.h"   // SpellStats を借りる
 #include "Component/AreaStats.h"
@@ -203,7 +203,7 @@ struct AreaItemDef
 
     // 見た目
     float       visualScale = 1.0f;      // VFX の大きさの倍率
-    VFXId       vfxId = VFXId::None;
+    VFXId       vfxId = VFXId{};   // VFXId::None
 
     // 投射物エディタの Area ページで作ったプロファイルの名前（Assets/Data/AreaData/<名前>.json）。
     // あれば 半径・持続・tick・威力 の基礎値と、単発/持続・見た目 をそこから取る。空 → baseStats のまま
@@ -244,7 +244,7 @@ struct SummonItemDef
     float orbitRadius = 1.1f;  // 出る位置：プレイヤーからの横の距離（m）
     float orbitHeight = 1.4f;  // 出る位置：足元からの高さ（m）
     float riseSpeed = 0.1f;    // その場で昇る速さ（m/秒。8 秒で 0.8m）
-    VFXId vfxId = VFXId::SpellOrb;   // 光球の見た目（エフェクトのデータベース VFXId.h）。色は貯蔵した魔法で染める
+    VFXId vfxId = VFXId{};   // MakeCrystalBall で SpellOrb。光球の見た目（エフェクトのデータベース VFXId.h）。色は貯蔵した魔法で染める
 };
 
 // ============================================================

@@ -11,6 +11,7 @@
 // ============================================================
 #include "Scene/CollisionTestScene.h"
 #include "Debug/AutoTest/BattleAutoTest.h"   // TEMP-TEST
+#include "Swarm/SwarmSystem.h"
 #include "Component/TransformComponent.h"
 #include "Component/HealthComponent.h"
 #include "Player/PlayerStateComponent.h"
@@ -19,6 +20,9 @@
 #include "Debug/DebugManager.h"
 #include "Core/Application.h"
 #include "Core/DevUI.h"
+
+CollisionTestScene::CollisionTestScene() : m_Swarm(std::make_unique<SwarmSystem>()) {}
+CollisionTestScene::~CollisionTestScene() = default;
 
 // ============================================================
 // Init
@@ -90,7 +94,7 @@ void CollisionTestScene::Shutdown()
     m_AmbientOcclusion.Disable(Application::Get().GetRenderer()); // 同上（SSAO。t12 は張っていない）
     m_Shadows.Unbind(Application::Get().GetGraphics().GetContext());
     m_Shadows.Shutdown();
-    m_Swarm.Shutdown();
+    m_Swarm->Shutdown();
     m_StaticProps.Shutdown();
     m_Tumbleweeds.Clear(m_Registry);   // 実体を消す（次の Init の実体と番号が被らないうちに）
     ClearRuinsFoes();                  // 鎖の実体も同じく

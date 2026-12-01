@@ -10,7 +10,7 @@
 // ============================================================
 #pragma once
 #include "VFX_Editor/VFXLiquidDef.h"
-#include "Swarm/SwarmTypes.h"
+#include "Swarm/SwarmCBs.h"
 #include "Graphics/Light/LightTypes.h"
 #include <d3d11.h>
 #include <wrl/client.h>

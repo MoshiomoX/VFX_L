@@ -10,7 +10,7 @@
 // ============================================================
 #pragma once
 #include "ECS/Entity.h"
-#include "Swarm/SwarmTypes.h"
+#include "Swarm/SwarmAreaTypes.h"
 #include <array>
 #include <cstdint>
 #include <string>

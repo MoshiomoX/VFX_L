@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // SpawnWaves.cpp
 // 湧きの波（押し寄せ → 一息 → 普段）。説明は SpawnWaves.h
 // ============================================================
@@ -82,20 +82,20 @@ void SpawnWaves::Update(float runTime, float stageTime)
 
 void SpawnWaves::DrawImGui(float runTime)
 {
-    const char* names[] = { "normal", "SURGE", "lull" };
-    ImGui::Text("phase %s (%.1f s left)  surges %d  next at %.0f s",
+    const char* names[] = { "普段", "押し寄せ", "一息" };
+    ImGui::Text("段階 %s (残り %.1f s)  押し寄せ回数 %d  次は %.0f s",
         names[(int)m_Phase], m_Phase == Phase::Normal ? 0.0f : PhaseLeft(runTime), m_Count, m_NextAt);
-    ImGui::Checkbox("Waves##waves", &enabled);
+    ImGui::Checkbox("湧きの波##waves", &enabled);
     ImGui::SameLine();
-    if (ImGui::Button("Surge Now##waves")) QueueNow();
-    ImGui::DragFloat("First At (s)##waves", &firstAt, 0.5f, 0.0f, 600.0f);
-    ImGui::DragFloat("Interval (s)##waves", &interval, 0.5f, 5.0f, 600.0f);
-    ImGui::DragFloat("Jitter (s)##waves", &jitter, 0.5f, 0.0f, 120.0f);
-    ImGui::DragFloat2("Surge Time early / late (s)##waves", &surgeTime, 0.5f, 1.0f, 120.0f);
-    ImGui::DragFloat("Surge x##waves", &surgeMul, 0.05f, 1.0f, 10.0f);
-    ImGui::DragFloat("Lull Time (s)##waves", &lullTime, 0.5f, 0.0f, 120.0f);
-    ImGui::DragFloat("Lull x##waves", &lullMul, 0.05f, 0.0f, 1.0f);
-    ImGui::DragFloat("Normal x##waves", &baseMul, 0.01f, 0.1f, 2.0f);
-    ImGui::DragFloat("Arc +- (deg)##waves", &arcHalfDeg, 1.0f, 5.0f, 180.0f);
-    ImGui::DragFloat("Stop Before Time Up (s)##waves", &stopBefore, 1.0f, 0.0f, 300.0f);
+    if (ImGui::Button("今すぐ押し寄せ##waves")) QueueNow();
+    ImGui::DragFloat("最初の時刻 (s)##waves", &firstAt, 0.5f, 0.0f, 600.0f);
+    ImGui::DragFloat("間隔 (s)##waves", &interval, 0.5f, 5.0f, 600.0f);
+    ImGui::DragFloat("ばらつき (s)##waves", &jitter, 0.5f, 0.0f, 120.0f);
+    ImGui::DragFloat2("押し寄せの時間 序盤 / 終盤 (s)##waves", &surgeTime, 0.5f, 1.0f, 120.0f);
+    ImGui::DragFloat("押し寄せの倍率##waves", &surgeMul, 0.05f, 1.0f, 10.0f);
+    ImGui::DragFloat("一息の時間 (s)##waves", &lullTime, 0.5f, 0.0f, 120.0f);
+    ImGui::DragFloat("一息の倍率##waves", &lullMul, 0.05f, 0.0f, 1.0f);
+    ImGui::DragFloat("普段の倍率##waves", &baseMul, 0.01f, 0.1f, 2.0f);
+    ImGui::DragFloat("方向の幅 +- (deg)##waves", &arcHalfDeg, 1.0f, 5.0f, 180.0f);
+    ImGui::DragFloat("時間切れの何秒前で止める (s)##waves", &stopBefore, 1.0f, 0.0f, 300.0f);
 }

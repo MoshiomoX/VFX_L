@@ -18,7 +18,7 @@
 // 被弾（無敵時間・シールド・ノックバック）はシーン（CollisionTestSceneElites.cpp）。調整パネルは EliteAttacksPanel.cpp
 // ============================================================
 #pragma once
-#include "Swarm/SwarmTypes.h"
+#include "Swarm/SwarmKindCB.h"
 #include <SimpleMath.h>
 #include <cstdint>
 #include <random>

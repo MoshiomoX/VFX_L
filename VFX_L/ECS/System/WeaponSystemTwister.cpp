@@ -5,12 +5,13 @@
 //   GPU の範囲は中心を動かせないので、kTwisterPulse 秒ごとに今の位置へ「その間だけ生きる」範囲を出し直す
 //   （引き寄せ = AreaProfile::pull・減速は毎回、威力は tickInterval ごとの回にだけ乗せる。数字が出過ぎないように）。
 //   見た目は CPU の VFX（AreaVFXPlayer のインスタンス）を毎フレーム竜巻の位置へ動かし、
-//   風源（SwarmSystem::AddFrameWindSource）も毎フレーム出し直す：草が渦になってなびき、落ち葉が巻き上がる。
+//   風源（SwarmSystem::Wind().AddFrameSource）も毎フレーム出し直す：草が渦になってなびき、落ち葉が巻き上がる。
 //   出る / 消える時は急に出入りしないよう、出た直後 introTime 秒で足元から伸び上がり、
 //   寿命が尽きたら outroTime 秒かけてほどける（AreaVFXPlayer::SetPresence。ほどけている間は判定を出さない）
 // ============================================================
 #include "ECS/System/WeaponSystem.h"
 #include "Swarm/SwarmSystem.h"
+#include "Swarm/SwarmWindSources.h"
 #include "Swarm/AreaProfile.h"
 #include "Swarm/AreaVFXPlayer.h"
 #include "Audio/AudioSystem.h"
@@ -180,7 +181,7 @@ void WeaponSystem::UpdateTwisters(float dt, const Vector3& playerPos, bool hasTa
             w.updraft = twisterLook.windUpdraft;
             w.inflow = twisterLook.windInflow;
             w.fade = presenceSmooth;
-            m_Swarm->AddFrameWindSource(w);
+            m_Swarm->Wind().AddFrameSource(w);
         }
         ++i;
     }

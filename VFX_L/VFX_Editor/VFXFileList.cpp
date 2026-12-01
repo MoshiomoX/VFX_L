@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // VFXFileList.cpp
 // ============================================================
 #include "VFX_Editor/VFXFileList.h"
@@ -51,10 +51,10 @@ bool VFXFileList::Combo(const char* label, const std::string& dir,
     const auto& files = List(dir, exts);
     bool changed = false;
 
-    const char* preview = selected.empty() ? "(none)" : selected.c_str();
+    const char* preview = selected.empty() ? "（なし）" : selected.c_str();
     if (ImGui::BeginCombo(label, preview))
     {
-        if (ImGui::Selectable("(none)", selected.empty())) { selected.clear(); changed = true; }
+        if (ImGui::Selectable("（なし）", selected.empty())) { selected.clear(); changed = true; }
         for (const auto& f : files)
         {
             const bool sel = (f == selected);
@@ -64,6 +64,6 @@ bool VFXFileList::Combo(const char* label, const std::string& dir,
         ImGui::EndCombo();
     }
     ImGui::SameLine();
-    if (ImGui::SmallButton("R")) Refresh();
+    if (ImGui::SmallButton("更新##R")) Refresh();
     return changed;
 }

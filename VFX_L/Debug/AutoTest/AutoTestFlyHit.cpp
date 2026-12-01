@@ -7,6 +7,7 @@
 //   bodyAboveGround = Boss の位置 - その地面（普段の雑魚は centerAboveFeet 0.9）
 // ============================================================
 #include "Debug/AutoTest/AutoTestCommon.h"
+#include "Swarm/SwarmReadback.h"
 
 namespace
 {
@@ -61,7 +62,7 @@ void AutoTestFlyHit::Run()
     {
         m_T0 = m_AutoTime;
         m_Next = 1.0f;
-        m_Hp0 = Swarm::HpFromFixed(m_Swarm.GetBossInfo().hp);
+        m_Hp0 = Swarm::HpFromFixed(m_Swarm.Readback().GetBossInfo().hp);
         const Vector3 b = m_Stage.BossPos();
         const Vector3 v(b.x, b.y + 1.0f, b.z);
         m_Camera.SetTargetOverride(&v);
@@ -79,7 +80,7 @@ void AutoTestFlyHit::Run()
         const float t = m_AutoTime - m_T0;
         if (t < m_Next) return;
         m_Next += 0.5f;
-        const auto& info = m_Swarm.GetBossInfo();
+        const auto& info = m_Swarm.Readback().GetBossInfo();
         const float ground = m_Grid.SampleHeight(info.pos[0], info.pos[2]);
         snprintf(line, sizeof(line), "flyhit t %.1f hover %.2f bodyAboveGround %.2f hpLost %.0f",
             t, m_Swarm.GetKindParams().bossHover, info.pos[1] - ground, m_Hp0 - Swarm::HpFromFixed(info.hp));

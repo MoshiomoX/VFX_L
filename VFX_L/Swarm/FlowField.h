@@ -14,7 +14,7 @@
 //   全域のまま、別スレッドの作業用の場で作り、出来たら結果だけ貰う（TakeResult）。作業領域は場ごとに持つ（同時に 2 つ作れる）
 // ============================================================
 #pragma once
-#include "Swarm/SwarmTypes.h"
+#include "Swarm/SwarmCoreTypes.h"
 
 #include <SimpleMath.h>
 #include <vector>

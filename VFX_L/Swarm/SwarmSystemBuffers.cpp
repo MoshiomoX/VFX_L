@@ -3,6 +3,10 @@
 // GPU のバッファと view をまとめて作る（CreateBuffers）。
 // ============================================================
 #include "Swarm/SwarmSystem.h"
+#include "Swarm/SwarmReadback.h"
+#include "Swarm/SwarmWindSources.h"
+#include "Swarm/SwarmBeamTargets.h"
+#include "Swarm/SwarmCorpses.h"
 #include "Graphics/Shader/ComputeShader.h"
 #include "Particle/GPUParticleSystem.h"
 #include "Graphics/Shader/VertexShader.h"
@@ -258,78 +262,35 @@ bool SwarmSystem::CreateBuffers(ID3D11Device* device)
     if (!makeRaw(16, m_EmitBudget, m_EmitBudgetUAV, "emitBudget")) return false;
     if (!makeRaw(16, m_RecycleClaim, m_RecycleClaimUAV, "recycleClaim")) return false;
     if (!makeRaw(16, m_SpriteHead, m_SpriteHeadUAV, "spriteHead")) return false;
-    // ---- 死んだ敵の砕け散り：槽毎の前フレームの生死、死体の環とその通し番号 ----
-    if (!makeState(Swarm::kMaxEnemies, m_EnemyPrevAliveBuffer, m_EnemyPrevAliveUAV, m_EnemyPrevAliveSRV, "prevAlive")) return false;
-    if (!makeStructured(sizeof(Swarm::Corpse), Swarm::kMaxCorpses,
-        m_CorpseBuffer, m_CorpseUAV, m_CorpseSRV, "corpse")) return false;
-    if (!makeRaw(16, m_CorpseHead, m_CorpseHeadUAV, "corpseHead")) return false;
+    // ---- 死んだ敵の砕け散り：槽毎の前フレームの生死、死体の環とその通し番号（0 で始める）----
+    if (!m_Corpses->CreateBuffers(device, m_Context)) return false;
     if (!makeRaw(sizeof(Swarm::BossInfo), m_BossInfoBuffer, m_BossInfoUAV, "bossInfo")) return false;
-    // 局所の風源の表（砂旋 → 草・落ち葉・粒子）
-    if (!makeStructured(sizeof(Swarm::WindSource), Swarm::kMaxWindSources,
-        m_WindSourceBuffer, m_WindSourceUAV, m_WindSourceSRV, "windSources")) return false;
-    if (!makeRaw(16, m_WindSourceCount, m_WindSourceCountUAV, "windSourceCount")) return false;
-    if (!CreateWindSourceReadback(device)) return false;   // CPU のマント・転がり草が読む写し
-    if (!CreateLifestealReadback(device)) return false;    // 吸血の累計
-    if (!CreateNearestTargetReadback(device)) return false;  // 優先度なしの一番近い敵
-    {
-        // CPU の風源（突風）：毎フレーム Map で書く DYNAMIC の structured buffer
-        D3D11_BUFFER_DESC bd = {};
-        bd.ByteWidth = sizeof(Swarm::WindSource) * Swarm::kMaxWindSources;
-        bd.Usage = D3D11_USAGE_DYNAMIC;
-        bd.BindFlags = D3D11_BIND_SHADER_RESOURCE;
-        bd.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-        bd.MiscFlags = D3D11_RESOURCE_MISC_BUFFER_STRUCTURED;
-        bd.StructureByteStride = sizeof(Swarm::WindSource);
-        if (FAILED(m_Device->CreateBuffer(&bd, nullptr, &m_WindBurstBuffer))) return false;
-        D3D11_SHADER_RESOURCE_VIEW_DESC sd = {};
-        sd.Format = DXGI_FORMAT_UNKNOWN;
-        sd.ViewDimension = D3D11_SRV_DIMENSION_BUFFER;
-        sd.Buffer.NumElements = Swarm::kMaxWindSources;
-        if (FAILED(m_Device->CreateShaderResourceView(m_WindBurstBuffer.Get(), &sd, &m_WindBurstSRV))) return false;
-    }
-    {
-        // Boss の様子のリードバック（counter と同じく 3 枚を輪転）
-        if (!m_BossStaging.Create(device, sizeof(Swarm::BossInfo))) return false;
-        m_BossInfo = {};
-    }
+    // 局所の風源の表（砂旋・渦・突風 → 草・落ち葉・粒子）と、CPU の風源・読み戻し
+    if (!m_Wind->Initialize(device)) return false;
+    if (!CreateLifestealBuffer(device)) return false;      // 吸血の累計
+    if (!CreateNearestTargetBuffer(device)) return false;  // 優先度なしの一番近い敵
+    // counter 以外の読み戻しの staging（Boss・エリート・被弾・範囲の誕生・出来事の環・吸血・一番近い敵）
+    if (!m_Readback->Create(device)) return false;
     {
         // プレイヤーが受けた打撃の向き（ノックバック用）。永久に累積するので作った時に 1 度だけ 0 にする
         if (!makeRaw(sizeof(Swarm::PlayerHitInfo), m_PlayerHitBuffer, m_PlayerHitUAV, "playerHits")) return false;
         const UINT zero[4] = { 0, 0, 0, 0 };
         m_Context->ClearUnorderedAccessViewUint(m_PlayerHitUAV.Get(), zero);
-        if (!m_PlayerHitStaging.Create(device, sizeof(Swarm::PlayerHitInfo))) return false;
-        m_LastPlayerHits = {};
-        m_PendingPlayerHits = {};
     }
     {
         // 生まれた範囲の数（累計。[0] 揺らす範囲、[1 + レシピ] レシピ毎）。作った時に 1 度だけ 0 にする
-        const UINT bytes = (UINT)(sizeof(uint32_t) * kAreaBirthSlots);
+        const UINT bytes = SwarmReadback::kAreaBirthBytes;
         if (!makeRaw(bytes, m_AreaBirthBuffer, m_AreaBirthUAV, "areaBirths")) return false;
         const UINT zero[4] = { 0, 0, 0, 0 };
         m_Context->ClearUnorderedAccessViewUint(m_AreaBirthUAV.Get(), zero);
-        if (!m_AreaBirthStaging.Create(device, bytes)) return false;
-        m_LastAreaBirths = {};
-        m_PendingShakes = 0;
-        m_PendingAreaBirths = {};
     }
-    {
-        // 光線の標的（チャンネル毎 32B）。slot = 0xFFFFFFFF・serial 0 で始める（どの光線の答えでもない）
-        const UINT bytes = sizeof(Swarm::BeamTarget) * Swarm::kMaxBeams;
-        if (!makeRaw(bytes, m_BeamTargetBuffer, m_BeamTargetUAV, "beamTargets")) return false;
-        const UINT zero[4] = { 0, 0, 0, 0 };
-        m_Context->ClearUnorderedAccessViewUint(m_BeamTargetUAV.Get(), zero);
-        if (!m_BeamTargetStaging.Create(device, bytes)) return false;
-        m_CachedBeamTargetCB = {};
-        for (auto& t : m_BeamTargets) t = {};
-    }
+    // 光線の標的（チャンネル毎 32B）と読み戻し
+    if (!m_BeamTargets->CreateBuffers(device, m_Context)) return false;
     {
         // 誘発の環（先頭 16B = 総数 + 16B × kMaxTriggerEvents）と、そのリードバック
         const UINT bytes = 16u + sizeof(Swarm::TriggerEvent) * Swarm::kMaxTriggerEvents;
         if (!makeRaw(bytes, m_TriggerBuffer, m_TriggerUAV, "trigger")) return false;
 
-        if (!m_TriggerStaging.Create(device, bytes)) return false;
-        m_TriggerRead = 0;
-        m_TriggerEvents.clear();
     }
     {
         // 敵の出来事の環（先頭 16B = 総数 + 16B × kMaxEnemyEvents）と、そのリードバック
@@ -338,9 +299,6 @@ bool SwarmSystem::CreateBuffers(ID3D11Device* device)
         const UINT zero[4] = { 0, 0, 0, 0 };
         m_Context->ClearUnorderedAccessViewUint(m_EnemyEventUAV.Get(), zero);
 
-        if (!m_EnemyEventStaging.Create(device, bytes)) return false;
-        m_EnemyEventRead = 0;
-        m_EnemyEvents.clear();
     }
     {
         // ダメージの数字：槽毎の前フレームの hp・溜め、環（先頭 16B = 総数 + 16B × kMaxDamageTexts）と staging
@@ -354,26 +312,6 @@ bool SwarmSystem::CreateBuffers(ID3D11Device* device)
         m_Context->ClearUnorderedAccessViewUint(m_EnemyPrevHpUAV.Get(), zero);
         m_Context->ClearUnorderedAccessViewUint(m_DamagePendingUAV.Get(), zero);
 
-        if (!m_DamageTextStaging.Create(device, bytes)) return false;
-        m_DamageTextRead = 0;
-        m_DamageTexts.clear();
-    }
-    {
-        // 地面の警告の輪（CPU が毎フレーム書く。動的の StructuredBuffer）
-        D3D11_BUFFER_DESC bd = {};
-        bd.ByteWidth = sizeof(WarnCircle) * kMaxWarnCircles;
-        bd.Usage = D3D11_USAGE_DYNAMIC;
-        bd.BindFlags = D3D11_BIND_SHADER_RESOURCE;
-        bd.CPUAccessFlags = D3D11_CPU_ACCESS_WRITE;
-        bd.MiscFlags = D3D11_RESOURCE_MISC_BUFFER_STRUCTURED;
-        bd.StructureByteStride = sizeof(WarnCircle);
-        if (FAILED(device->CreateBuffer(&bd, nullptr, &m_WarnCircleBuffer))) return false;
-        D3D11_SHADER_RESOURCE_VIEW_DESC sv = {};
-        sv.Format = DXGI_FORMAT_UNKNOWN;
-        sv.ViewDimension = D3D11_SRV_DIMENSION_BUFFER;
-        sv.Buffer.NumElements = kMaxWarnCircles;
-        if (FAILED(device->CreateShaderResourceView(m_WarnCircleBuffer.Get(), &sv, &m_WarnCircleSRV))) return false;
-        m_WarnCircleCount = 0;
     }
     // ---- 定数バッファ ----
     // ※ComputeShader::WriteBuffer が反射から自前の CB を持つ場合は未使用。
@@ -459,9 +397,6 @@ bool SwarmSystem::CreateBuffers(ID3D11Device* device)
         m_Context->ClearUnorderedAccessViewUint(m_EnemyClimbUAV.Get(), zero);   // 誰も壁を登っていない
         m_Context->ClearUnorderedAccessViewUint(m_SpriteUAV.Get(), zero);       // alive = 0
         m_Context->ClearUnorderedAccessViewUint(m_SpriteHeadUAV.Get(), zero);
-        m_Context->ClearUnorderedAccessViewUint(m_EnemyPrevAliveUAV.Get(), zero);   // 全員「前は死んでいた」
-        m_Context->ClearUnorderedAccessViewUint(m_CorpseUAV.Get(), zero);           // birth 0 = 空き
-        m_Context->ClearUnorderedAccessViewUint(m_CorpseHeadUAV.Get(), zero);
         const UINT unseen[4] = { 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu, 0xFFFFFFFFu };
         m_Context->ClearUnorderedAccessViewUint(m_AreaSeenUAV.Get(), unseen);
     }

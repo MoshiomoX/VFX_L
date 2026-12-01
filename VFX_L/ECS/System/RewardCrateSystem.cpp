@@ -257,24 +257,24 @@ int RewardCrateSystem::Price() const
 // ============================================================
 bool RewardCrateSystem::DrawImGui(InteractionSystem& interaction, const LevelUpSystem& levelUp)
 {
-    if (!ImGui::CollapsingHeader("Reward Crates"))
+    if (!ImGui::CollapsingHeader("報酬箱"))
         return false;
 
-    ImGui::Text("Remaining : %d   offers so far : %d", (int)m_Crates.size(), levelUp.GetTotalOffers());
-    ImGui::Text("Focus     : %s", interaction.HasFocus() ? "YES (press F / Pad B)" : "none");
-    ImGui::Text("Opened %d   next price %d gold", m_Opened, Price());
-    ImGui::DragInt("Base Price", &basePrice, 1, 0, 1000);
-    ImGui::DragFloat("Price Growth x", &priceGrowth, 0.01f, 1.0f, 3.0f);
-    ImGui::DragInt("Count (near start)", &m_Count, 1, 0, 30);
-    ImGui::DragInt("Count (summit)", &m_SummitCount, 1, 0, 10);
-    ImGui::DragInt("Count (mine)", &m_MineCount, 1, 0, 10);
-    ImGui::DragFloatRange2("Distance (m)", &m_MinDist, &m_MaxDist, 0.5f, 0.0f, 90.0f);
-    ImGui::DragFloat("Spacing (m)", &m_Spacing, 0.1f, 0.0f, 30.0f);
-    ImGui::DragFloat("Size (m)", &m_Size, 0.01f, 0.1f, 3.0f);
-    ImGui::DragFloat("Bob Height", &interaction.bobHeight, 0.005f, 0.0f, 1.0f);
-    ImGui::DragFloat("Spin (deg/s)", &interaction.spinSpeed, 1.0f, 0.0f, 360.0f);
-    const bool respawn = ImGui::Button("Respawn Crates");
+    ImGui::Text("残り : %d   これまでの選択肢の提示 : %d", (int)m_Crates.size(), levelUp.GetTotalOffers());
+    ImGui::Text("フォーカス : %s", interaction.HasFocus() ? "あり (F / パッドの B で開く)" : "なし");
+    ImGui::Text("開けた数 %d   次の価格 %d ゴールド", m_Opened, Price());
+    ImGui::DragInt("基本価格", &basePrice, 1, 0, 1000);
+    ImGui::DragFloat("価格の上昇倍率", &priceGrowth, 0.01f, 1.0f, 3.0f);
+    ImGui::DragInt("数 (開始地点の近く)", &m_Count, 1, 0, 30);
+    ImGui::DragInt("数 (山頂)", &m_SummitCount, 1, 0, 10);
+    ImGui::DragInt("数 (洞窟)", &m_MineCount, 1, 0, 10);
+    ImGui::DragFloatRange2("距離 (m)", &m_MinDist, &m_MaxDist, 0.5f, 0.0f, 90.0f);
+    ImGui::DragFloat("間隔 (m)", &m_Spacing, 0.1f, 0.0f, 30.0f);
+    ImGui::DragFloat("サイズ (m)", &m_Size, 0.01f, 0.1f, 3.0f);
+    ImGui::DragFloat("上下に揺れる高さ", &interaction.bobHeight, 0.005f, 0.0f, 1.0f);
+    ImGui::DragFloat("回転速度 (deg/s)", &interaction.spinSpeed, 1.0f, 0.0f, 360.0f);
+    const bool respawn = ImGui::Button("報酬箱を出し直す");
     ImGui::SameLine();
-    ImGui::TextDisabled("around the player");
+    ImGui::TextDisabled("プレイヤーの周りに");
     return respawn;
 }

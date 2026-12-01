@@ -132,7 +132,7 @@ public:
     ID3D11ShaderResourceView* GetPondTopSRV() const { return m_PondTopSRV.Get(); }
 
     // 草の後：波紋を進めて描く。areas / areaStates = SwarmSystem::GetAreaSRV / GetAreaStateSRV（範囲が出た瞬間に波紋）、
-    // windSources = SwarmSystem::GetWindSourceSRV（null = 無し）
+    // windSources = SwarmSystem::Wind().SRV()（null = 無し）
     void Render(Renderer& renderer, CameraBase& camera,
         ID3D11ShaderResourceView* areas, ID3D11ShaderResourceView* areaStates, ID3D11ShaderResourceView* windSources);
 

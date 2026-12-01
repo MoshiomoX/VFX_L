@@ -15,6 +15,7 @@
 //            19 秒から足跡の上に風源 → 2 秒で何枚残るか。21.2 秒 done
 // ============================================================
 #include "Debug/AutoTest/AutoTestCommon.h"
+#include "Swarm/SwarmWindSources.h"
 #include "World/SandField.h"
 
 namespace
@@ -185,7 +186,7 @@ void AutoTestSand::Run()
         w.updraft = 4.5f;
         w.inflow = 1.8f;
         w.fade = 1.0f;
-        if (t < 3.0f) m_Swarm.AddFrameWindSource(w);
+        if (t < 3.0f) m_Swarm.Wind().AddFrameSource(w);
         if (m_AutoStep == 11) { Look(Front(0.0f, 7.0f)); m_AutoStep = 12; }
         if (m_AutoStep == 12 && t >= 1.2f)
         {
@@ -301,7 +302,7 @@ void AutoTestSand::Run()
         Swarm::WindSource w = {};
         w.pos[0] = c.x + 2.0f; w.pos[1] = c.y; w.pos[2] = c.z;
         w.radius = 6.0f; w.swirl = 13.0f; w.updraft = 4.5f; w.inflow = 1.8f; w.fade = 1.0f;
-        m_Swarm.AddFrameWindSource(w);
+        m_Swarm.Wind().AddFrameSource(w);
         if (m_AutoStep == 24)
         {
             char line[120];

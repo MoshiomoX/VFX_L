@@ -8,37 +8,37 @@ const char* BossMoveName(BossMove m)
 {
     switch (m)
     {
-    case BossMove::Slam:      return "slam";
-    case BossMove::RockRain:  return "rockrain";
-    case BossMove::Shockwave: return "shockwave";
-    case BossMove::Charge:    return "charge";
-    case BossMove::Summon:    return "summon";
-    case BossMove::SandSpear: return "sandspear";
-    case BossMove::Burrow:    return "burrow";
-    case BossMove::Quicksand: return "quicksand";
-    case BossMove::Sting:     return "sting";
-    case BossMove::ClawSweep: return "clawsweep";
-    case BossMove::ChainPull: return "chainpull";
-    case BossMove::Pounce:    return "pounce";
-    case BossMove::ClawCombo: return "clawcombo";
-    case BossMove::Howl:      return "howl";
-    case BossMove::AntlerToss: return "antlertoss";
-    case BossMove::AntlerBolt: return "antlerbolt";
-    case BossMove::DustDevils: return "dustdevils";
-    case BossMove::DjinnBreath: return "djinnbreath";
-    case BossMove::DjinnShift: return "djinnshift";
-    case BossMove::SandFist:  return "sandfist";
-    case BossMove::CurseOrbs: return "curseorbs";
-    case BossMove::RaiseDead: return "raisedead";
-    case BossMove::ShadowStep: return "shadowstep";
-    case BossMove::CurseFloor: return "cursefloor";
-    case BossMove::BeastDive: return "beastdive";
-    case BossMove::PetrifyBreath: return "petrifybreath";
-    case BossMove::WingGust:  return "winggust";
-    case BossMove::TailSweep: return "tailsweep";
-    case BossMove::SkyCrush:  return "skycrush";
-    case BossMove::FeatherShards: return "feathershards";
-    default:                  return "none";
+    case BossMove::Slam:      return "重撃";
+    case BossMove::RockRain:  return "投石雨";
+    case BossMove::Shockwave: return "衝撃波";
+    case BossMove::Charge:    return "突進";
+    case BossMove::Summon:    return "召喚";
+    case BossMove::SandSpear: return "砂の槍";
+    case BossMove::Burrow:    return "砂潜り奇襲";
+    case BossMove::Quicksand: return "流砂";
+    case BossMove::Sting:     return "毒針";
+    case BossMove::ClawSweep: return "鋏の薙ぎ払い";
+    case BossMove::ChainPull: return "鎖の引き寄せ";
+    case BossMove::Pounce:    return "飛びかかり";
+    case BossMove::ClawCombo: return "爪の三連";
+    case BossMove::Howl:      return "遠吠え";
+    case BossMove::AntlerToss: return "角の振り上げ";
+    case BossMove::AntlerBolt: return "角の雷撃";
+    case BossMove::DustDevils: return "砂嵐召喚";
+    case BossMove::DjinnBreath: return "炎の息";
+    case BossMove::DjinnShift: return "砂渡り";
+    case BossMove::SandFist:  return "砂の拳";
+    case BossMove::CurseOrbs: return "呪いの玉";
+    case BossMove::RaiseDead: return "死者の目覚め";
+    case BossMove::ShadowStep: return "影へ消える";
+    case BossMove::CurseFloor: return "呪いの床";
+    case BossMove::BeastDive: return "急降下";
+    case BossMove::PetrifyBreath: return "石化の息";
+    case BossMove::WingGust:  return "翼の突風";
+    case BossMove::TailSweep: return "尾の薙ぎ払い";
+    case BossMove::SkyCrush:  return "天からの圧殺";
+    case BossMove::FeatherShards: return "石羽の散弾";
+    default:                  return "なし";
     }
 }
 
@@ -204,19 +204,19 @@ void BossBrain::OnStarted(BossMove m, bool enraged)
 
 void BossBrain::DrawImGui()
 {
-    ImGui::DragFloat("Near < (m)##brain", &nearDist, 0.5f, 0.0f, 100.0f);
-    ImGui::DragFloat("Far > (m)##brain", &farDist, 0.5f, 0.0f, 100.0f);
-    ImGui::DragFloat("Enraged cooldown x##brain", &enragedCooldownMul, 0.01f, 0.1f, 2.0f);
+    ImGui::DragFloat("近い < (m)##brain", &nearDist, 0.5f, 0.0f, 100.0f);
+    ImGui::DragFloat("遠い > (m)##brain", &farDist, 0.5f, 0.0f, 100.0f);
+    ImGui::DragFloat("狂暴化時のクールダウン x##brain", &enragedCooldownMul, 0.01f, 0.1f, 2.0f);
     for (int i = 0; i < (int)BossMove::Count; ++i)
     {
         Rule& r = rules[i];
         ImGui::PushID(i);
         ImGui::Checkbox(BossMoveName((BossMove)i), &r.enabled);
         ImGui::SameLine(110.0f);
-        ImGui::Text("cd %.1f s  (last: %s)", m_Cooldown[i] > 0.0f ? m_Cooldown[i] : 0.0f, BossMoveName(m_Last));
-        ImGui::DragFloat("Cooldown (s)", &r.cooldown, 0.1f, 0.0f, 60.0f);
-        ImGui::DragFloat3("Weight near / mid / far", &r.wNear, 0.05f, 0.0f, 10.0f);
-        ImGui::DragFloat2("Min / max dist (m)", &r.minDist, 0.5f, 0.0f, 200.0f);
+        ImGui::Text("クールダウン %.1f s  (直前: %s)", m_Cooldown[i] > 0.0f ? m_Cooldown[i] : 0.0f, BossMoveName(m_Last));
+        ImGui::DragFloat("クールダウン (s)", &r.cooldown, 0.1f, 0.0f, 60.0f);
+        ImGui::DragFloat3("重み 近 / 中 / 遠", &r.wNear, 0.05f, 0.0f, 10.0f);
+        ImGui::DragFloat2("距離 最小 / 最大 (m)", &r.minDist, 0.5f, 0.0f, 200.0f);
         ImGui::PopID();
     }
 }

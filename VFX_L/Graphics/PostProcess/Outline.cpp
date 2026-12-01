@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // Outline.cpp
 // ============================================================
 #include "Graphics/PostProcess/Outline.h"
@@ -98,18 +98,18 @@ void Outline::Render(ID3D11DeviceContext* context, Graphics& graphics, CameraBas
 
 void Outline::DrawImGui()
 {
-    ImGui::Checkbox("Outline", &m_Params.enabled);
-    ImGui::DragFloat("Outline Thickness (px@1080)", &m_Params.thickness, 0.05f, 0.5f, 6.0f);
-    ImGui::DragFloat("Outline Threshold", &m_Params.threshold, 0.001f, 0.002f, 0.5f, "%.3f");
-    ImGui::DragFloatRange2("Outline Fade (m)", &m_Params.fadeStart, &m_Params.fadeEnd, 0.5f, 0.0f, 500.0f);
-    ImGui::SliderFloat("Outline Strength", &m_Params.strength, 0.0f, 1.0f);
-    ImGui::ColorEdit3("Outline Tint", &m_Params.tint.x);
-    ImGui::Checkbox("Outline Debug (depth stripes)", &m_Params.debugView);
-    ImGui::SeparatorText("Faction Outline (stencil)");
-    ImGui::Checkbox("Faction Outline", &m_Params.factionEnabled);
-    ImGui::ColorEdit3("Friend Color", &m_Params.friendColor.x);
-    ImGui::ColorEdit3("Enemy Color", &m_Params.enemyColor.x);
-    ImGui::DragFloat("Friend Thickness x", &m_Params.friendThicknessMul, 0.05f, 0.5f, 4.0f);
-    ImGui::DragFloat("Enemy Thickness x", &m_Params.enemyThicknessMul, 0.05f, 0.5f, 4.0f);
-    ImGui::SliderFloat("Faction Strength", &m_Params.factionStrength, 0.0f, 1.0f);
+    ImGui::Checkbox("アウトライン", &m_Params.enabled);
+    ImGui::DragFloat("アウトラインの太さ (px@1080)", &m_Params.thickness, 0.05f, 0.5f, 6.0f);
+    ImGui::DragFloat("アウトラインのしきい値", &m_Params.threshold, 0.001f, 0.002f, 0.5f, "%.3f");
+    ImGui::DragFloatRange2("アウトラインのフェード (m)", &m_Params.fadeStart, &m_Params.fadeEnd, 0.5f, 0.0f, 500.0f);
+    ImGui::SliderFloat("アウトラインの強さ", &m_Params.strength, 0.0f, 1.0f);
+    ImGui::ColorEdit3("アウトラインの色味", &m_Params.tint.x);
+    ImGui::Checkbox("アウトラインのデバッグ (深度の縞)", &m_Params.debugView);
+    ImGui::SeparatorText("陣営アウトライン (ステンシル)");
+    ImGui::Checkbox("陣営アウトライン", &m_Params.factionEnabled);
+    ImGui::ColorEdit3("味方の色", &m_Params.friendColor.x);
+    ImGui::ColorEdit3("敵の色", &m_Params.enemyColor.x);
+    ImGui::DragFloat("味方の太さの倍率", &m_Params.friendThicknessMul, 0.05f, 0.5f, 4.0f);
+    ImGui::DragFloat("敵の太さの倍率", &m_Params.enemyThicknessMul, 0.05f, 0.5f, 4.0f);
+    ImGui::SliderFloat("陣営アウトラインの強さ", &m_Params.factionStrength, 0.0f, 1.0f);
 }

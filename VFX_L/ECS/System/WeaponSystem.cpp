@@ -2,6 +2,8 @@
 // WeaponSystem.cpp
 // ============================================================
 #include "ECS/System/WeaponSystem.h"
+#include "Swarm/SwarmReadback.h"
+#include "VFX_Editor/VFXId.h"
 #include "ECS/Registry.h"
 #include "Component/TransformComponent.h"
 #include "Component/ColliderComponent.h"
@@ -10,6 +12,7 @@
 #include "Player/PlayerStateComponent.h"
 #include "Collider/CollisionSystem.h"
 #include "Swarm/SwarmSystem.h"
+#include "Swarm/SwarmBeamTargets.h"
 #include "Swarm/ProjectileProfile.h"
 #include "Swarm/AreaProfile.h"
 #include "Swarm/AreaVFXPlayer.h"
@@ -277,7 +280,7 @@ void WeaponSystem::Update(Registry& reg, float dt, const CollisionSystem& collis
 
     // 基本魔法の弾が消えた場所（リードバックなので 2〜3 フレーム古い）。上級魔法はここでだけ撃つ
     m_TriggerEvents.clear();
-    if (m_Swarm) m_Swarm->ConsumeTriggerEvents(m_TriggerEvents);
+    if (m_Swarm) m_Swarm->Readback().ConsumeTriggerEvents(m_TriggerEvents);
     // CPU 側の誘発（アークボルトの稲妻の終点）も同じ列に
     m_TriggerEvents.insert(m_TriggerEvents.end(), m_CpuTriggerEvents.begin(), m_CpuTriggerEvents.end());
     m_CpuTriggerEvents.clear();
@@ -366,7 +369,7 @@ void WeaponSystem::Update(Registry& reg, float dt, const CollisionSystem& collis
                     float closeBest = wand.range;
                     Vector3 cp;
                     float cd = 0.0f;
-                    if (m_Swarm && m_Swarm->GetNearestEnemy(cp, cd))
+                    if (m_Swarm && m_Swarm->Readback().GetNearestEnemy(cp, cd))
                     {
                         const float d = (cp - muzzle).Length();
                         if (d < closeBest) { closeBest = d; m_ClosePos = cp; m_HasClose = true; }
@@ -971,11 +974,11 @@ void WeaponSystem::UpdateBeams(float dt, const Vector3& muzzle, const CollisionS
         {
             b.hasTarget = false;
             if (b.chainAnswer < 0 && m_Swarm)
-                b.chainAnswer = m_Swarm->QueryBeamTarget(b.channel, b.chainSerial, b.chainNext, slot);
+                b.chainAnswer = m_Swarm->BeamTargets().Query(b.channel, b.chainSerial, b.chainNext, slot);
         }
         else
         {
-            b.hasTarget = m_Swarm && m_Swarm->QueryBeamTarget(b.channel, b.serial, tp, slot) == 1;
+            b.hasTarget = m_Swarm && m_Swarm->BeamTargets().Query(b.channel, b.serial, tp, slot) == 1;
             if (b.hasTarget)
             {
                 b.targetPos = tp;
@@ -1001,11 +1004,11 @@ void WeaponSystem::UpdateBeams(float dt, const Vector3& muzzle, const CollisionS
             {
                 // 除外する敵: 今届いた敵 + この連鎖で前に届いた 2 体
                 const uint32_t ex[3] = { b.lockedSlot, b.chainVisited[0], b.chainVisited[1] };
-                m_Swarm->SetBeamTarget(b.channel, b.chainAnswer < 0 ? Swarm::kBeamTargetChain : Swarm::kBeamTargetIdle,
+                m_Swarm->BeamTargets().Set(b.channel, b.chainAnswer < 0 ? Swarm::kBeamTargetChain : Swarm::kBeamTargetIdle,
                     start, Vector3::Zero, b.length, b.chainSeek, b.chainSerial, ex);
             }
             else
-                m_Swarm->SetBeamTarget(b.channel, b.targetStarted ? Swarm::kBeamTargetTrack : Swarm::kBeamTargetStart,
+                m_Swarm->BeamTargets().Set(b.channel, b.targetStarted ? Swarm::kBeamTargetTrack : Swarm::kBeamTargetStart,
                     start, b.dir, b.length, b.seek, b.serial);
         }
         b.targetStarted = true;
@@ -1079,6 +1082,6 @@ void WeaponSystem::UpdateBeams(float dt, const Vector3& muzzle, const CollisionS
     auto finished = [](const ActiveBeam& b) { return b.charge <= 0.0f && b.timeLeft <= 0.0f && b.chainLeft <= 0; };
     for (const auto& b : m_Beams)
         if (finished(b) && m_Swarm)
-            m_Swarm->SetBeamTarget(b.channel, Swarm::kBeamTargetIdle, Vector3::Zero, Vector3::Zero, 0.0f, Vector3::Zero, 0);
+            m_Swarm->BeamTargets().Set(b.channel, Swarm::kBeamTargetIdle, Vector3::Zero, Vector3::Zero, 0.0f, Vector3::Zero, 0);
     m_Beams.erase(std::remove_if(m_Beams.begin(), m_Beams.end(), finished), m_Beams.end());
 }

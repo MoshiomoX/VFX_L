@@ -2,6 +2,8 @@
 // AreaProfile.cpp
 // ============================================================
 #include "Swarm/AreaProfile.h"
+#include "Swarm/SwarmCoreTypes.h"
+#include "VFX_Editor/VFXId.h"
 #include "Swarm/SwarmVFXTable.h"
 
 using namespace DirectX::SimpleMath;

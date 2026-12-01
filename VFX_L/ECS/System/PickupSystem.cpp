@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // PickupSystem.cpp
 // ============================================================
 #include "ECS/System/PickupSystem.h"
@@ -158,15 +158,15 @@ std::vector<Vector3> PickupSystem::GetPositions() const
 
 void PickupSystem::DrawImGui(Registry& reg, const GridWorld& grid, const Vector3& player)
 {
-    if (!ImGui::CollapsingHeader("Pickups (Magnet)"))
+    if (!ImGui::CollapsingHeader("拾えるアイテム (磁石)"))
         return;
-    ImGui::Text("on map %d   picked %d   next in %.0f s", (int)m_Magnets.size(), m_Picked, m_NextSpawn);
-    ImGui::DragInt("Initial Count", &initialCount, 0.1f, 0, 20);
-    ImGui::DragInt("Max On Map", &maxOnMap, 0.1f, 0, 20);
-    ImGui::DragFloat("Respawn Interval (s)", &respawnInterval, 1.0f, 1.0f, 600.0f);
-    ImGui::DragFloatRange2("Start Ring", &startRingMin, &startRingMax, 0.5f, 2.0f, 100.0f);
-    ImGui::DragFloatRange2("Ring", &ringMin, &ringMax, 0.5f, 2.0f, 100.0f);
-    ImGui::DragFloat("Pickup Radius", &pickupRadius, 0.05f, 0.2f, 5.0f);
-    ImGui::DragFloat("Magnet Seconds", &magnetSeconds, 0.05f, 0.05f, 5.0f);
-    if (ImGui::Button("Place Magnet Nearby")) Place(reg, grid, player, 4.0f, 6.0f);
+    ImGui::Text("マップ上 %d   取得 %d   次の出現まで %.0f s", (int)m_Magnets.size(), m_Picked, m_NextSpawn);
+    ImGui::DragInt("最初の数", &initialCount, 0.1f, 0, 20);
+    ImGui::DragInt("マップ上の最大数", &maxOnMap, 0.1f, 0, 20);
+    ImGui::DragFloat("再出現の間隔 (s)", &respawnInterval, 1.0f, 1.0f, 600.0f);
+    ImGui::DragFloatRange2("開始時の出現リング", &startRingMin, &startRingMax, 0.5f, 2.0f, 100.0f);
+    ImGui::DragFloatRange2("出現リング", &ringMin, &ringMax, 0.5f, 2.0f, 100.0f);
+    ImGui::DragFloat("取得半径", &pickupRadius, 0.05f, 0.2f, 5.0f);
+    ImGui::DragFloat("磁石の吸引時間 (s)", &magnetSeconds, 0.05f, 0.05f, 5.0f);
+    if (ImGui::Button("近くに磁石を置く")) Place(reg, grid, player, 4.0f, 6.0f);
 }

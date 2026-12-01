@@ -113,7 +113,7 @@ public:
     void Update(float dt, const DirectX::SimpleMath::Vector3& player, bool grounded, bool sliding);
     // 世界の風（WeatherSystem::Wind）。毎フレーム渡す
     void SetWind(const WindState& wind) { m_Wind = wind; }
-    // 局所の風源（砂旋など。SwarmSystem::GetWindSourceSRV）。Render の前に毎フレーム。null = 無し
+    // 局所の風源（砂旋など。SwarmSystem::Wind().SRV()）。Render の前に毎フレーム。null = 無し
     void SetWindSources(ID3D11ShaderResourceView* srv) { m_WindSourceSRV = srv; }
     // 燃え跡：温度（x）・燃料（y）のテクスチャ（GrassFireField::GetSRV）と、燃えていると見なす温度。null = 無し
     void SetFire(ID3D11ShaderResourceView* fire, float ignite, ID3D11ShaderResourceView* dry)

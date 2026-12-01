@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // DifficultyCurve.cpp
 // ============================================================
 #include "Enemy/Spawn/DifficultyCurve.h"
@@ -119,9 +119,9 @@ bool DifficultyCurve::Load(const char* path)
 void DifficultyCurve::DrawImGui(float nowMinutes, float offsetMinutes)
 {
     const Sample now = Evaluate(nowMinutes);
-    ImGui::Text("now %.1f min: spawn %.2f /s  HP x%.2f  damage x%.2f", nowMinutes, now.spawnRate, now.hpMul, now.damageMul);
+    ImGui::Text("現在 %.1f min: 出現 %.2f /s  HP x%.2f  ダメージ x%.2f", nowMinutes, now.spawnRate, now.hpMul, now.damageMul);
 
-    ImGui::TextDisabled("   min     spawn/s    HP x     dmg x");
+    ImGui::TextDisabled("   min     出現/s     HP x    ダメージ x");
     bool sortNeeded = false;
     int removeAt = -1;
     for (size_t i = 0; i < points.size(); ++i)
@@ -147,18 +147,18 @@ void DifficultyCurve::DrawImGui(float nowMinutes, float offsetMinutes)
     if (sortNeeded)
         std::sort(points.begin(), points.end(), [](const Point& a, const Point& b) { return a.minute < b.minute; });
 
-    if (ImGui::Button("+ Point"))
+    if (ImGui::Button("+ 点を追加"))
     {
         Point p = points.empty() ? Point{} : points.back();
         p.minute += 2.0f;
         points.push_back(p);
     }
     ImGui::SameLine();
-    if (ImGui::Button("Save##diff")) Save();
+    if (ImGui::Button("保存##diff")) Save();
     ImGui::SameLine();
-    if (ImGui::Button("Load##diff")) Load();
+    if (ImGui::Button("読み込み##diff")) Load();
     ImGui::SameLine();
-    if (ImGui::Button("Reset##diff")) Reset();
+    if (ImGui::Button("リセット##diff")) Reset();
 
     // この面の 0〜12 分（表では offsetMinutes 分進めた所から）を 0.5 分刻みで。nowMinutes と同じ物差しで読む。
     // 「湧き × HP」= 毎秒片付けるべき HP の目安（雑魚 1 体 HP 15 を 1 として）
@@ -173,10 +173,10 @@ void DifficultyCurve::DrawImGui(float nowMinutes, float offsetMinutes)
         maxLoad = (std::max)(maxLoad, load[k]);
     }
     char overlay[96];
-    snprintf(overlay, sizeof(overlay), "spawn x HP (table %.0f-%.0f min)  now %.1f",
+    snprintf(overlay, sizeof(overlay), "出現 x HP (表の %.0f-%.0f min)  現在 %.1f",
         offsetMinutes, offsetMinutes + 12.0f, now.spawnRate * now.hpMul);
     ImGui::PlotLines("##load", load, kN, 0, overlay, 0.0f, maxLoad * 1.1f, ImVec2(0.0f, 70.0f));
-    snprintf(overlay, sizeof(overlay), "damage x (table %.0f-%.0f min)  now %.2f",
+    snprintf(overlay, sizeof(overlay), "ダメージ倍率 (表の %.0f-%.0f min)  現在 %.2f",
         offsetMinutes, offsetMinutes + 12.0f, now.damageMul);
     ImGui::PlotLines("##dmg", dmg, kN, 0, overlay, 0.0f, 3.0f, ImVec2(0.0f, 50.0f));
 }

@@ -15,6 +15,7 @@
 //   毎 0.5 秒 `water t <秒> step <段> inWater <0/1> maxAbs <m> moving <texel> rain <0〜1>`（DebugReadRipples）
 // ============================================================
 #include "Debug/AutoTest/AutoTestCommon.h"
+#include "Swarm/SwarmWindSources.h"
 
 namespace
 {
@@ -254,14 +255,14 @@ void AutoTestWater::Run()
         if (!m_RainStopped) { m_Weather.StopNow(); m_RainStopped = true; }
         if (t >= 1.5f)
         {
-            SwarmSystem::WindBurst b;
+            SwarmWindSources::Burst b;
             b.pos = m_Pond;
             b.radius = 6.0f;
             b.swirl = 14.0f;
             b.updraft = 3.0f;
             b.inflow = 2.0f;
             b.life = 3.0f;
-            m_Swarm.AddWindBurst(b);
+            m_Swarm.Wind().AddBurst(b);
             AutoTestLog("water vortex");
             next(11);
         }

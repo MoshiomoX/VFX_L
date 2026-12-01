@@ -15,7 +15,7 @@
 //   エディタが表示できるようにする。
 // ============================================================
 #pragma once
-#include "VFX_Editor/VFXId.h"
+#include "VFX_Editor/VFXIdFwd.h"
 #include "Particle/GPUParticleEmitter.h"
 #include "VFX_Editor/SpriteSheets.h"
 #include "VFX_Editor/VFXLiquidDef.h"

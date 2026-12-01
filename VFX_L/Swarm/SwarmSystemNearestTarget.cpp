@@ -5,12 +5,12 @@
 //   近距離の範囲魔法のために、同じ競争を優先度なしの距離でもう 1 本やる：
 //   ・SwarmEnemyMoveCS（u4）が key = 距離 | スロットを 32B の raw buffer（Swarm::NearestTarget）の key へ InterlockedMin
 //   ・SwarmAimResolveCS（u1）が key から位置と距離を書き、key を空に戻す（次の固定ステップ用）
-//   ・3 枚の staging を輪転してリードバック（2〜3 フレーム遅れ。GetNearestEnemy）
-//   SwarmCounters は 64B で満杯（CLAUDE.md の「既定で変えない」構造体）なので別の buffer にした
+//   ・3 枚の staging を輪転してリードバック（2〜3 フレーム遅れ。SwarmReadback::GetNearestEnemy）
+//   SwarmCounters は 64B で満杯（既定で変えない構造体）なので別の buffer にした
 // ============================================================
 #include "Swarm/SwarmSystem.h"
 
-bool SwarmSystem::CreateNearestTargetReadback(ID3D11Device* device)
+bool SwarmSystem::CreateNearestTargetBuffer(ID3D11Device* device)
 {
     // key は空、距離は 1e30（= 居ない）から始める（Swarm::NearestTarget の既定値）
     const Swarm::NearestTarget init;
@@ -29,33 +29,5 @@ bool SwarmSystem::CreateNearestTargetReadback(ID3D11Device* device)
     ud.Buffer.NumElements = sizeof(init) / 4;
     if (FAILED(device->CreateUnorderedAccessView(m_NearestTargetBuffer.Get(), &ud, &m_NearestTargetUAV))) return false;
 
-    if (!m_NearestTargetStaging.Create(device, sizeof(init))) return false;
-    m_NearestTargetDist = 1.0e30f;
-    return true;
-}
-
-// Flush の終わり（カウンタの写しと同じ頃）に staging へ
-void SwarmSystem::CopyNearestTargetForCPU()
-{
-    m_NearestTargetStaging.Copy(m_Context, m_NearestTargetBuffer.Get());
-}
-
-void SwarmSystem::ReadNearestTarget()
-{
-    m_NearestTargetStaging.TryRead(m_Context, [&](const void* data, bool)
-        {
-            Swarm::NearestTarget t;
-            std::memcpy(&t, data, sizeof(t));
-            m_NearestTargetPos = { t.pos[0], t.pos[1], t.pos[2] };
-            m_NearestTargetDist = t.dist;
-            m_CloseNearCount = t.crowdCount;   // プレイヤーの 10m 以内の敵の数（スマートカメラ用）
-        });
-}
-
-bool SwarmSystem::GetNearestEnemy(DirectX::SimpleMath::Vector3& pos, float& dist) const
-{
-    if (!(m_NearestTargetDist < 1.0e29f)) return false;
-    pos = m_NearestTargetPos;
-    dist = m_NearestTargetDist;
     return true;
 }

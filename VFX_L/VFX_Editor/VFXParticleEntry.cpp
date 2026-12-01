@@ -1,4 +1,4 @@
-#include "VFX_Editor/VFXParticleEntry.h"
+﻿#include "VFX_Editor/VFXParticleEntry.h"
 #include "VFX_Editor/VFXFileList.h"
 #include "Particle/GPUParticleSystem.h"
 #include "Graphics/Model/Model.h"
@@ -202,11 +202,11 @@ namespace
         auto sheetLabel = [](int i) -> std::string
         {
             const auto* s = ParticleSheets::Get(i);
-            if (!s) return std::to_string(i) + ": (none)";
-            return std::to_string(i) + ": " + s->name + (s->texture ? "" : " (missing)");
+            if (!s) return std::to_string(i) + ": （なし）";
+            return std::to_string(i) + ": " + s->name + (s->texture ? "" : " （ファイルなし）");
         };
 
-        if (ImGui::BeginCombo("Texture", sheetLabel(e.textureIndex).c_str()))
+        if (ImGui::BeginCombo("テクスチャ", sheetLabel(e.textureIndex).c_str()))
         {
             for (int i = 0; i < sheetCount; ++i)
             {
@@ -223,14 +223,14 @@ namespace
 
         const auto* sheet = ParticleSheets::Get(e.textureIndex);
         if (!sheet || !sheet->texture)
-            ImGui::TextColored(ImVec4(1, 0.5f, 0.3f, 1), "texture not loaded: particles are invisible");
+            ImGui::TextColored(ImVec4(1, 0.5f, 0.3f, 1), "テクスチャ未読み込み: パーティクルが見えない");
 
         // 格子：0 番だけ手で決める（旧 json の値）、1 番以降は説明 json の形
         int rows = e.atlasRows, cols = e.atlasCols;
         if (e.textureIndex == 0 || !sheet)
         {
-            ImGui::DragInt("Atlas Rows", &e.atlasRows, 1, 1, 16);
-            ImGui::DragInt("Atlas Cols", &e.atlasCols, 1, 1, 16);
+            ImGui::DragInt("アトラスの行数", &e.atlasRows, 1, 1, 16);
+            ImGui::DragInt("アトラスの列数", &e.atlasCols, 1, 1, 16);
             rows = (std::max)(1, e.atlasRows);
             cols = (std::max)(1, e.atlasCols);
         }
@@ -238,21 +238,21 @@ namespace
         {
             rows = sheet->rows;
             cols = sheet->cols;
-            ImGui::TextDisabled("grid %d x %d (from the sheet)", cols, rows);
+            ImGui::TextDisabled("格子 %d x %d（シートの設定）", cols, rows);
         }
         const int cells = rows * cols;
 
         int blend = e.alphaBlend ? 1 : 0;
-        const char* blendNames[] = { "Additive (glow)", "Alpha" };
-        if (ImGui::Combo("Blend##sheet", &blend, blendNames, IM_ARRAYSIZE(blendNames)))
+        const char* blendNames[] = { "加算（発光）", "アルファ" };
+        if (ImGui::Combo("ブレンド##sheet", &blend, blendNames, IM_ARRAYSIZE(blendNames)))
             e.alphaBlend = (blend == 1);
         if (e.alphaBlend && e.textureIndex == 0)
-            ImGui::TextDisabled("sheet 0 has no alpha (black background): use Additive");
+            ImGui::TextDisabled("シート 0 はアルファが無い（黒背景）: 加算を使う");
 
         // 名前付きの範囲
         if (sheet && !sheet->groups.empty())
         {
-            if (ImGui::BeginCombo("Group", "(pick a group)"))
+            if (ImGui::BeginCombo("グループ", "（グループを選ぶ）"))
             {
                 for (const auto& g : sheet->groups)
                 {
@@ -270,32 +270,32 @@ namespace
             }
         }
 
-        const char* modeNames[] = { "Legacy", "Fixed", "Animate (over life)", "Random (at spawn)" };
-        ImGui::Combo("Frames", &e.frameMode, modeNames, IM_ARRAYSIZE(modeNames));
+        const char* modeNames[] = { "旧形式", "固定", "アニメ（寿命に合わせて）", "ランダム（出現時に選ぶ）" };
+        ImGui::Combo("コマの扱い", &e.frameMode, modeNames, IM_ARRAYSIZE(modeNames));
 
         if (e.frameMode == (int)ParticleFrameMode::Legacy)
         {
-            ImGui::Checkbox("Atlas Animate", &e.atlasAnimate);
+            ImGui::Checkbox("フリップブック再生", &e.atlasAnimate);
             if (!e.atlasAnimate)
-                ImGui::SliderInt("Atlas Index", &e.atlasIndex, 0, cells - 1);
+                ImGui::SliderInt("アトラスの番号", &e.atlasIndex, 0, cells - 1);
         }
         else
         {
-            ImGui::SliderInt("First Frame", &e.atlasIndex, 0, cells - 1);
+            ImGui::SliderInt("最初のコマ", &e.atlasIndex, 0, cells - 1);
             e.atlasIndex = std::clamp(e.atlasIndex, 0, cells - 1);
             if (e.frameMode != (int)ParticleFrameMode::Fixed)
             {
-                ImGui::SliderInt("Frame Count", &e.frameCount, 1, (std::max)(1, cells - e.atlasIndex));
+                ImGui::SliderInt("コマ数", &e.frameCount, 1, (std::max)(1, cells - e.atlasIndex));
                 e.frameCount = std::clamp(e.frameCount, 1, (std::max)(1, cells - e.atlasIndex));
             }
             if (sheet && e.atlasIndex < (int)sheet->frames.size())
-                ImGui::TextDisabled("first: %s", sheet->frames[e.atlasIndex].c_str());
+                ImGui::TextDisabled("最初: %s", sheet->frames[e.atlasIndex].c_str());
             if (e.frameMode == (int)ParticleFrameMode::Animate)
-                ImGui::TextDisabled("plays once over the lifetime (lifetime = frames / fps)");
+                ImGui::TextDisabled("寿命の間に 1 回再生（寿命 = コマ数 / fps）");
         }
 
         // コマの格子（クリックで選ぶ）
-        if (sheet && sheet->texture && ImGui::TreeNode("Pick frame"))
+        if (sheet && sheet->texture && ImGui::TreeNode("コマを選ぶ"))
         {
             const float thumb = 40.0f;
             const int perRow = (std::max)(1, (int)((ImGui::GetContentRegionAvail().x) / (thumb + 8.0f)));
@@ -352,7 +352,7 @@ namespace
                 }
             }
             ImGui::EndChild();
-            ImGui::TextDisabled("click = first frame, shift+click = last frame");
+            ImGui::TextDisabled("クリック = 最初のコマ、Shift+クリック = 最後のコマ");
             ImGui::TreePop();
         }
     }
@@ -363,33 +363,33 @@ void VFXParticleEntry::OnImGui()
     auto& e = emitterData;
 
     // 形状
-    const char* shapeNames[] = { "Point", "Sphere", "Cone", "Box", "Ring", "Disc", "Mesh" };
+    const char* shapeNames[] = { "点", "球", "円錐", "箱", "リング", "円盤", "メッシュ" };
     int currentType = static_cast<int>(e.emitType);
-    if (ImGui::Combo("Shape", &currentType, shapeNames, IM_ARRAYSIZE(shapeNames)))
+    if (ImGui::Combo("放出形状", &currentType, shapeNames, IM_ARRAYSIZE(shapeNames)))
         e.emitType = static_cast<EmitType>(currentType);
 
     switch (e.emitType)
     {
     case EmitType::Point:
-        ImGui::SliderFloat("Spread", &e.shape.spreadAngle, 0.0f, 180.0f);
+        ImGui::SliderFloat("拡散角", &e.shape.spreadAngle, 0.0f, 180.0f);
         break;
     case EmitType::Sphere:
-        ImGui::DragFloat("Radius", &e.shape.radius, 0.1f, 0.0f, 50.0f);
+        ImGui::DragFloat("半径", &e.shape.radius, 0.1f, 0.0f, 50.0f);
         break;
     case EmitType::Cone:
-        ImGui::SliderFloat("Spread", &e.shape.spreadAngle, 0.0f, 90.0f);
-        ImGui::DragFloat("Radius", &e.shape.radius, 0.1f, 0.0f, 50.0f);
+        ImGui::SliderFloat("拡散角", &e.shape.spreadAngle, 0.0f, 90.0f);
+        ImGui::DragFloat("半径", &e.shape.radius, 0.1f, 0.0f, 50.0f);
         break;
     case EmitType::Box:
-        ImGui::DragFloat3("Extents", &e.shape.boxExtents.x, 0.1f, 0.0f, 50.0f);
+        ImGui::DragFloat3("半分のサイズ", &e.shape.boxExtents.x, 0.1f, 0.0f, 50.0f);
         break;
     case EmitType::Ring:
-        ImGui::DragFloat("Outer Radius", &e.shape.radius, 0.1f, 0.0f, 50.0f);
-        ImGui::DragFloat("Inner Radius", &e.shape.innerRadius, 0.1f, 0.0f, 50.0f);
+        ImGui::DragFloat("外側の半径", &e.shape.radius, 0.1f, 0.0f, 50.0f);
+        ImGui::DragFloat("内側の半径", &e.shape.innerRadius, 0.1f, 0.0f, 50.0f);
         break;
     case EmitType::Disc:
-        ImGui::DragFloat("Radius", &e.shape.radius, 0.1f, 0.0f, 50.0f);
-        ImGui::SliderFloat("Spread", &e.shape.spreadAngle, 0.0f, 180.0f);
+        ImGui::DragFloat("半径", &e.shape.radius, 0.1f, 0.0f, 50.0f);
+        ImGui::SliderFloat("拡散角", &e.shape.spreadAngle, 0.0f, 180.0f);
         break;
     case EmitType::Mesh:
     {
@@ -398,9 +398,9 @@ void VFXParticleEntry::OnImGui()
             (inspectorCtx && inspectorCtx->refSources) ? inspectorCtx->refSources : nullptr;
 
         std::vector<std::string> names;
-        names.push_back("File model");
+        names.push_back("ファイルのモデル");
         if (refs)
-            for (const auto& r : *refs) names.push_back("Ref: " + r.name);
+            for (const auto& r : *refs) names.push_back("参照モデル: " + r.name);
 
         int current = 0;
         if (externalSource && refs)
@@ -411,7 +411,7 @@ void VFXParticleEntry::OnImGui()
         std::string zeroSep;
         for (const auto& s : names) { zeroSep += s; zeroSep.push_back('\0'); }
         zeroSep.push_back('\0');
-        if (ImGui::Combo("Source", &current, zeroSep.c_str()))
+        if (ImGui::Combo("放出元", &current, zeroSep.c_str()))
         {
             if (current == 0)
                 ClearExternalSource();
@@ -424,21 +424,21 @@ void VFXParticleEntry::OnImGui()
 
         if (!externalSource)
         {
-            if (VFXFileList::Combo("Source Model", Res::Dir::VFXMesh,
+            if (VFXFileList::Combo("放出元のモデル", Res::Dir::VFXMesh,
                 { ".fbx", ".obj", ".gltf", ".glb" }, sourceModelPath))
                 m_SourceDirty = true;
         }
         else
         {
-            ImGui::TextDisabled("follows the reference model's world matrix (Model Pos/Rot/Scale)");
+            ImGui::TextDisabled("参照モデルのワールド行列（モデルの位置 / 回転 / スケール）に追従する");
         }
-        ImGui::Text("source id %d  (%d verts)", e.shape.sourceId, e.shape.sourceCount);
+        ImGui::Text("放出元 ID %d  (%d 頂点)", e.shape.sourceId, e.shape.sourceCount);
         {
             bool edge = (e.shape.edgeMode != 0);
-            if (ImGui::Checkbox("Edge Mode (dissolve edge only)", &edge))
+            if (ImGui::Checkbox("ふちモード（ディゾルブのふちだけから出す）", &edge))
                 e.shape.edgeMode = edge ? 1 : 0;
             if (edge)
-                ImGui::TextDisabled("reads dissolve + noise of the first Mesh entry in this effect");
+                ImGui::TextDisabled("このエフェクト内で最初のメッシュエントリのディゾルブ + ノイズを読む");
         }
         break;
     }
@@ -447,107 +447,107 @@ void VFXParticleEntry::OnImGui()
     }
     ImGui::Separator();
 
-    ImGui::DragFloat3("Position", &e.position.x, 0.1f);
-    ImGui::DragFloat3("Direction", &e.direction.x, 0.01f);
+    ImGui::DragFloat3("位置", &e.position.x, 0.1f);
+    ImGui::DragFloat3("方向", &e.direction.x, 0.01f);
     ImGui::Separator();
 
-    const char* renderNames[] = { "Billboard", "Mesh" };
-    ImGui::Combo("Render", &e.renderMode, renderNames, IM_ARRAYSIZE(renderNames));
+    const char* renderNames[] = { "ビルボード", "メッシュ" };
+    ImGui::Combo("描画方法", &e.renderMode, renderNames, IM_ARRAYSIZE(renderNames));
     if (e.renderMode == 1)
     {
         // モデルは Mesh entry と同じフォルダから。(none) = 組み込みの立方体
-        VFXFileList::Combo("Mesh Model", "Assets/VFX/Mesh", { ".fbx", ".obj", ".gltf", ".glb" }, e.meshPath);
+        VFXFileList::Combo("メッシュのモデル", "Assets/VFX/Mesh", { ".fbx", ".obj", ".gltf", ".glb" }, e.meshPath);
         if (e.meshPath.empty())
-            ImGui::TextDisabled("(none) = built-in cube");
+            ImGui::TextDisabled("（なし） = 組み込みの立方体");
         else if (e.meshPath == "@sphere")
-            ImGui::TextDisabled("built-in sphere");
+            ImGui::TextDisabled("組み込みの球");
         // 組み込みの球（ファイル無し、"@sphere"）
-        if (ImGui::SmallButton("Use built-in sphere")) e.meshPath = "@sphere";
+        if (ImGui::SmallButton("組み込みの球を使う")) e.meshPath = "@sphere";
 
         int shading = e.meshGlow ? 1 : 0;
-        const char* shadingNames[] = { "Lit (opaque)", "Glow (additive)" };
-        if (ImGui::Combo("Shading", &shading, shadingNames, IM_ARRAYSIZE(shadingNames)))
+        const char* shadingNames[] = { "ライティング（不透明）", "発光（加算）" };
+        if (ImGui::Combo("シェーディング", &shading, shadingNames, IM_ARRAYSIZE(shadingNames)))
             e.meshGlow = (shading == 1);
 
         if (e.meshGlow)
         {
             // 裏面だけ：本体（光を受けるメッシュ）より大きい殻を、本体の後ろの縁取りとして見せる
-            ImGui::Checkbox("Behind body (back faces only = rim)", &e.meshBehind);
+            ImGui::Checkbox("本体の後ろ（裏面だけ = ふち取り）", &e.meshBehind);
             if (e.meshBehind)
-                ImGui::TextDisabled("front faces are discarded: the glow shows only around an opaque body in front");
+                ImGui::TextDisabled("表面は捨てる: 手前の不透明な本体の周りにだけ光が見える");
         }
-        ImGui::Checkbox("Face Velocity", &e.meshFaceVelocity);
+        ImGui::Checkbox("進行方向を向く", &e.meshFaceVelocity);
         if (e.meshFaceVelocity)
         {
-            const char* axisNames[] = { "+X", "+Y", "+Z", "-Z (model Y stays up)" };
-            ImGui::Combo("Forward Axis", &e.meshForwardAxis, axisNames, IM_ARRAYSIZE(axisNames));
+            const char* axisNames[] = { "+X", "+Y", "+Z", "-Z（モデルの Y は上のまま）" };
+            ImGui::Combo("前方の軸", &e.meshForwardAxis, axisNames, IM_ARRAYSIZE(axisNames));
         }
 
-        ImGui::TextDisabled("size = longest side of the model (m)");
-        ImGui::TextDisabled(e.meshGlow ? "glow: additive, unlit, fades with colour alpha"
-                                       : "lit: opaque, colour alpha ignored");
+        ImGui::TextDisabled("サイズ = モデルの一番長い辺 (m)");
+        ImGui::TextDisabled(e.meshGlow ? "発光: 加算・ライティングなし、色のアルファでフェード"
+                                       : "ライティング: 不透明、色のアルファは無視");
         if (!e.meshFaceVelocity)
-            ImGui::TextDisabled("rotation ranges apply to all 3 axes");
+            ImGui::TextDisabled("回転の範囲は 3 軸すべてに適用");
     }
     else
     {
         DrawSheetUI(e);
         // 流線：風の筋。速度の向きに伸びる四角形（トゥーンとは排他）
-        ImGui::Checkbox("Streak (stretched along velocity)", &e.streak);
+        ImGui::Checkbox("ストリーク（速度の向きに伸ばす）", &e.streak);
         if (e.streak)
         {
-            ImGui::SliderFloat("Stretch (s)", &e.streakStretch, 0.0f, 1.0f, "%.3f");
-            ImGui::TextDisabled("length = speed x stretch (at least the size); uv top = the head. No toon");
+            ImGui::SliderFloat("伸び (s)", &e.streakStretch, 0.0f, 1.0f, "%.3f");
+            ImGui::TextDisabled("長さ = 速度 x 伸び（最低でもサイズ分）。UV の上 = 先端。トゥーンとは併用不可");
         }
         // 画面の歪み：空気の揺らぎ。粒子の形の分だけ画面を外へ押し広げる
-        const char* distortNames[] = { "Off", "Weak", "Medium", "Strong" };
-        ImGui::Combo("Distortion", &e.distortLevel, distortNames, IM_ARRAYSIZE(distortNames));
+        const char* distortNames[] = { "オフ", "弱", "中", "強" };
+        ImGui::Combo("歪み", &e.distortLevel, distortNames, IM_ARRAYSIZE(distortNames));
         if (e.distortLevel > 0)
         {
-            ImGui::Checkbox("Distortion only (invisible in colour)", &e.distortOnly);
-            ImGui::TextDisabled("needs the distortion pass of the scene (battle / this editor). Not with toon");
+            ImGui::Checkbox("歪みだけ（色は見えない）", &e.distortOnly);
+            ImGui::TextDisabled("シーンの歪みパスが必要（戦闘 / このエディタ）。トゥーンとは併用不可");
         }
         // トゥーン：煙・土・毒霧向け。光る物は切ると紙っぽくなる
         if (!e.streak)
-            ImGui::Checkbox("Toon (crisp cartoon look)", &e.toon);
+            ImGui::Checkbox("トゥーン（くっきりしたアニメ調）", &e.toon);
         if (e.toon && !e.streak)
         {
-            ImGui::SliderFloat("Toon Cut (alpha)", &e.toonCut, 0.05f, 0.80f, "%.2f");
-            ImGui::SliderInt("Toon Bands", &e.toonBands, 1, 3);
-            ImGui::SliderFloat("Toon Outer Shade", &e.toonShade, 0.0f, 1.0f, "%.2f");
-            ImGui::Checkbox("Toon Outline", &e.toonOutline);
-            ImGui::Checkbox("Toon Noise Erosion", &e.toonNoise);
-            ImGui::Checkbox("Toon Fire Colours (red rim, hot core)", &e.toonFire);
-            ImGui::TextDisabled("fading colour alpha shrinks the shape instead of fading it");
+            ImGui::SliderFloat("トゥーンのしきい値 (アルファ)", &e.toonCut, 0.05f, 0.80f, "%.2f");
+            ImGui::SliderInt("トゥーンの階調数", &e.toonBands, 1, 3);
+            ImGui::SliderFloat("トゥーンの外側の暗さ", &e.toonShade, 0.0f, 1.0f, "%.2f");
+            ImGui::Checkbox("トゥーンのアウトライン", &e.toonOutline);
+            ImGui::Checkbox("トゥーンのノイズ侵食", &e.toonNoise);
+            ImGui::Checkbox("トゥーンの炎の色（赤いふち、明るい芯）", &e.toonFire);
+            ImGui::TextDisabled("色のアルファが下がると、薄くなる代わりに形が縮む");
         }
     }
-    ImGui::Checkbox("Inherit Source Velocity", &e.inheritVelocity);
+    ImGui::Checkbox("放出元の速度を引き継ぐ", &e.inheritVelocity);
     if (e.inheritVelocity)
-        ImGui::TextDisabled("adds the GPU projectile's velocity (battle only, not in this preview)");
+        ImGui::TextDisabled("GPU の弾の速度を足す（戦闘中のみ。このプレビューでは無効）");
     // 単体：岩・矢・水晶の本体。毎フレーム 1 個だけ、次のフレームまで = 常にちょうど 1 つ
-    ImGui::Checkbox("Single Body (exactly one, GPU projectile only)", &e.singleBody);
+    ImGui::Checkbox("単体（常に 1 個だけ、GPU の弾専用）", &e.singleBody);
     if (e.singleBody)
-        ImGui::TextDisabled("emit rate / lifetime are ignored in battle: one particle per frame, alive one frame");
+        ImGui::TextDisabled("戦闘では放出レート / 寿命を無視: 毎フレーム 1 個出して、1 フレームだけ生きる");
     // 世界の風：煙・霧・雨・砂は 0.5〜1、火花・光は 0
-    ImGui::SliderFloat("Wind Response", &e.windResponse, 0.0f, 1.0f, "%.2f");
+    ImGui::SliderFloat("風の影響", &e.windResponse, 0.0f, 1.0f, "%.2f");
     if (e.windResponse > 0.0f)
-        ImGui::TextDisabled("horizontal velocity drifts toward the world wind (weather); 1 = within ~0.3 s");
+        ImGui::TextDisabled("水平方向の速度がワールドの風（天気）に寄っていく。1 = 約 0.3 秒で追いつく");
     ImGui::Separator();
 
-    ImGui::SliderFloat("Rate", &e.emitRate, 0.0f, 1000.0f);
+    ImGui::SliderFloat("放出レート", &e.emitRate, 0.0f, 1000.0f);
     if (e.emitRate < 0.0f) e.emitRate = 0.0f;   // Ctrl+クリックで負の値も打てる（負の発射数は GPU 側で全スレッドを奪う）
     // 「Max Particles」の欄は無い（GPUEmitter::maxParticles は HLSL が読まない）。json の値はそのまま残す
-    ImGui::DragFloat2("Speed", &e.speedRange.x, 0.1f, 0.0f, 50.0f);
-    ImGui::DragFloat2("Lifetime", &e.lifetimeRange.x, 0.1f, 0.1f, 10.0f);
+    ImGui::DragFloat2("速度", &e.speedRange.x, 0.1f, 0.0f, 50.0f);
+    ImGui::DragFloat2("寿命", &e.lifetimeRange.x, 0.1f, 0.1f, 10.0f);
     ImGui::Separator();
 
-    ImGui::DragFloat4("Size", &e.sizeRange.x, 0.01f, 0.0f, 5.0f);
+    ImGui::DragFloat4("サイズ", &e.sizeRange.x, 0.01f, 0.0f, 5.0f);
     ImGui::Separator();
 
     // Color over Lifetime
-    ImGui::Text("Color over Lifetime");
+    ImGui::Text("寿命に応じた色の変化");
     bool useColorKeys = (e.colorKeyCount > 0);
-    if (ImGui::Checkbox("Use Color Keys", &useColorKeys))
+    if (ImGui::Checkbox("カラーキーを使う", &useColorKeys))
     {
         if (useColorKeys && e.colorKeyCount == 0)
         {
@@ -565,7 +565,7 @@ void VFXParticleEntry::OnImGui()
     {
         if (e.colorKeyCount < GPUParticleEmitter::MAX_COLOR_KEYS)
         {
-            if (ImGui::Button("+ Add Key"))
+            if (ImGui::Button("+ キーを追加"))
             {
                 e.colorKeys[e.colorKeyCount] = { {1,1,1,1}, 1.0f, 0,0,0 };
                 e.colorKeyCount++;
@@ -576,8 +576,8 @@ void VFXParticleEntry::OnImGui()
         for (int k = 0; k < e.colorKeyCount; k++)
         {
             ImGui::PushID(k + 1000);
-            ImGui::ColorEdit4(("Key " + std::to_string(k)).c_str(), &e.colorKeys[k].color.x);
-            ImGui::SliderFloat("Time", &e.colorKeys[k].time, 0.0f, 1.0f);
+            ImGui::ColorEdit4(("キー " + std::to_string(k)).c_str(), &e.colorKeys[k].color.x);
+            ImGui::SliderFloat("時刻", &e.colorKeys[k].time, 0.0f, 1.0f);
             if (e.colorKeyCount > 2)
             {
                 ImGui::SameLine();
@@ -624,46 +624,46 @@ void VFXParticleEntry::OnImGui()
     }
     else
     {
-        ImGui::ColorEdit4("Start Min", &e.startColorMin.x);
-        ImGui::ColorEdit4("Start Max", &e.startColorMax.x);
-        ImGui::ColorEdit4("End Min", &e.endColorMin.x);
-        ImGui::ColorEdit4("End Max", &e.endColorMax.x);
+        ImGui::ColorEdit4("開始色 (最小)", &e.startColorMin.x);
+        ImGui::ColorEdit4("開始色 (最大)", &e.startColorMax.x);
+        ImGui::ColorEdit4("終了色 (最小)", &e.endColorMin.x);
+        ImGui::ColorEdit4("終了色 (最大)", &e.endColorMax.x);
     }
     ImGui::Separator();
 
-    ImGui::DragFloat3("Gravity", &e.gravity.x, 0.1f);
-    ImGui::DragFloat("Drag", &e.dragCoeff, 0.01f, 0.0f, 5.0f);
+    ImGui::DragFloat3("重力", &e.gravity.x, 0.1f);
+    ImGui::DragFloat("空気抵抗", &e.dragCoeff, 0.01f, 0.0f, 5.0f);
     ImGui::Separator();
 
-    ImGui::DragFloat2("Rotation", &e.rotationRange.x, 0.01f);
-    ImGui::DragFloat2("Angular Vel", &e.angularVelRange.x, 0.01f);
+    ImGui::DragFloat2("回転", &e.rotationRange.x, 0.01f);
+    ImGui::DragFloat2("角速度", &e.angularVelRange.x, 0.01f);
     ImGui::Separator();
 
 
     // ---- 軌跡（帯）：粒子 1 個ずつが引く。GPU 上で完結 ----
-    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "Trail (ribbon per particle)");
-    ImGui::Checkbox("Trail Enabled", &trailEnabled);
+    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "トレイル（パーティクルごとの帯）");
+    ImGui::Checkbox("トレイルを有効", &trailEnabled);
     if (trailEnabled)
     {
         ImGui::PushID("trail");
         if (m_TrailStyleId < 0)
-            ImGui::TextColored(ImVec4(1, 0.6f, 0.3f, 1), "not registered yet (press Play) or no free style slot");
+            ImGui::TextColored(ImVec4(1, 0.6f, 0.3f, 1), "未登録（再生を押す）またはスタイルの空き枠がない");
 
-        ImGui::DragFloat("Length (sec)", &trail.lifetime, 0.01f, 0.02f, 10.0f);
-        ImGui::DragFloat("Width Head", &trail.widthHead, 0.005f, 0.0f, 20.0f);
-        ImGui::DragFloat("Width Tail", &trail.widthTail, 0.005f, 0.0f, 20.0f);
-        ImGui::Checkbox("Width x Particle Size", &trail.inheritSize);
-        ImGui::ColorEdit4("Color Head", &trail.colorHead.x);
-        ImGui::ColorEdit4("Color Tail", &trail.colorTail.x);
-        ImGui::Checkbox("Color x Particle Color", &trail.inheritColor);
-        ImGui::DragFloat("Intensity", &trail.intensity, 0.05f, 0.0f, 50.0f);
-        ImGui::SliderFloat("Soft Edge", &trail.softEdge, 0.0f, 1.0f);
-        const char* trailBlendNames[] = { "Additive", "Alpha" };
-        ImGui::Combo("Blend", &trail.blend, trailBlendNames, 2);
-        trailTex.OnImGui("Trail Texture", "Assets/VFX/Tex");
-        ImGui::DragFloat("UV Repeat", &trail.uvRepeat, 0.05f, 0.01f, 50.0f);
-        ImGui::DragFloat("UV Scroll", &trail.uvScroll, 0.01f, -20.0f, 20.0f);
-        ImGui::TextDisabled("particles need speed: a still particle has no ribbon");
+        ImGui::DragFloat("長さ (秒)", &trail.lifetime, 0.01f, 0.02f, 10.0f);
+        ImGui::DragFloat("先端の幅", &trail.widthHead, 0.005f, 0.0f, 20.0f);
+        ImGui::DragFloat("末尾の幅", &trail.widthTail, 0.005f, 0.0f, 20.0f);
+        ImGui::Checkbox("幅 x パーティクルのサイズ", &trail.inheritSize);
+        ImGui::ColorEdit4("先端の色", &trail.colorHead.x);
+        ImGui::ColorEdit4("末尾の色", &trail.colorTail.x);
+        ImGui::Checkbox("色 x パーティクルの色", &trail.inheritColor);
+        ImGui::DragFloat("強度", &trail.intensity, 0.05f, 0.0f, 50.0f);
+        ImGui::SliderFloat("ふちのぼかし", &trail.softEdge, 0.0f, 1.0f);
+        const char* trailBlendNames[] = { "加算", "アルファ" };
+        ImGui::Combo("ブレンド", &trail.blend, trailBlendNames, 2);
+        trailTex.OnImGui("トレイルのテクスチャ", "Assets/VFX/Tex");
+        ImGui::DragFloat("UV の繰り返し数", &trail.uvRepeat, 0.05f, 0.01f, 50.0f);
+        ImGui::DragFloat("UV スクロール", &trail.uvScroll, 0.01f, -20.0f, 20.0f);
+        ImGui::TextDisabled("パーティクルに速度が必要: 止まっているパーティクルには帯が出ない");
         ImGui::PopID();
     }
 }

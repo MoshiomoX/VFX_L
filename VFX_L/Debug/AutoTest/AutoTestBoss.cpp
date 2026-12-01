@@ -5,6 +5,7 @@
 // 毎秒 Boss の状態を記録。倒せば「ステージクリア」→ リザルト
 // ============================================================
 #include "Debug/AutoTest/AutoTestCommon.h"
+#include "Swarm/SwarmReadback.h"
 
 namespace
 {
@@ -111,7 +112,7 @@ void AutoTestBoss::Run()
     if (m_AutoStep >= 2 && s_Log >= 1.0f)
     {
         s_Log = 0.0f;
-        const auto& info = m_Swarm.GetBossInfo();
+        const auto& info = m_Swarm.Readback().GetBossInfo();
         char line[160];
         snprintf(line, sizeof(line), "boss t %.0f alive %u hp %.0f / %.0f ratio %.2f cleared %d",
             m_AutoTime, info.alive, Swarm::HpFromFixed(info.hp > info.maxHp ? 0u : info.hp),

@@ -16,8 +16,9 @@
 // 添字 = GPU の雛形表（Swarm::AreaDef）の番号。0 番は常に「無し」
 // ============================================================
 #pragma once
-#include "Swarm/SwarmTypes.h"
-#include "VFX_Editor/VFXId.h"
+#include "Swarm/SwarmAreaTypes.h"
+#include "Swarm/SwarmReadbackTypes.h"
+#include "VFX_Editor/VFXIdFwd.h"
 #include <nlohmann/json.hpp>
 #include <string>
 #include <vector>

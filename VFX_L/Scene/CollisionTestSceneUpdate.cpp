@@ -4,6 +4,7 @@
 //   UI・トレーニングの依頼・メニュー・チュートリアル → gameplay（止まっていなければ）→ 案内・HUD → 死亡 / クリア → リザルト
 // ============================================================
 #include "Scene/CollisionTestScene.h"
+#include "Swarm/SwarmSystem.h"
 #include "Debug/AutoTest/BattleAutoTest.h"   // TEMP-TEST
 #include "Component/TransformComponent.h"
 #include "Component/HealthComponent.h"
@@ -56,7 +57,7 @@ void CollisionTestScene::Update(float dt)
                     ++n;
                 }
                 const Vector3* pp = PlayerPos();
-                const bool ok = pp && m_StageElites.Spawn(m_Grid, m_Swarm, *pp, q.eliteRanged, affixes, m_Stage.eliteHp * m_Mobs.GetHpMul(), 10.0f, 14.0f);
+                const bool ok = pp && m_StageElites.Spawn(m_Grid, *m_Swarm, *pp, q.eliteRanged, affixes, m_Stage.eliteHp * m_Mobs.GetHpMul(), 10.0f, 14.0f);
                 m_GameUI.SetTrainingMessage(ok ? std::wstring(m_StageElites.LastSpawnName()) + L" を呼んだ" : std::wstring(L"エリートを置ける所が無い"));
             }
             else if (q.kind == TrainingRequest::Kind::Boss)
@@ -67,12 +68,12 @@ void CollisionTestScene::Update(float dt)
                 const BossType want = (q.bossType >= 0 && q.bossType < (int)BossType::Count)
                     ? (BossType)q.bossType : StageConfig::Get(m_StageIndex).boss;
                 if (!bossOut && want != m_BossAttacks.Type()) InitBossFx(want, true);
-                std::wstring msg = m_SpellLab.Apply(q, m_Registry, m_Player, m_Swarm, m_Mobs, m_Stage, m_Grid);
+                std::wstring msg = m_SpellLab.Apply(q, m_Registry, m_Player, *m_Swarm, m_Mobs, m_Stage, m_Grid);
                 if (msg.rfind(L"ボスを呼んだ", 0) == 0) msg = std::wstring(BossDisplayName(m_BossAttacks.Type())) + L" " + msg.substr(2);
                 m_GameUI.SetTrainingMessage(msg);
             }
             else
-                m_GameUI.SetTrainingMessage(m_SpellLab.Apply(q, m_Registry, m_Player, m_Swarm, m_Mobs, m_Stage, m_Grid));
+                m_GameUI.SetTrainingMessage(m_SpellLab.Apply(q, m_Registry, m_Player, *m_Swarm, m_Mobs, m_Stage, m_Grid));
         }
 
     // ---- マウスの捕獲（UI の開閉を見るので GameUI の後）----
@@ -106,7 +107,7 @@ void CollisionTestScene::Update(float dt)
             in.inAir = ps.move == MoveStateID::Jump;
             in.sliding = ps.slideActive;
         }
-        in.kills = m_Swarm.GetCounters().killCount;
+        in.kills = m_Swarm->GetCounters().killCount;
         if (m_Registry.Has<LevelComponent>(m_Player)) in.level = m_Registry.Get<LevelComponent>(m_Player).level;
         if (m_Registry.Has<ManaComponent>(m_Player)) in.surgeActive = m_Registry.Get<ManaComponent>(m_Player).surgeTime > 0.0f;
         in.backpackOpen = m_GameUI.IsBackpackOpen();
@@ -155,7 +156,7 @@ void CollisionTestScene::Update(float dt)
         as.finalWave = m_Stage.stageTime > 0.0f && m_RunTime >= m_Stage.stageTime;
         as.playerDead = IsPlayerDead();
         as.cleared = m_Stage.IsCleared();
-        m_Audio.Update(dt, m_Swarm, m_Registry, m_Player, as);
+        m_Audio.Update(dt, *m_Swarm, m_Registry, m_Player, as);
     }
     else
     {
@@ -188,7 +189,7 @@ void CollisionTestScene::Update(float dt)
         m_GameUI.SetGold(m_Registry.Get<WalletComponent>(m_Player).Coins());
 
     // ---- HUD：経過時間・撃破数と、画面外の目印 ----
-    m_GameUI.SetRunInfo(m_RunTime, m_Swarm.GetCounters().killCount, m_Stage.stageTime);
+    m_GameUI.SetRunInfo(m_RunTime, m_Swarm->GetCounters().killCount, m_Stage.stageTime);
     m_GameUI.SetStage(m_RunPos, m_RunTier, StageConfig::Get(m_StageIndex).name);   // 「ステージ n/Tier 名前」
     m_GameUI.SetBossBar(m_Stage.IsBossAlive() ? m_Stage.BossHpRatio() : -1.0f, BossDisplayName(m_BossAttacks.Type()));
     UpdateHudMarkers();
@@ -316,7 +317,7 @@ void CollisionTestScene::EndRun()
     g_LastRun.survivedSec = m_RunTime;   // バックパック・三択で止めていた時間は含めない（HUD の表示と同じ）
     g_LastRun.level = (m_Registry.IsValid(m_Player) && m_Registry.Has<LevelComponent>(m_Player))
         ? m_Registry.Get<LevelComponent>(m_Player).level : 1;
-    g_LastRun.kills = m_Swarm.GetCounters().killCount;   // リードバックなので 1〜2 フレーム古い。許容
+    g_LastRun.kills = m_Swarm->GetCounters().killCount;   // リードバックなので 1〜2 フレーム古い。許容
     g_LastRun.expGained = m_ExpGained;
     g_LastRun.cleared = m_Stage.IsCleared();
     g_LastRun.stage = m_StageIndex;

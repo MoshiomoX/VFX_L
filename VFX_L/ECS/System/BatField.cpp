@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // BatField.cpp
 // ============================================================
 #include "ECS/System/BatField.h"
@@ -190,21 +190,21 @@ void BatField::SubmitLights(const std::vector<WeaponSystem::Bat>& bats) const
 
 void BatField::DrawImGui()
 {
-    ImGui::Checkbox("Lights##bats", &lights);
-    ImGui::ColorEdit3("Light color##bats", &lightColor.x);
-    ImGui::DragFloat("Light radius##bats", &lightRadius, 0.05f, 0.0f, 10.0f);
-    ImGui::DragFloat("Light intensity##bats", &lightIntensity, 0.01f, 0.0f, 5.0f);
-    ImGui::DragFloat("Light (returning) x##bats", &lightReturnMul, 0.05f, 0.0f, 5.0f);
-    ImGui::Checkbox("Enabled##bats", &enabled);
-    ImGui::DragFloat("Scale##bats", &scale, 0.01f, 0.2f, 5.0f);
-    ImGui::DragFloat("Flap freq (rad/s)##bats", &flapFreq, 0.5f, 0.0f, 60.0f);
-    ImGui::DragFloat("Flap amp (rad)##bats", &flapAmp, 0.01f, 0.0f, 1.6f);
-    ImGui::ColorEdit3("Body##bats", &bodyColor.x);
-    ImGui::ColorEdit3("Wing##bats", &wingColor.x);
-    ImGui::ColorEdit3("Eye (HDR)##bats", &eyeColor.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
-    ImGui::ColorEdit3("Trail##bats", &trailColor.x);
-    ImGui::DragFloat("Trail width (m)##bats", &trailWidth, 0.001f, 0.0f, 0.3f);
-    ImGui::DragFloat("Trail alpha##bats", &trailAlpha, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Trail intensity##bats", &trailIntensity, 0.05f, 0.0f, 5.0f);
-    ImGui::DragFloat("Blood orb glow##bats", &returnGlow, 0.05f, 0.0f, 5.0f);
+    ImGui::Checkbox("ライト##bats", &lights);
+    ImGui::ColorEdit3("ライトの色##bats", &lightColor.x);
+    ImGui::DragFloat("ライトの半径##bats", &lightRadius, 0.05f, 0.0f, 10.0f);
+    ImGui::DragFloat("ライトの強度##bats", &lightIntensity, 0.01f, 0.0f, 5.0f);
+    ImGui::DragFloat("ライト倍率 (帰還中)##bats", &lightReturnMul, 0.05f, 0.0f, 5.0f);
+    ImGui::Checkbox("有効##bats", &enabled);
+    ImGui::DragFloat("スケール##bats", &scale, 0.01f, 0.2f, 5.0f);
+    ImGui::DragFloat("羽ばたきの周波数 (rad/s)##bats", &flapFreq, 0.5f, 0.0f, 60.0f);
+    ImGui::DragFloat("羽ばたきの振幅 (rad)##bats", &flapAmp, 0.01f, 0.0f, 1.6f);
+    ImGui::ColorEdit3("体##bats", &bodyColor.x);
+    ImGui::ColorEdit3("翼##bats", &wingColor.x);
+    ImGui::ColorEdit3("目 (HDR)##bats", &eyeColor.x, ImGuiColorEditFlags_HDR | ImGuiColorEditFlags_Float);
+    ImGui::ColorEdit3("トレイル##bats", &trailColor.x);
+    ImGui::DragFloat("トレイルの幅 (m)##bats", &trailWidth, 0.001f, 0.0f, 0.3f);
+    ImGui::DragFloat("トレイルのアルファ##bats", &trailAlpha, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("トレイルの強度##bats", &trailIntensity, 0.05f, 0.0f, 5.0f);
+    ImGui::DragFloat("血の玉の光##bats", &returnGlow, 0.05f, 0.0f, 5.0f);
 }

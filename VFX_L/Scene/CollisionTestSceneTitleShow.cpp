@@ -8,6 +8,8 @@
 //   パッド：メニューを動かした瞬間にプレイヤーの足元から外へ一吹き
 // ============================================================
 #include "Scene/CollisionTestScene.h"
+#include "Swarm/SwarmSystem.h"
+#include "Swarm/SwarmWindSources.h"
 #include "Component/TransformComponent.h"
 #include "Component/BackpackComponent.h"
 #include "Item/BackpackLogic.h"
@@ -82,12 +84,12 @@ void CollisionTestScene::StartTitleVignette(int index)
     m_TitleCamCtl = {};   // マウスで回したカメラは場面毎に戻す
 
     // ---- 前の場面の片付け（敵・弾・範囲・竜巻・光線・エフェクト）----
-    m_Swarm.KillAll();
-    m_Swarm.ClearProjectiles();
-    m_Swarm.ClearAreas();
+    m_Swarm->KillAll();
+    m_Swarm->ClearProjectiles();
+    m_Swarm->ClearAreas();
     m_WeaponSystem.ClearActive();
     m_SandTornadoes.Clear(m_AreaVFX);
-    m_SandTornadoKillSerial = m_Swarm.GetKillAllCount();
+    m_SandTornadoKillSerial = m_Swarm->GetKillAllCount();
     m_AreaVFX.StopAll();
 
     // ---- 地形（出し入れ）・立つ所 ----
@@ -95,7 +97,7 @@ void CollisionTestScene::StartTitleVignette(int index)
 
     // ---- 光と天候：時刻を決め、砂漠・遺跡は出来事（砂嵐 / 濃霧と雷）をすぐ強く ----
     const StageDef& def = StageConfig::Get(v.stage);
-    m_Weather.Init(def, 600.0f, m_Lighting, m_AreaVFX, &m_VFXContext, &m_Swarm, 1);
+    m_Weather.Init(def, 600.0f, m_Lighting, m_AreaVFX, &m_VFXContext, m_Swarm.get(), 1);
     m_Weather.driveLighting = true;
     m_Weather.eventsEnabled = false;
     m_Weather.timeOverride = v.timeOfDay;
@@ -113,7 +115,7 @@ void CollisionTestScene::StartTitleVignette(int index)
     SpawnTitleEnemies(40, 6.0f, 15.0f);
     if (v.sandMages > 0)
     {
-        const float gy = m_Swarm.GetAIParams().centerAboveFeet;
+        const float gy = m_Swarm->GetAIParams().centerAboveFeet;
         float hp = 15.0f, speed = 3.0f;
         m_Mobs.KindStats(Swarm::kEnemyKindSandMage, hp, speed);
         for (int i = 0; i < v.sandMages; ++i)
@@ -123,7 +125,7 @@ void CollisionTestScene::StartTitleVignette(int index)
             const float dist = 11.0f + 2.0f * ShowRand01();
             const float x = m_TitleFocus.x + std::sin(yaw) * dist, z = m_TitleFocus.z + std::cos(yaw) * dist;
             if (!m_Grid.IsWalkableAt(Vector3(x, 0.0f, z))) continue;
-            m_Swarm.SpawnEnemy(Vector3(x, m_Grid.SampleHeight(x, z) + gy, z), 1.0e6f, speed, Swarm::kEnemyKindSandMage);
+            m_Swarm->SpawnEnemy(Vector3(x, m_Grid.SampleHeight(x, z) + gy, z), 1.0e6f, speed, Swarm::kEnemyKindSandMage);
         }
     }
 
@@ -304,11 +306,11 @@ void CollisionTestScene::UpdateTitleTornadoes(float dt)
 {
     const Vector3* pp = PlayerPos();
     if (!pp) return;
-    m_Mobs.Update(m_Grid, *pp, dt, 0.0f, m_Swarm);
+    m_Mobs.Update(m_Grid, *pp, dt, 0.0f, *m_Swarm);
     std::vector<MobSpawner::TornadoBirth> births;
     m_Mobs.ConsumeTornadoBirths(births);
     for (const MobSpawner::TornadoBirth& b : births)
-        m_SandTornadoes.Spawn(m_AreaVFX, m_VFXContext, b.pos, b.yaw, b.speed, m_Swarm.GetKindParams().tornadoLife);
+        m_SandTornadoes.Spawn(m_AreaVFX, m_VFXContext, b.pos, b.yaw, b.speed, m_Swarm->GetKindParams().tornadoLife);
     m_SandTornadoes.Update(dt, m_AreaVFX, [this](float x, float z) { return m_Grid.SampleHeight(x, z); });
 }
 
@@ -326,14 +328,14 @@ void CollisionTestScene::UpdateTitleCursorWind(float dt)
     {
         if (m_TitleShow.lastMenu >= 0 && input.IsUsingPad())
         {
-            SwarmSystem::WindBurst b;
+            SwarmWindSources::Burst b;
             b.pos = m_TitleFocus;
             b.radius = 6.0f;
             b.swirl = 4.0f;
             b.updraft = 2.0f;
             b.inflow = -4.0f;   // 外へ
             b.life = 0.6f;
-            m_Swarm.AddWindBurst(b);
+            m_Swarm->Wind().AddBurst(b);
             m_Grass.AddGust(m_TitleFocus, 4.5f);
             m_Debris.AddGust(m_TitleFocus, 4.5f);
         }
@@ -391,7 +393,7 @@ void CollisionTestScene::UpdateTitleCursorWind(float dt)
     w.pushDir[0] = m_TitleShow.cursorVel.x / speed;
     w.pushDir[1] = m_TitleShow.cursorVel.z / speed;
     w.push = (std::min)(speed * 0.45f, 12.0f);
-    m_Swarm.AddFrameWindSource(w);
+    m_Swarm->Wind().AddFrameSource(w);
 }
 
 // ============================================================

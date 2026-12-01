@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // LevelEditorScene.cpp
 // ============================================================
 #include "Scene/LevelEditorScene.h"
@@ -34,8 +34,8 @@ namespace
     };
     const PropFolder kPropFolders[] =
     {
-        { "Assets/Model/KayKit_Forest/fbx/",       "Forest (KayKit)",               1.0f },
-        { "Assets/Model/Kenney_RetroFantasy/fbx/", "Retro Fantasy (Kenney, pixel)", 2.0f },
+        { "Assets/Model/KayKit_Forest/fbx/",       "森 (KayKit)",               1.0f },
+        { "Assets/Model/Kenney_RetroFantasy/fbx/", "レトロファンタジー (Kenney, ドット絵)", 2.0f },
     };
 
     // 照明: 戦闘シーン（CollisionTestScene）の既定と同じ Unity 風の太陽
@@ -613,11 +613,11 @@ void LevelEditorScene::DrawUI()
     {
         const ImGuiViewport* vp = ImGui::GetMainViewport();
         ImGui::SetNextWindowPos(ImVec2(vp->Pos.x + vp->Size.x * 0.5f - 170.0f, vp->Pos.y + 40.0f), ImGuiCond_FirstUseEver);
-        ImGui::Begin("Editor Mode", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
+        ImGui::Begin("エディタのモード###Editor Mode", nullptr, ImGuiWindowFlags_AlwaysAutoResize);
         int mode = m_MapEdit.IsActive() ? 1 : 0;
-        ImGui::RadioButton("Prop Level (.json)", &mode, 0);
+        ImGui::RadioButton("置物レベル (.json)", &mode, 0);
         ImGui::SameLine();
-        ImGui::RadioButton("Battle Map (.vmap)", &mode, 1);
+        ImGui::RadioButton("戦闘マップ (.vmap)", &mode, 1);
         if ((mode == 1) != m_MapEdit.IsActive())
         {
             m_MapEdit.SetActive(mode == 1);
@@ -636,38 +636,38 @@ void LevelEditorScene::DrawAssetWindow()
     const ImGuiViewport* vp = ImGui::GetMainViewport();
     ImGui::SetNextWindowPos(ImVec2(vp->Pos.x + 10.0f, vp->Pos.y + 40.0f), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSize(ImVec2(300.0f, 640.0f), ImGuiCond_FirstUseEver);
-    ImGui::Begin("Level Assets");
+    ImGui::Begin("レベルの素材###Level Assets");
 
     // ---- 置き方 ----
     if (m_PlaceAsset >= 0)
     {
-        ImGui::TextColored(ImVec4(0.3f, 0.85f, 1.0f, 1.0f), "Placing: %s", m_Assets[m_PlaceAsset].name.c_str());
-        ImGui::TextDisabled("LMB on ground: place   R: rotate   X: stop");
-        if (ImGui::Button("Stop Placing (X)")) m_PlaceAsset = -1;
+        ImGui::TextColored(ImVec4(0.3f, 0.85f, 1.0f, 1.0f), "配置中: %s", m_Assets[m_PlaceAsset].name.c_str());
+        ImGui::TextDisabled("地面を左クリック: 置く   R: 回転   X: やめる");
+        if (ImGui::Button("配置をやめる (X)")) m_PlaceAsset = -1;
     }
     else
     {
-        ImGui::TextDisabled("Pick an asset, then left-click the ground");
+        ImGui::TextDisabled("素材を選んでから地面を左クリック");
     }
 
     {
         static const float kSnaps[] = { 0.0f, 0.25f, 0.5f, 1.0f, 2.0f };
-        static const char* kSnapNames[] = { "Off", "0.25 m", "0.5 m", "1 m", "2 m (grid cell)" };
+        static const char* kSnapNames[] = { "オフ", "0.25 m", "0.5 m", "1 m", "2 m (グリッド 1 マス)" };
         float& snap = m_MapEdit.IsActive() ? m_MapSnap : m_Snap;   // モード毎に覚える
         int cur = 0;
         for (int i = 0; i < 5; ++i) if (std::fabs(snap - kSnaps[i]) < 1e-4f) cur = i;
-        if (ImGui::Combo("Snap", &cur, kSnapNames, 5)) snap = kSnaps[cur];
-        ImGui::SetItemTooltip("Hold Ctrl to place / drag without snapping");
+        if (ImGui::Combo("スナップ", &cur, kSnapNames, 5)) snap = kSnaps[cur];
+        ImGui::SetItemTooltip("Ctrl を押しながらだとスナップせずに置く / ドラッグする");
     }
-    ImGui::DragFloat("Rotate Step (R)", &m_RotateStep, 1.0f, 1.0f, 180.0f, "%.0f deg");
-    if (ImGui::Checkbox("Random Yaw", &m_RandomYaw)) RerollGhost();
-    if (ImGui::Checkbox("Random Scale", &m_RandomScale)) RerollGhost();
+    ImGui::DragFloat("回転の刻み (R)", &m_RotateStep, 1.0f, 1.0f, 180.0f, "%.0f deg");
+    if (ImGui::Checkbox("ヨーをランダムに", &m_RandomYaw)) RerollGhost();
+    if (ImGui::Checkbox("スケールをランダムに", &m_RandomScale)) RerollGhost();
     if (m_RandomScale)
-        ImGui::DragFloatRange2("Scale Range", &m_ScaleMin, &m_ScaleMax, 0.01f, 0.1f, 5.0f);
+        ImGui::DragFloatRange2("スケールの範囲", &m_ScaleMin, &m_ScaleMax, 0.01f, 0.1f, 5.0f);
 
     ImGui::Separator();
-    ImGui::InputTextWithHint("##filter", "filter (e.g. tree, rock)", m_Filter, sizeof(m_Filter));
-    ImGui::Text("%d assets", (int)m_Assets.size());
+    ImGui::InputTextWithHint("##filter", "絞り込み (例: tree, rock)", m_Filter, sizeof(m_Filter));
+    ImGui::Text("素材 %d 個", (int)m_Assets.size());
 
     // ---- 一覧（素材パック → 名前の頭 の 2 段。同じ素材をもう一度押すと置くのを止める）----
     // 種類の段は既定で閉じる（Retro Fantasy だけで 20 近くある）。絞り込み中は当たりのある段を開く
@@ -731,25 +731,25 @@ void LevelEditorScene::DrawLevelWindow()
     const ImGuiViewport* vp = ImGui::GetMainViewport();
     ImGui::SetNextWindowPos(ImVec2(vp->Pos.x + vp->Size.x - 350.0f, vp->Pos.y + 40.0f), ImGuiCond_FirstUseEver);
     ImGui::SetNextWindowSize(ImVec2(340.0f, 640.0f), ImGuiCond_FirstUseEver);
-    ImGui::Begin("Level");
+    ImGui::Begin("レベル###Level");
 
     // ---- ファイル ----
-    ImGui::InputText("Name", m_NameBuf, sizeof(m_NameBuf));
-    if (ImGui::Button("Save (Ctrl+S)")) SaveLevel();
+    ImGui::InputText("名前", m_NameBuf, sizeof(m_NameBuf));
+    if (ImGui::Button("保存 (Ctrl+S)")) SaveLevel();
     ImGui::SameLine();
-    if (ImGui::Button("New"))
+    if (ImGui::Button("新規"))
     {
         if (m_Dirty) m_Pending = Pending::New;   // 確認窓は DrawDiscardPopup が開く
         else NewLevel();
     }
     ImGui::SameLine();
-    if (m_Dirty) ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.3f, 1.0f), "* unsaved");
-    else ImGui::TextDisabled("saved");
+    if (m_Dirty) ImGui::TextColored(ImVec4(1.0f, 0.6f, 0.3f, 1.0f), "* 未保存");
+    else ImGui::TextDisabled("保存済み");
 
-    if (ImGui::TreeNode("Load"))
+    if (ImGui::TreeNode("読み込み"))
     {
-        if (ImGui::SmallButton("Refresh")) RefreshLevelList();
-        if (m_LevelFiles.empty()) ImGui::TextDisabled("(no files in %s)", LevelIO::kDir);
+        if (ImGui::SmallButton("更新")) RefreshLevelList();
+        if (m_LevelFiles.empty()) ImGui::TextDisabled("(%s にファイルがない)", LevelIO::kDir);
         for (const auto& name : m_LevelFiles)
         {
             if (ImGui::Selectable(name.c_str(), name == m_Level.name))
@@ -769,24 +769,24 @@ void LevelEditorScene::DrawLevelWindow()
     if (m_Selected >= 0)
     {
         LevelObject& o = m_Level.objects[m_Selected];
-        ImGui::Text("Selected #%d: %s", m_Selected, DisplayName(fs::path(o.model).stem().string()).c_str());
-        if (ImGui::DragFloat3("Position", &o.position.x, 0.05f)) MarkDirty();
-        if (ImGui::DragFloat3("Rotation", &o.rotation.x, 1.0f, -360.0f, 360.0f, "%.0f")) MarkDirty();
-        if (ImGui::DragFloat("Scale", &o.scale, 0.01f, 0.05f, 20.0f)) MarkDirty();
-        if (ImGui::Button("Focus (F)")) FocusSelected();
+        ImGui::Text("選択中 #%d: %s", m_Selected, DisplayName(fs::path(o.model).stem().string()).c_str());
+        if (ImGui::DragFloat3("位置", &o.position.x, 0.05f)) MarkDirty();
+        if (ImGui::DragFloat3("回転", &o.rotation.x, 1.0f, -360.0f, 360.0f, "%.0f")) MarkDirty();
+        if (ImGui::DragFloat("スケール", &o.scale, 0.01f, 0.05f, 20.0f)) MarkDirty();
+        if (ImGui::Button("注視 (F)")) FocusSelected();
         ImGui::SameLine();
-        if (ImGui::Button("Duplicate (Ctrl+D)")) DuplicateSelected();
+        if (ImGui::Button("複製 (Ctrl+D)")) DuplicateSelected();
         ImGui::SameLine();
-        if (ImGui::Button("Delete (Del)")) DeleteSelected();
+        if (ImGui::Button("削除 (Del)")) DeleteSelected();
     }
     else
     {
-        ImGui::TextDisabled("Nothing selected (LMB on an object)");
+        ImGui::TextDisabled("何も選択していない (物を左クリック)");
     }
 
     // ---- 置いた物の一覧 ----
     ImGui::Separator();
-    ImGui::Text("Objects: %d", (int)m_Level.objects.size());
+    ImGui::Text("置いた物: %d", (int)m_Level.objects.size());
     ImGui::BeginChild("object_list", ImVec2(0, 220.0f), ImGuiChildFlags_Borders);
     for (int i = 0; i < (int)m_Level.objects.size(); ++i)
     {
@@ -799,21 +799,21 @@ void LevelEditorScene::DrawLevelWindow()
     ImGui::EndChild();
 
     // ---- 照明 / 操作説明 ----
-    if (ImGui::CollapsingHeader("Lighting"))
+    if (ImGui::CollapsingHeader("ライティング"))
     {
-        ImGui::SliderFloat("Sun Pitch", &m_SunPitch, 0.0f, 90.0f, "%.0f");
-        ImGui::SliderFloat("Sun Yaw", &m_SunYaw, -180.0f, 180.0f, "%.0f");
+        ImGui::SliderFloat("太陽のピッチ", &m_SunPitch, 0.0f, 90.0f, "%.0f");
+        ImGui::SliderFloat("太陽のヨー", &m_SunYaw, -180.0f, 180.0f, "%.0f");
     }
-    if (ImGui::CollapsingHeader("Controls"))
+    if (ImGui::CollapsingHeader("操作方法"))
     {
-        ImGui::BulletText("RMB drag: look,  RMB + WASD/QE: fly,  Shift: fast");
-        ImGui::BulletText("Wheel: move forward / back");
-        ImGui::BulletText("LMB: place (asset picked) / select object");
-        ImGui::BulletText("Gizmo: drag the arrows / planes to move");
-        ImGui::BulletText("R / Shift+R: rotate,  F: focus");
-        ImGui::BulletText("Ctrl+D: duplicate,  Del: delete");
-        ImGui::BulletText("X: stop placing / deselect,  Ctrl+S: save");
-        ImGui::BulletText("Esc is not used here (it no longer quits; close the window to exit)");
+        ImGui::BulletText("右ドラッグ: 見回す,  右ボタン + WASD/QE: 飛ぶ,  Shift: 速く");
+        ImGui::BulletText("ホイール: 前後に移動");
+        ImGui::BulletText("左クリック: 置く (素材を選択中) / 物を選択");
+        ImGui::BulletText("ギズモ: 矢印 / 面をドラッグして移動");
+        ImGui::BulletText("R / Shift+R: 回転,  F: 注視");
+        ImGui::BulletText("Ctrl+D: 複製,  Del: 削除");
+        ImGui::BulletText("X: 配置をやめる / 選択解除,  Ctrl+S: 保存");
+        ImGui::BulletText("Esc はここでは使わない (終了しない。閉じるときはウィンドウの × で)");
     }
 
     ImGui::End();
@@ -826,11 +826,11 @@ void LevelEditorScene::DrawDiscardPopup()
     const char* kId = "Discard changes?";
     if (m_Pending != Pending::None && !ImGui::IsPopupOpen(kId))
         ImGui::OpenPopup(kId);
-    if (!ImGui::BeginPopupModal(kId, nullptr, ImGuiWindowFlags_AlwaysAutoResize))
+    if (!ImGui::BeginPopupModal("変更を破棄しますか？###Discard changes?", nullptr, ImGuiWindowFlags_AlwaysAutoResize))
         return;
 
-    ImGui::Text("The current level has unsaved changes.");
-    if (ImGui::Button("Discard"))
+    ImGui::Text("今のレベルに未保存の変更がある。");
+    if (ImGui::Button("破棄する"))
     {
         if (m_Pending == Pending::New) NewLevel();
         else if (m_Pending == Pending::Load) LoadLevel(m_PendingName);
@@ -838,7 +838,7 @@ void LevelEditorScene::DrawDiscardPopup()
         ImGui::CloseCurrentPopup();
     }
     ImGui::SameLine();
-    if (ImGui::Button("Cancel"))
+    if (ImGui::Button("キャンセル"))
     {
         m_Pending = Pending::None;
         ImGui::CloseCurrentPopup();

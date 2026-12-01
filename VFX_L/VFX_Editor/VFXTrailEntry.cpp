@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // VFXTrailEntry.cpp
 // ============================================================
 #include "VFX_Editor/VFXTrailEntry.h"
@@ -96,36 +96,36 @@ void VFXTrailEntry::Submit(const Vector3& worldOffset, bool jumped)
 
 void VFXTrailEntry::OnImGui()
 {
-    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "Trail (ribbon behind the effect position)");
+    ImGui::TextColored(ImVec4(0.6f, 0.9f, 1, 1), "トレイル（エフェクト位置の後ろに伸びる帯）");
     if (m_StyleId < 0)
-        ImGui::TextColored(ImVec4(1, 0.6f, 0.3f, 1), "not registered yet (press Play) or no free style slot");
+        ImGui::TextColored(ImVec4(1, 0.6f, 0.3f, 1), "未登録（再生を押す）またはスタイルの空き枠がない");
     else if (isPlaying && m_TrailId < 0)
-        ImGui::TextColored(ImVec4(1, 0.6f, 0.3f, 1), "no free trail slot");
+        ImGui::TextColored(ImVec4(1, 0.6f, 0.3f, 1), "トレイルの空き枠がない");
 
-    ImGui::DragFloat3("Offset", &offset.x, 0.05f);
-    ImGui::DragFloat("Min Distance", &minDistance, 0.01f, 0.01f, 5.0f);
-    ImGui::DragFloat("Length (sec)", &style.lifetime, 0.01f, 0.02f, 10.0f);
-    ImGui::TextDisabled("max length %.1f m (%u points x Min Distance)",
+    ImGui::DragFloat3("オフセット", &offset.x, 0.05f);
+    ImGui::DragFloat("最小間隔", &minDistance, 0.01f, 0.01f, 5.0f);
+    ImGui::DragFloat("長さ (秒)", &style.lifetime, 0.01f, 0.02f, 10.0f);
+    ImGui::TextDisabled("最大の長さ %.1f m（%u 点 x 最小間隔）",
         minDistance * (float)kEffectTrailPoints, kEffectTrailPoints);
 
-    ImGui::DragFloat("Width Head", &style.widthHead, 0.005f, 0.0f, 20.0f);
-    ImGui::DragFloat("Width Tail", &style.widthTail, 0.005f, 0.0f, 20.0f);
-    ImGui::ColorEdit4("Color Head", &style.colorHead.x);
-    ImGui::ColorEdit4("Color Tail", &style.colorTail.x);
-    ImGui::DragFloat("Intensity", &style.intensity, 0.05f, 0.0f, 50.0f);
-    ImGui::SliderFloat("Soft Edge", &style.softEdge, 0.0f, 1.0f);
-    const char* blendNames[] = { "Additive", "Alpha" };
-    ImGui::Combo("Blend", &style.blend, blendNames, 2);
+    ImGui::DragFloat("先端の幅", &style.widthHead, 0.005f, 0.0f, 20.0f);
+    ImGui::DragFloat("末尾の幅", &style.widthTail, 0.005f, 0.0f, 20.0f);
+    ImGui::ColorEdit4("先端の色", &style.colorHead.x);
+    ImGui::ColorEdit4("末尾の色", &style.colorTail.x);
+    ImGui::DragFloat("強度", &style.intensity, 0.05f, 0.0f, 50.0f);
+    ImGui::SliderFloat("ふちのぼかし", &style.softEdge, 0.0f, 1.0f);
+    const char* blendNames[] = { "加算", "アルファ" };
+    ImGui::Combo("ブレンド", &style.blend, blendNames, 2);
 
-    tex.OnImGui("Trail Texture", "Assets/VFX/Tex");
+    tex.OnImGui("トレイルのテクスチャ", "Assets/VFX/Tex");
     int uvMode = style.uvTile ? 1 : 0;
-    const char* uvModeNames[] = { "Stretch", "Tile (world)" };
-    if (ImGui::Combo("UV Mode", &uvMode, uvModeNames, 2))
+    const char* uvModeNames[] = { "引き伸ばし", "タイル（ワールド基準）" };
+    if (ImGui::Combo("UV モード", &uvMode, uvModeNames, 2))
         style.uvTile = (uvMode == 1);
-    ImGui::DragFloat(style.uvTile ? "Tiles per Meter" : "UV Repeat", &style.uvRepeat, 0.05f, 0.01f, 50.0f);
-    ImGui::DragFloat("UV Scroll", &style.uvScroll, 0.01f, -20.0f, 20.0f);
+    ImGui::DragFloat(style.uvTile ? "1 m あたりのタイル数" : "UV の繰り返し数", &style.uvRepeat, 0.05f, 0.01f, 50.0f);
+    ImGui::DragFloat("UV スクロール", &style.uvScroll, 0.01f, -20.0f, 20.0f);
 
-    ImGui::TextDisabled("the effect itself has to move (Projectile Follow Test)");
+    ImGui::TextDisabled("エフェクト自体を動かす必要がある（弾の追従テスト）");
 }
 
 std::unique_ptr<VFXEntry> VFXTrailEntry::Clone() const

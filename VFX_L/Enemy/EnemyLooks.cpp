@@ -5,6 +5,7 @@
 // 手に持つ物（杖・剣・鉤）は付け根 → 手の向き（腕に沿う向き）で組む = 待機で腕を下ろすと真っ直ぐ立つ
 // ============================================================
 #include "Enemy/EnemyLooks.h"
+#include "Swarm/SwarmListLooks.h"
 #include "Enemy/LookBuilder.h"
 #include "Swarm/SwarmSystem.h"
 #include "Manager/ResourceManager.h"
@@ -417,7 +418,7 @@ void EnemyLooks::ApplyRuins(ID3D11Device* device, SwarmSystem& swarm)
     const Vec3 pivL = armL.Valid() ? swarm.GetPartPivot((uint32_t)armL.index) : Vec3::Zero;
     std::cout << "[EnemyLooks] ruins: head " << head.index << " torso " << torso.index << " arms R " << armR.index << " L " << armL.index << std::endl;
 
-    using Deco = SwarmSystem::BossDecoration;
+    using Deco = Swarm::BossDecoration;
     auto add = [](std::vector<Deco>& list, std::shared_ptr<Model> m, const Part& p)
         {
             if (!m || !p.Valid()) return;
@@ -435,7 +436,7 @@ void EnemyLooks::ApplyRuins(ID3D11Device* device, SwarmSystem& swarm)
         add(d, ArmorTorso(device, torso), torso);
         add(d, ArmorArm(device, armR, pivR), armR);
         add(d, ArmorArm(device, armL, pivL), armL);
-        swarm.SetListLook(Swarm::kDrawListArmor, rm.LoadTexture(Res::Tex::RuinsArmorAlbedo), std::move(d));
+        swarm.ListLooks().Set(Swarm::kDrawListArmor, rm.LoadTexture(Res::Tex::RuinsArmorAlbedo), std::move(d));
     }
     // 石像ガーゴイル（翼は g_AnimMode 2 で羽ばたく）
     {
@@ -454,7 +455,7 @@ void EnemyLooks::ApplyRuins(ID3D11Device* device, SwarmSystem& swarm)
                 w.flap = Vec4(hinge.x, hinge.y, hinge.z, (float)sg);
                 if (w.model) d.push_back(std::move(w));
             }
-        swarm.SetListLook(Swarm::kDrawListGargoyle, rm.LoadTexture(Res::Tex::RuinsGargoyleAlbedo), std::move(d));
+        swarm.ListLooks().Set(Swarm::kDrawListGargoyle, rm.LoadTexture(Res::Tex::RuinsGargoyleAlbedo), std::move(d));
     }
     // 死霊術師（杖は右手）
     {
@@ -463,7 +464,7 @@ void EnemyLooks::ApplyRuins(ID3D11Device* device, SwarmSystem& swarm)
         add(d, NecroTorso(device, torso), torso);
         add(d, NecroStaffArm(device, armR, pivR), armR);
         add(d, NecroArm(device, armL, pivL), armL);
-        swarm.SetListLook(Swarm::kDrawListNecro, rm.LoadTexture(Res::Tex::RuinsNecroAlbedo), std::move(d));
+        swarm.ListLooks().Set(Swarm::kDrawListNecro, rm.LoadTexture(Res::Tex::RuinsNecroAlbedo), std::move(d));
     }
     // 骸骨（右手に剣、左手に盾）
     {
@@ -472,7 +473,7 @@ void EnemyLooks::ApplyRuins(ID3D11Device* device, SwarmSystem& swarm)
         add(d, SkeletonTorso(device, torso), torso);
         add(d, SkeletonSwordArm(device, armR, pivR), armR);
         add(d, SkeletonShieldArm(device, armL, pivL), armL);
-        swarm.SetListLook(Swarm::kDrawListSkeleton, rm.LoadTexture(Res::Tex::RuinsSkeletonAlbedo), std::move(d));
+        swarm.ListLooks().Set(Swarm::kDrawListSkeleton, rm.LoadTexture(Res::Tex::RuinsSkeletonAlbedo), std::move(d));
     }
     // 鎖の番人（右手に鉤、左手に枷）
     {
@@ -481,7 +482,7 @@ void EnemyLooks::ApplyRuins(ID3D11Device* device, SwarmSystem& swarm)
         add(d, WardenTorso(device, torso), torso);
         add(d, WardenHookArm(device, armR, pivR), armR);
         add(d, WardenShackleArm(device, armL, pivL), armL);
-        swarm.SetListLook(Swarm::kDrawListWarden, rm.LoadTexture(Res::Tex::RuinsWardenAlbedo), std::move(d));
+        swarm.ListLooks().Set(Swarm::kDrawListWarden, rm.LoadTexture(Res::Tex::RuinsWardenAlbedo), std::move(d));
     }
 }
 

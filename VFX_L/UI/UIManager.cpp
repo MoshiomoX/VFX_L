@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // UIManager.cpp
 // ============================================================
 #include "UI/UIManager.h"
@@ -87,11 +87,11 @@ const char* UIManager::LayerName(UILayer layer)
 {
     switch (layer)
     {
-    case UILayer::Backpack: return "Backpack";
-    case UILayer::LevelUp:  return "LevelUp";
-    case UILayer::Pause:    return "Pause";
-    case UILayer::Training: return "Training";
+    case UILayer::Backpack: return "バックパック";
+    case UILayer::LevelUp:  return "レベルアップ";
+    case UILayer::Pause:    return "一時停止";
+    case UILayer::Training: return "トレーニング";
     case UILayer::None:
-    default:                return "None";
+    default:                return "なし";
     }
 }

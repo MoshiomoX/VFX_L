@@ -2,7 +2,7 @@
 // Items/Meteor.h
 // 隕石："Meteor" プロファイル（Drop 型）。一番近い敵の所へ空から斜めに落ちる。
 // 着弾点で GPU が MeteorBlast（Assets/Data/AreaData/MeteorBlast.json）を出す。
-// 落ちる所には警告の輪（SwarmSystem::dropRing）。落ちる途中では敵に当たらない
+// 落ちる所には警告の輪（SwarmGroundMarks::dropRing）。落ちる途中では敵に当たらない
 //
 // 設計意図：
 //   ・自分のクールダウンと MP を持つ

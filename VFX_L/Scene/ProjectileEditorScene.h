@@ -29,7 +29,6 @@
 #include <string>
 #include <vector>
 #include "World/GridWorld.h"
-#include "VFX_Editor/VFXId.h"
 #include "Scene/ItemShapePanel.h"
 #include <memory>
 

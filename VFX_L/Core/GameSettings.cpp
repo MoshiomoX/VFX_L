@@ -11,6 +11,9 @@ using json = nlohmann::json;
 
 namespace
 {
+    // TEMP-TEST: VFXL_SHOT_SETTINGS=1（資料の撮影用）。霧と敵味方の縁取りを入れ、設定ファイルには書かない
+    bool s_ShotOverride = false;
+
     // 書きかけで落ちても前のファイルが残るよう、<パス>.tmp に書き切ってから置き換える（GameProgress.cpp と同じ）
     bool WriteFileReplacing(const std::filesystem::path& path, const std::string& text)
     {
@@ -41,6 +44,7 @@ GameSettings& GameSettings::Get()
 
 bool GameSettings::Save() const
 {
+    if (s_ShotOverride) return true;
     json j;
     j["factionOutline"] = factionOutline;
     j["damageNumbers"] = damageNumbers;
@@ -80,6 +84,14 @@ bool GameSettings::Load()
         std::cout << "[Settings] parse error: " << e.what() << std::endl;
         return false;
     }
+#ifndef VFXL_DEMO
+    if (char e[4] = {}; GetEnvironmentVariableA("VFXL_SHOT_SETTINGS", e, sizeof(e)) > 0 && e[0] == '1')
+    {
+        s.volumeFog = true;
+        s.factionOutline = true;
+        s_ShotOverride = true;
+    }
+#endif
     *this = s;
     return true;
 }

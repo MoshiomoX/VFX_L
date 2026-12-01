@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // BattleCamera.cpp
 // ============================================================
 #include "Camera/BattleCamera.h"
@@ -267,119 +267,119 @@ void BattleCamera::UpdateSmart(float dt)
 // ============================================================
 void BattleCamera::DrawImGui()
 {
-    if (!ImGui::CollapsingHeader("Camera"))
+    if (!ImGui::CollapsingHeader("カメラ"))
         return;
 
     // ---- 保存 / 読込 ----
-    if (ImGui::Button("Save")) SaveSettings();
+    if (ImGui::Button("保存")) SaveSettings();
     ImGui::SameLine();
-    if (ImGui::Button("Load")) LoadSettings();
+    if (ImGui::Button("読み込み")) LoadSettings();
     ImGui::SameLine();
-    if (ImGui::Button("Reset to defaults")) ResetSettings();
+    if (ImGui::Button("初期値に戻す")) ResetSettings();
     ImGui::SameLine();
     ImGui::TextDisabled("%s", Res::Cfg::Camera);
 
-    ImGui::Text("Yaw/Pitch : %.1f / %.1f   speed %.1f m/s   fov %.1f   dist %.2f (+%.2f speed)",
+    ImGui::Text("ヨー / ピッチ : %.1f / %.1f   速度 %.1f m/s   FOV %.1f   距離 %.2f (+%.2f 速度分)",
         m_Camera.GetYaw(), m_Camera.GetPitch(), m_Camera.GetSpeed(), m_Camera.GetEffectiveFov(),
         m_Camera.GetCurrentDistance(), m_Camera.GetSpeedExtraDistance());
-    ImGui::Text("Mouse look : %s (Alt toggles cursor)",
-        InputManager::Get().IsMouseCaptured() ? "ON" : "off");
+    ImGui::Text("マウス視点 : %s (Alt でカーソル切り替え)",
+        InputManager::Get().IsMouseCaptured() ? "オン" : "オフ");
 
-    ImGui::SeparatorText("Position / angle");
-    ImGui::DragFloat("Distance", &m_Camera.distance, 0.1f, 1.0f, 30.0f);
-    ImGui::DragFloat("Height", &m_Camera.height, 0.05f, 0.0f, 5.0f);
-    ImGui::DragFloat("Shoulder (+R / -L)", &m_Camera.shoulderOffset, 0.02f, -2.0f, 2.0f);
+    ImGui::SeparatorText("位置 / 角度");
+    ImGui::DragFloat("距離", &m_Camera.distance, 0.1f, 1.0f, 30.0f);
+    ImGui::DragFloat("高さ", &m_Camera.height, 0.05f, 0.0f, 5.0f);
+    ImGui::DragFloat("肩越しオフセット (+右 / -左)", &m_Camera.shoulderOffset, 0.02f, -2.0f, 2.0f);
     ImGui::DragFloat("FOV (deg)", &m_Camera.fov, 0.25f, 20.0f, 110.0f);
-    ImGui::DragFloat("Default yaw", &m_Camera.defaultYaw, 0.5f, -180.0f, 180.0f);
-    ImGui::DragFloat("Default pitch", &m_Camera.defaultPitch, 0.25f, -30.0f, 80.0f);
-    if (ImGui::Button("Reset view (default yaw / pitch)")) m_Camera.ResetView();
+    ImGui::DragFloat("初期ヨー", &m_Camera.defaultYaw, 0.5f, -180.0f, 180.0f);
+    ImGui::DragFloat("初期ピッチ", &m_Camera.defaultPitch, 0.25f, -30.0f, 80.0f);
+    if (ImGui::Button("視点をリセット (初期ヨー / ピッチ)")) m_Camera.ResetView();
     ImGui::SameLine();
-    if (ImGui::Button("Use current as default"))
+    if (ImGui::Button("現在の向きを初期値にする"))
     {
         m_Camera.defaultYaw = m_Camera.GetYaw();
         m_Camera.defaultPitch = m_Camera.GetPitch();
     }
-    ImGui::DragFloatRange2("Pitch limits", &m_Camera.pitchMin, &m_Camera.pitchMax, 0.5f, -89.0f, 89.0f);
+    ImGui::DragFloatRange2("ピッチの範囲", &m_Camera.pitchMin, &m_Camera.pitchMax, 0.5f, -89.0f, 89.0f);
 
-    ImGui::SeparatorText("Input");
-    ImGui::DragFloat("Stick Sens", &m_Camera.stickSensitivity, 1.0f, 10.0f, 500.0f);
-    ImGui::DragFloat("Mouse Sens", &m_Camera.mouseSensitivity, 0.01f, 0.01f, 1.0f);
-    ImGui::Checkbox("Invert Y", &m_Camera.invertY);
-    ImGui::Checkbox("Wheel zoom", &m_Camera.wheelZoom);
-    ImGui::DragFloatRange2("Zoom range (m)", &m_Camera.zoomMin, &m_Camera.zoomMax, 0.1f, 1.0f, 40.0f);
-    ImGui::DragFloat("Zoom step (m)", &m_Camera.zoomStep, 0.05f, 0.05f, 5.0f);
+    ImGui::SeparatorText("入力");
+    ImGui::DragFloat("スティック感度", &m_Camera.stickSensitivity, 1.0f, 10.0f, 500.0f);
+    ImGui::DragFloat("マウス感度", &m_Camera.mouseSensitivity, 0.01f, 0.01f, 1.0f);
+    ImGui::Checkbox("Y 軸反転", &m_Camera.invertY);
+    ImGui::Checkbox("ホイールでズーム", &m_Camera.wheelZoom);
+    ImGui::DragFloatRange2("ズーム範囲 (m)", &m_Camera.zoomMin, &m_Camera.zoomMax, 0.1f, 1.0f, 40.0f);
+    ImGui::DragFloat("ズームの刻み (m)", &m_Camera.zoomStep, 0.05f, 0.05f, 5.0f);
 
-    ImGui::SeparatorText("Speed feel (slide / fast run)");
-    ImGui::Checkbox("Enabled##speed", &m_Camera.speedEffects);
-    ImGui::DragFloat("Start speed (m/s)", &m_Camera.speedStart, 0.1f, 0.0f, 40.0f);
-    ImGui::DragFloat("FOV per m/s", &m_Camera.speedFovPerMps, 0.05f, 0.0f, 10.0f);
-    ImGui::DragFloat("FOV max", &m_Camera.speedFovMax, 0.25f, 0.0f, 60.0f);
-    ImGui::DragFloat("Pull back per m/s", &m_Camera.speedDistPerMps, 0.01f, 0.0f, 2.0f);
-    ImGui::DragFloat("Pull back max (m)", &m_Camera.speedDistMax, 0.05f, 0.0f, 10.0f);
-    ImGui::DragFloat("Speed smoothing (s)", &m_Camera.speedSmoothTime, 0.01f, 0.0f, 2.0f);
+    ImGui::SeparatorText("スピード感 (スライディング / 高速移動)");
+    ImGui::Checkbox("有効##speed", &m_Camera.speedEffects);
+    ImGui::DragFloat("開始速度 (m/s)", &m_Camera.speedStart, 0.1f, 0.0f, 40.0f);
+    ImGui::DragFloat("1 m/s あたりの FOV", &m_Camera.speedFovPerMps, 0.05f, 0.0f, 10.0f);
+    ImGui::DragFloat("FOV の上限", &m_Camera.speedFovMax, 0.25f, 0.0f, 60.0f);
+    ImGui::DragFloat("1 m/s あたりの引き", &m_Camera.speedDistPerMps, 0.01f, 0.0f, 2.0f);
+    ImGui::DragFloat("引きの上限 (m)", &m_Camera.speedDistMax, 0.05f, 0.0f, 10.0f);
+    ImGui::DragFloat("速度の平滑化 (s)", &m_Camera.speedSmoothTime, 0.01f, 0.0f, 2.0f);
 
-    ImGui::SeparatorText("Smart camera (crowd / boss)");
-    ImGui::Text("on %d  near %d  want +%.2f  now +%.2f  frame (%.1f, %.1f)  boss %d  final %d  threat %d",
+    ImGui::SeparatorText("スマートカメラ (群れ / ボス)");
+    ImGui::Text("有効 %d  近くの敵 %d  目標 +%.2f  現在 +%.2f  構図 (%.1f, %.1f)  ボス %d  最終ウェーブ %d  脅威 %d",
         m_Smart.enabled ? 1 : 0, m_Smart.nearEnemies, m_LastSmartDist, m_Camera.GetSituationDistance(),
         m_Camera.GetFrameOffset().x, m_Camera.GetFrameOffset().z, m_Smart.bossAlive ? 1 : 0,
         m_Smart.finalWave ? 1 : 0, m_Smart.threat ? 1 : 0);
-    ImGui::DragFloatRange2("Crowd start / full", &m_CrowdStart, &m_CrowdFull, 0.5f, 0.0f, 400.0f);
-    ImGui::DragFloat("Crowd max pull (m)", &m_CrowdMaxDist, 0.05f, 0.0f, 15.0f);
-    ImGui::Checkbox("Boss framing", &m_BossCamera);
-    ImGui::DragFloat("Boss extra (m)", &m_BossExtraDist, 0.05f, 0.0f, 10.0f);
-    ImGui::DragFloat("Final wave extra (m)", &m_FinalExtraDist, 0.05f, 0.0f, 10.0f);
-    ImGui::DragFloat("Boss frame range (m)", &m_BossFrameRange, 0.5f, 0.0f, 100.0f);
-    ImGui::DragFloat("Boss frame bias", &m_BossFrameBias, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Boss frame max (m)", &m_BossFrameMax, 0.1f, 0.0f, 20.0f);
-    ImGui::DragFloat("Boss span x", &m_BossSpanMul, 0.01f, 0.0f, 2.0f);
-    ImGui::DragFloat("Boss span start (m)", &m_BossSpanStart, 0.1f, 0.0f, 20.0f);
-    ImGui::DragFloat("Boss span max (m)", &m_BossSpanMax, 0.1f, 0.0f, 20.0f);
-    ImGui::DragFloat("Pull-back time (s)", &m_Camera.situationRiseTime, 0.05f, 0.05f, 10.0f);
-    ImGui::DragFloat("Return time (s)", &m_Camera.situationFallTime, 0.05f, 0.05f, 10.0f);
-    ImGui::DragFloat("Frame smoothing (s)", &m_Camera.frameSmoothTime, 0.05f, 0.05f, 10.0f);
-    ImGui::Checkbox("Turn toward the surge (pad only)", &m_ThreatTurn);
-    ImGui::DragFloat("Turn rate (deg/s)", &m_TurnRate, 0.5f, 0.0f, 90.0f);
-    ImGui::DragFloat("Turn after stick idle (s)", &m_TurnIdle, 0.1f, 0.0f, 20.0f);
+    ImGui::DragFloatRange2("群れ: 開始 / 最大", &m_CrowdStart, &m_CrowdFull, 0.5f, 0.0f, 400.0f);
+    ImGui::DragFloat("群れでの引きの上限 (m)", &m_CrowdMaxDist, 0.05f, 0.0f, 15.0f);
+    ImGui::Checkbox("ボスを画面に収める", &m_BossCamera);
+    ImGui::DragFloat("ボス戦の追加の引き (m)", &m_BossExtraDist, 0.05f, 0.0f, 10.0f);
+    ImGui::DragFloat("最終ウェーブの追加の引き (m)", &m_FinalExtraDist, 0.05f, 0.0f, 10.0f);
+    ImGui::DragFloat("ボス構図の範囲 (m)", &m_BossFrameRange, 0.5f, 0.0f, 100.0f);
+    ImGui::DragFloat("ボス構図の寄せ具合", &m_BossFrameBias, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("ボス構図のずれの上限 (m)", &m_BossFrameMax, 0.1f, 0.0f, 20.0f);
+    ImGui::DragFloat("ボスとの距離の倍率", &m_BossSpanMul, 0.01f, 0.0f, 2.0f);
+    ImGui::DragFloat("ボスとの距離: 開始 (m)", &m_BossSpanStart, 0.1f, 0.0f, 20.0f);
+    ImGui::DragFloat("ボスとの距離: 上限 (m)", &m_BossSpanMax, 0.1f, 0.0f, 20.0f);
+    ImGui::DragFloat("引く時間 (s)", &m_Camera.situationRiseTime, 0.05f, 0.05f, 10.0f);
+    ImGui::DragFloat("戻る時間 (s)", &m_Camera.situationFallTime, 0.05f, 0.05f, 10.0f);
+    ImGui::DragFloat("構図の平滑化 (s)", &m_Camera.frameSmoothTime, 0.05f, 0.05f, 10.0f);
+    ImGui::Checkbox("敵が押し寄せる方へ向く (パッドのみ)", &m_ThreatTurn);
+    ImGui::DragFloat("旋回速度 (deg/s)", &m_TurnRate, 0.5f, 0.0f, 90.0f);
+    ImGui::DragFloat("スティック無操作から旋回まで (s)", &m_TurnIdle, 0.1f, 0.0f, 20.0f);
 
-    ImGui::SeparatorText("Look-ahead");
-    ImGui::DragFloat("Time (s, 0 = off)", &m_Camera.lookAheadTime, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Max (m)", &m_Camera.lookAheadMax, 0.05f, 0.0f, 10.0f);
-    ImGui::DragFloat("Smoothing (s)", &m_Camera.lookAheadSmoothTime, 0.01f, 0.0f, 2.0f);
+    ImGui::SeparatorText("先読み");
+    ImGui::DragFloat("時間 (s, 0 = オフ)", &m_Camera.lookAheadTime, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("上限 (m)", &m_Camera.lookAheadMax, 0.05f, 0.0f, 10.0f);
+    ImGui::DragFloat("平滑化 (s)", &m_Camera.lookAheadSmoothTime, 0.01f, 0.0f, 2.0f);
 
-    ImGui::SeparatorText("Smooth follow");
-    ImGui::Checkbox("Enabled##follow", &m_Camera.smoothFollow);
-    ImGui::DragFloat("Horizontal (s)", &m_Camera.followSmoothTime, 0.005f, 0.0f, 1.0f, "%.3f");
-    ImGui::DragFloat("Vertical (s)", &m_Camera.verticalSmoothTime, 0.005f, 0.0f, 1.0f, "%.3f");
-    ImGui::DragFloat("Snap if farther (m)", &m_Camera.snapDistance, 0.1f, 1.0f, 50.0f);
+    ImGui::SeparatorText("なめらかな追従");
+    ImGui::Checkbox("有効##follow", &m_Camera.smoothFollow);
+    ImGui::DragFloat("水平 (s)", &m_Camera.followSmoothTime, 0.005f, 0.0f, 1.0f, "%.3f");
+    ImGui::DragFloat("垂直 (s)", &m_Camera.verticalSmoothTime, 0.005f, 0.0f, 1.0f, "%.3f");
+    ImGui::DragFloat("これより離れたら即移動 (m)", &m_Camera.snapDistance, 0.1f, 1.0f, 50.0f);
 
-    ImGui::SeparatorText("Occlusion");
-    ImGui::Checkbox("Enabled##occl", &m_Camera.avoidOcclusion);
-    ImGui::DragFloat("Probe radius", &m_Camera.probeRadius, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Min distance", &m_Camera.minDistance, 0.05f, 0.1f, 10.0f);
-    ImGui::DragFloat("Return (s)", &m_Camera.returnSmoothTime, 0.01f, 0.0f, 2.0f);
-    ImGui::Text("Current distance : %.2f %s", m_Camera.GetCurrentDistance(),
-        m_Camera.IsOccluded() ? "(occluded)" : "");
+    ImGui::SeparatorText("遮蔽物の回避");
+    ImGui::Checkbox("有効##occl", &m_Camera.avoidOcclusion);
+    ImGui::DragFloat("判定の半径", &m_Camera.probeRadius, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("最小距離", &m_Camera.minDistance, 0.05f, 0.1f, 10.0f);
+    ImGui::DragFloat("戻り (s)", &m_Camera.returnSmoothTime, 0.01f, 0.0f, 2.0f);
+    ImGui::Text("現在の距離 : %.2f %s", m_Camera.GetCurrentDistance(),
+        m_Camera.IsOccluded() ? "(遮られている)" : "");
 
-    ImGui::SeparatorText("Shake");
-    ImGui::Checkbox("Enabled##shake", &m_Camera.shakeEnabled);
-    ImGui::DragFloat("Max yaw", &m_Camera.shakeMaxYaw, 0.1f, 0.0f, 20.0f);
-    ImGui::DragFloat("Max pitch", &m_Camera.shakeMaxPitch, 0.1f, 0.0f, 20.0f);
-    ImGui::DragFloat("Max roll", &m_Camera.shakeMaxRoll, 0.1f, 0.0f, 20.0f);
-    ImGui::DragFloat("Frequency", &m_Camera.shakeFrequency, 0.1f, 0.0f, 60.0f);
-    ImGui::DragFloat("Decay /s", &m_Camera.traumaDecay, 0.05f, 0.1f, 10.0f);
-    ImGui::ProgressBar(m_Camera.GetTrauma(), ImVec2(-1, 0), "trauma");
+    ImGui::SeparatorText("画面の揺れ");
+    ImGui::Checkbox("有効##shake", &m_Camera.shakeEnabled);
+    ImGui::DragFloat("ヨーの最大値", &m_Camera.shakeMaxYaw, 0.1f, 0.0f, 20.0f);
+    ImGui::DragFloat("ピッチの最大値", &m_Camera.shakeMaxPitch, 0.1f, 0.0f, 20.0f);
+    ImGui::DragFloat("ロールの最大値", &m_Camera.shakeMaxRoll, 0.1f, 0.0f, 20.0f);
+    ImGui::DragFloat("周波数", &m_Camera.shakeFrequency, 0.1f, 0.0f, 60.0f);
+    ImGui::DragFloat("減衰 /s", &m_Camera.traumaDecay, 0.05f, 0.1f, 10.0f);
+    ImGui::ProgressBar(m_Camera.GetTrauma(), ImVec2(-1, 0), "揺れ (trauma)");
 
-    ImGui::Checkbox("On hit", &m_ShakeOnHit);
-    ImGui::DragFloat("Hit base", &m_HitTraumaBase, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Hit per damage", &m_HitTraumaPerDamage, 0.001f, 0.0f, 0.2f, "%.3f");
-    ImGui::DragFloat("Hit max", &m_HitTraumaMax, 0.01f, 0.0f, 1.0f);
-    ImGui::Checkbox("On explosion (area json: cameraShake)", &m_ShakeOnArea);
-    ImGui::DragFloat("Per explosion", &m_AreaTrauma, 0.01f, 0.0f, 1.0f);
-    ImGui::DragFloat("Explosion max", &m_AreaTraumaMax, 0.01f, 0.0f, 1.0f);
-    ImGui::TextDisabled("hit / explosion raise trauma to at least the value (no stacking)");
-    if (ImGui::Button("Test 0.3")) m_Camera.AddTrauma(0.3f);
+    ImGui::Checkbox("被弾時", &m_ShakeOnHit);
+    ImGui::DragFloat("被弾: 基本値", &m_HitTraumaBase, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("被弾: ダメージあたり", &m_HitTraumaPerDamage, 0.001f, 0.0f, 0.2f, "%.3f");
+    ImGui::DragFloat("被弾: 上限", &m_HitTraumaMax, 0.01f, 0.0f, 1.0f);
+    ImGui::Checkbox("爆発時 (範囲攻撃の json: cameraShake)", &m_ShakeOnArea);
+    ImGui::DragFloat("爆発 1 回あたり", &m_AreaTrauma, 0.01f, 0.0f, 1.0f);
+    ImGui::DragFloat("爆発: 上限", &m_AreaTraumaMax, 0.01f, 0.0f, 1.0f);
+    ImGui::TextDisabled("被弾 / 爆発は揺れをその値まで引き上げる (加算しない)");
+    if (ImGui::Button("テスト 0.3")) m_Camera.AddTrauma(0.3f);
     ImGui::SameLine();
-    if (ImGui::Button("Test 0.6")) m_Camera.AddTrauma(0.6f);
+    if (ImGui::Button("テスト 0.6")) m_Camera.AddTrauma(0.6f);
     ImGui::SameLine();
-    if (ImGui::Button("Test 1.0")) m_Camera.AddTrauma(1.0f);
+    if (ImGui::Button("テスト 1.0")) m_Camera.AddTrauma(1.0f);
 }

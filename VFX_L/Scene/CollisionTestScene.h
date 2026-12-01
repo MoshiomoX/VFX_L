@@ -83,7 +83,7 @@
 #include "World/TerrainGenerator.h"
 #include "World/MapData.h"
 #include "World/StageConfig.h"
-#include "Swarm/SwarmSystem.h"
+#include "Swarm/SwarmWarnCircle.h"
 
 #include "UI/GameUI.h"
 #include "UI/TutorialGuide.h"
@@ -97,10 +97,14 @@
 #include <vector>
 
 class BattleAutoTest;   // TEMP-TEST: 自動テスト（Debug/AutoTest/）
+class SwarmSystem;
 
 class CollisionTestScene : public SceneBase
 {
 public:
+    CollisionTestScene();
+    ~CollisionTestScene() override;   // SwarmSystem の中身が見える .cpp で消す
+
     void Init()     override;
     void Shutdown() override;
     void Update(float dt) override;
@@ -237,7 +241,7 @@ private:
     bool IsPlayerDead();
     const Vector3* PlayerPos();      // プレイヤーの位置（居なければ null）。部品へ渡す用
     void PushWind();                 // 世界の風（WeatherSystem::Wind）を草・マント・粒子・草の火へ渡す（毎フレーム、粒子の Flush の前）
-    // 突風を風源にする：プレイヤーの前に渦 + 風下へ押す風（SwarmSystem::AddWindBurst）。流線の粒子・草・落ち葉・煙が巻かれる
+    // 突風を風源にする：プレイヤーの前に渦 + 風下へ押す風（SwarmSystem::Wind().AddBurst）。流線の粒子・草・落ち葉・煙が巻かれる
     // self = プレイヤー自身の突風（マントは受けない）。石の守護獣の翼の突風などは false
     void AddGustWindBurst(const DirectX::SimpleMath::Vector3& pos, const DirectX::SimpleMath::Vector2& dir, float length, float radius, bool self = false);
     void RespawnCrates();            // 報酬の箱をプレイヤーの周りへ並べ直す（開始時・地形の作り直し・パネル）
@@ -440,7 +444,7 @@ private:
     void ClearRuinsFoes();                     // 鎖の実体を消す（Shutdown・場を消す時）
     // ---- 面の固定エリート（CollisionTestSceneElites.cpp）----
     EliteAttacks m_StageElites;
-    std::vector<SwarmSystem::WarnCircle> m_WarnCircles;        // Boss とエリートの地面の予告（まとめて SetWarnCircles）
+    std::vector<Swarm::WarnCircle> m_WarnCircles;      // Boss とエリートの地面の予告（まとめて SetWarnCircles）
     std::vector<std::pair<Entity, uint32_t>> m_EliteChestFx;   // 金色の宝箱と光の粒のエフェクト
     uint32_t m_EliteHits = 0;                                  // 自動テスト用（技が当たった累計）
     void InitElites();                                         // 面の個体・皮と飾り（InitBossFx から）
@@ -449,7 +453,7 @@ private:
     SpellLab                m_SpellLab;            // 魔法を自由に組み合わせて試す実験場
 
     // --- GPU 側 gameplay（雑魚・投射物・オーブ）---
-    SwarmSystem m_Swarm;
+    std::unique_ptr<SwarmSystem> m_Swarm;   // GPU の群れ（雑魚・弾・範囲・オーブ）。コンストラクタで作る
 
     // --- Particle / VFX / Billboard ---
     GPUParticleSystem           m_ParticleSystem;

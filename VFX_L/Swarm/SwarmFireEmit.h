@@ -1,8 +1,8 @@
 // ============================================================
 // SwarmFireEmit.h
 // 地面の状態テクスチャから粒子を出すための入力（燃えている草・砂漠の陽炎・舞う砂）。
-// GrassFireField / SandField が毎フレーム埋め、シーンが SwarmSystem::SetGrassFire / SetSandHaze / SetSandDust で渡す。
-// 発射そのものは SwarmSystem（Swarm/SwarmSystemFire.cpp）が弾・範囲の発射の直後に回す：
+// GrassFireField / SandField が毎フレーム埋め、シーンが SwarmSystem::GroundEmit() の SetGrassFire / SetSandHaze / SetSandDust で渡す。
+// 発射そのものは SwarmGroundEmit が弾・範囲の発射の直後に回す：
 // 空きの予約（emitBudget）を同じフレームで共有するため
 // ============================================================
 #pragma once

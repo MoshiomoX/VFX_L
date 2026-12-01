@@ -7,6 +7,8 @@
 //   Boss 毎の技の合図は CollisionTestSceneBossSignals.cpp、狂暴・撃破の演出は CollisionTestSceneBossDrama.cpp
 // ============================================================
 #include "Scene/CollisionTestScene.h"
+#include "Swarm/SwarmSystem.h"
+#include "Swarm/SwarmWindSources.h"
 #include "Audio/AudioSystem.h"
 #include "Component/RigidbodyComponent.h"
 #include "Core/Application.h"
@@ -83,8 +85,8 @@ void CollisionTestScene::InitBossFx(BossType type, bool ignoreEnv)
     // 骸の王は門ではなく真ん中に湧いて動かない（登場の歩きも無し = 闇から這い出てその場で吠える）
     m_Stage.bossAtCenter = (t == BossType::BoneKing);
     m_BossIntro.walkSpeed = (t == BossType::BoneKing) ? 0.0f : 3.0f;
-    BossLooks::Apply(t, Application::Get().GetGraphics().GetDevice(), m_Swarm);   // 皮と飾り
-    EnemyLooks::ApplyRuins(Application::Get().GetGraphics().GetDevice(), m_Swarm);   // 遺跡の敵の皮と飾り
+    BossLooks::Apply(t, Application::Get().GetGraphics().GetDevice(), *m_Swarm);   // 皮と飾り
+    EnemyLooks::ApplyRuins(Application::Get().GetGraphics().GetDevice(), *m_Swarm);   // 遺跡の敵の皮と飾り
     SetupSandSpikes(m_SandSpikes);
     m_SandSpikes.Clear();
     m_BossDelayedVfx.clear();
@@ -132,7 +134,7 @@ void CollisionTestScene::UpdateBossAttacks(float dt, const Vector3& player)
     m_BossAttacks.Update(in, m_Grid, out);
 
     // ---- GPU の Boss へ：突進は一直線に走る、溜め（衝撃波・突進）の間はその場で止まる ----
-    auto& bomber = m_Swarm.GetKindParams();
+    auto& bomber = m_Swarm->GetKindParams();
     bomber.bossChargeOn = out.chargeOn ? 1.0f : 0.0f;
     bomber.bossChargeDirX = out.chargeDir.x;
     bomber.bossChargeDirZ = out.chargeDir.y;
@@ -190,11 +192,11 @@ void CollisionTestScene::UpdateBossAttacks(float dt, const Vector3& player)
     // ---- 召喚：輪から雑魚・自爆兵（今の難度の HP・速さ）。同時上限（spawnCap）がいっぱいなら出ない。土煙は死んだ時の砕けと同じ物 ----
     for (const BossAttacks::Output::Summon& s : out.summons)
     {
-        if ((int)m_Swarm.GetCounters().aliveEnemies >= m_Mobs.Director().spawnCap) break;
+        if ((int)m_Swarm->GetCounters().aliveEnemies >= m_Mobs.Director().spawnCap) break;
         const uint32_t kind = s.kind;   // Boss 毎（草原 = 雑魚・自爆兵、砂漠 = トゲ玉・砂潜り）
         float hp = 1.0f, speed = 1.0f;
         m_Mobs.KindStats(kind, hp, speed);
-        m_Swarm.SpawnEnemy(s.pos, hp, speed, kind);
+        m_Swarm->SpawnEnemy(s.pos, hp, speed, kind);
         m_AreaVFX.Play(VFXDatabase::GetFile(VFXId::MobDeath), s.pos, 1.0f, false, m_VFXContext);
     }
     if (!out.summons.empty()) AudioSystem::Get().PlayBurst("boss_slam", (uint32_t)out.summons.size());
@@ -277,8 +279,8 @@ void CollisionTestScene::UpdateBossAttacks(float dt, const Vector3& player)
     m_WarnCircles.clear();
     for (const BossAttacks::Visual& v : m_BossAttacks.Visuals())
     {
-        if ((int)m_WarnCircles.size() >= SwarmSystem::kMaxWarnCircles) break;
-        SwarmSystem::WarnCircle c;
+        if ((int)m_WarnCircles.size() >= Swarm::kMaxWarnCircles) break;
+        Swarm::WarnCircle c;
         c.center = v.center;
         c.radius = v.radius;
         c.progress = v.progress;
@@ -332,7 +334,7 @@ void CollisionTestScene::UpdateBossSandFx(float dt, const BossAttacks::Input& in
         w.updraft = 0.6f;
         w.inflow = 0.4f;
         w.fade = 1.0f;
-        m_Swarm.AddFrameWindSource(w);
+        m_Swarm->Wind().AddFrameSource(w);
     }
 
     // ---- 大サソリの毒：地面に居る間の走りが遅い（PlayerStateComponent::groundSlow は毎フレーム 1 に戻るので
@@ -381,7 +383,7 @@ void CollisionTestScene::UpdateBossSandFx(float dt, const BossAttacks::Input& in
         w.updraft = 0.8f;
         w.inflow = 2.5f;
         w.fade = sand.strength;
-        m_Swarm.AddFrameWindSource(w);
+        m_Swarm->Wind().AddFrameSource(w);
     }
     if (out.quicksandStarted)
     {

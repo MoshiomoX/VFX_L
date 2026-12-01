@@ -35,6 +35,7 @@ protected:
     int  level = 18;         // HUD に出すレベル
     int  gold = 260;
     float expFill = 0.55f;   // 経験のバー（0..1、これ以上は溜めない = レベルアップの画面を出さない）
+    bool keepLevel = true;   // false = レベルと経験はゲームのまま（レベルアップを映すカット）
 
     // ---- 道具 ----
     float Now() const { return m_T; }

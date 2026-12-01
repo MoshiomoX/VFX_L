@@ -1,4 +1,4 @@
-// ============================================================
+﻿// ============================================================
 // GrassShreds.cpp
 // ============================================================
 #include "World/GrassShreds.h"
@@ -83,14 +83,14 @@ void GrassShreds::Clear(AreaVFXPlayer& vfx)
 
 void GrassShreds::DrawImGui()
 {
-    if (!ImGui::CollapsingHeader("Grass Shreds (wind sources)")) return;
+    if (!ImGui::CollapsingHeader("ちぎれ草 (風源)")) return;
     auto& s = m_Settings;
-    ImGui::Checkbox("Enabled##gshred", &s.enabled);
+    ImGui::Checkbox("有効##gshred", &s.enabled);
     ImGui::SameLine();
-    ImGui::Text("emitters %d", ActiveCount());
-    ImGui::DragFloatRange2("Wind min / full##gshred", &s.minWind, &s.fullWind, 0.1f, 0.0f, 40.0f, "%.1f m/s");
-    ImGui::DragFloat("Ref Radius##gshred", &s.refRadius, 0.1f, 0.5f, 20.0f, "%.1f m");
-    ImGui::DragFloat("Match Distance##gshred", &s.matchDistance, 0.1f, 0.1f, 10.0f, "%.1f m");
-    ImGui::DragFloat("Linger##gshred", &s.lingerTime, 0.01f, 0.0f, 2.0f, "%.2f s");
-    ImGui::TextDisabled("looks: VFXData/GrassShred.json (tinted per stage, swirled by the wind sources)");
+    ImGui::Text("放出元 %d", ActiveCount());
+    ImGui::DragFloatRange2("風速 最小 / 最大##gshred", &s.minWind, &s.fullWind, 0.1f, 0.0f, 40.0f, "%.1f m/s");
+    ImGui::DragFloat("基準の半径##gshred", &s.refRadius, 0.1f, 0.5f, 20.0f, "%.1f m");
+    ImGui::DragFloat("同じ風源とみなす距離##gshred", &s.matchDistance, 0.1f, 0.1f, 10.0f, "%.1f m");
+    ImGui::DragFloat("消えるまでの余韻##gshred", &s.lingerTime, 0.01f, 0.0f, 2.0f, "%.2f s");
+    ImGui::TextDisabled("見た目: VFXData/GrassShred.json (ステージごとに色を変え、風源で渦を巻く)");
 }

@@ -14,7 +14,6 @@
 // ============================================================
 #pragma once
 #include "ECS/Entity.h"
-#include "ResourcePaths.h"
 #include <SimpleMath.h>
 #include <vector>
 
@@ -25,6 +24,10 @@ namespace PlayerFactory
 {
     using DirectX::SimpleMath::Vector3;
     using DirectX::SimpleMath::Vector4;
+
+    // ============================================================
+    // 既定の骨付きモデル（Res::Mdl::Shadowkin）。本体は .cpp
+    const char* DefaultSkinnedModel();
 
     // ============================================================
     // 組み立て時の設定
@@ -58,7 +61,7 @@ namespace PlayerFactory
         //   ResourcePaths.h の kExtraAnims）。cm の FBX なので 0.01、正面がレンジャーの逆なので 180。
         // レンジャー（Quaternius）にするなら skinnedModel = Res::Mdl::Quaternius_Ranger、
         //   modelScale = 1、modelYawOffsetDeg = 0（戦闘は VFXL_PLAYER=ranger でも戻る）。
-        const char* skinnedModel = Res::Mdl::Shadowkin;
+        const char* skinnedModel = DefaultSkinnedModel();
         float modelScale = 0.01f;           // FBX が cm（エンジンは単位を掛けない）→ 身長 1.8m ≒ カプセルの高さ
         float modelYawOffsetDeg = 180.0f;   // -Z が正面
         // 隠す部品（ノード名）。レンジャーは手持ち品が無い
