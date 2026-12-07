@@ -4,6 +4,15 @@
 // これ以上不透明（開始 alpha x 1.3）なトゥーンの煙を不透明として扱う
 static const float SOLID_TOON_OPACITY = 0.85;
 
+// カメラのすぐ前の粒子は薄くする（地面すれすれのカメラで砂粒や煙が画面いっぱいに広がらないように）。
+// NEAR_FADE_START m より近いと描かず、NEAR_FADE_END m で元の濃さ
+static const float NEAR_FADE_START = 0.4;
+static const float NEAR_FADE_END = 1.6;
+
+// 流線の長さの上限：ワールドで STREAK_MAX_LEN m、かつカメラからの距離 x STREAK_LEN_PER_DIST
+static const float STREAK_MAX_LEN = 1.2;
+static const float STREAK_LEN_PER_DIST = 0.12;
+
 StructuredBuffer<GPUParticle> particles : register(t0);
 StructuredBuffer<uint> aliveList : register(t1);
 
@@ -62,6 +71,18 @@ VSOutput main(uint vertexID : SV_VertexID, uint instanceID : SV_InstanceID)
     float startA = max(p.startColor.a, 1e-3);
     output.toonFade = float2(saturate(p.color.a / startA), saturate(startA * 1.3));
 
+    // カメラに近いほど薄く（トゥーンは不透明度、加算のトゥーンは形を削る）
+    float camDist = distance(g_CameraPosition, p.position);
+    float nearK = saturate((camDist - NEAR_FADE_START) / (NEAR_FADE_END - NEAR_FADE_START));
+    if (nearK <= 0.0)
+    {
+        output.position = float4(0, 0, -1, 1);
+        return output;
+    }
+    output.toonFade.y *= nearK;
+    if (output.alphaBlend == 0u)
+        output.toonFade.x *= nearK;
+
     // パスの振り分け（g_Pass 参照）：このパスで扱わないパーティクルは面積 0 の三角形にする
     bool solid = (((uint) p.renderMode) & PARTICLE_TOON) != 0u && output.alphaBlend != 0u
               && output.toonFade.y >= SOLID_TOON_OPACITY;
@@ -79,7 +100,7 @@ VSOutput main(uint vertexID : SV_VertexID, uint instanceID : SV_InstanceID)
         // ものはない）。見える煙は色のパス用に薄い colour.a を持つので、屈折には代わりに
         // 寿命のフェード（colour.a / start a）を使い、強さを保つ
         float fadeNow = distortOnly ? p.color.a : output.toonFade.x;
-        output.color.a = fadeNow * (float) distortLevel / 3.0;
+        output.color.a = fadeNow * nearK * (float) distortLevel / 3.0;
     }
     else if ((g_Pass > 0.5 && g_Pass < 1.5 && !solid) || (g_Pass > 1.5 && solid) || distortOnly)
     {
@@ -105,7 +126,8 @@ VSOutput main(uint vertexID : SV_VertexID, uint instanceID : SV_InstanceID)
         float al = length(axis);
         axis = (al > 1e-3) ? axis / al : camUp;
         float3 side = normalize(cross(toCam, axis));
-        float halfLen = max(p.size * 0.5, sp * ParticleStretch(p.renderMode) * 0.5);
+        float len = min(sp * ParticleStretch(p.renderMode), min(STREAK_MAX_LEN, camDist * STREAK_LEN_PER_DIST));
+        float halfLen = max(p.size * 0.5, len * 0.5);
         worldPos = p.position + axis * (corner.y * halfLen) + side * (corner.x * p.size * 0.5);
     }
     else
@@ -125,7 +147,7 @@ VSOutput main(uint vertexID : SV_VertexID, uint instanceID : SV_InstanceID)
     float4 viewPos = mul(float4(worldPos, 1.0), g_View);
     output.position = mul(viewPos, g_Projection);
     output.worldPos = worldPos;
-    output.color = distortPass ? float4(p.color.rgb, output.color.a) : p.color;
+    output.color = distortPass ? float4(p.color.rgb, output.color.a) : float4(p.color.rgb, p.color.a * nearK);
 
     return output;
 }

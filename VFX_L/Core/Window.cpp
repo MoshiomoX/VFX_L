@@ -130,7 +130,14 @@ bool Window::Create(int width, int height, const wchar_t* title)
         << " -> client " << m_Width << "x" << m_Height
         << " (dpi " << dpi << ")" << std::endl;
 
-    ShowWindow(m_hWnd, SW_SHOW);
+    // VFXL_BACKGROUND（自動テスト用）：前に出さず、フォーカスも取らずに一番後ろへ置く
+    if (GetEnvironmentVariableA("VFXL_BACKGROUND", nullptr, 0) > 0)
+    {
+        ShowWindow(m_hWnd, SW_SHOWNOACTIVATE);
+        SetWindowPos(m_hWnd, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+    }
+    else
+        ShowWindow(m_hWnd, SW_SHOW);
     return true;
 }
 

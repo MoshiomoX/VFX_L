@@ -3,7 +3,7 @@
 // 局所の風源の表を毎フレーム作り直す（SwarmWindSourceCS）。
 // 表と枠取りの数を 0 に戻してから、CPU の風源を上げ、生きている砂旋 1 本 = 1 つ、引き寄せの範囲（渦）1 つ = 1 つを書く。
 // 読む側（GrassVS / DebrisUpdateCS / ParticleUpdateCS）は radius 0 の枠を飛ばす。
-// 出来た表は StagingRing で 3 枚輪転して CPU へ写す（待たない。読めなければ前の値のまま）
+// 出来た表は StagingRing で CPU へ写す（待たない。読めなければ前の値のまま）
 // ============================================================
 #include "Swarm/SwarmWindSources.h"
 #include "Swarm/SwarmCoreTypes.h"

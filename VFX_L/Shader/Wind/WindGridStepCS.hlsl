@@ -64,6 +64,8 @@ void main(uint3 id : SV_DispatchThreadID)
 {
     if (any(id >= (uint3)g_Dims))
         return;
+    //---- 世界の位置 ----
+    //マス化
     float3 wpos = g_Origin + ((float3)id + 0.5) * g_Cell;
 
     // ---- 1. 移流（自分の速さで後ろへ辿る）----

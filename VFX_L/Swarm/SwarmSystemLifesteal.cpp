@@ -2,7 +2,7 @@
 // SwarmSystemLifesteal.cpp
 // 吸血のルーンの GPU → CPU：吸血の印が付いた敵（最後に当てたのが吸血の弾 / 範囲）が失った HP の累計。
 //   ・SwarmDamageTextCS が毎フレーム、印の付いた敵の HP の減りを 16B の raw buffer の先頭へ InterlockedAdd（永久に累積）
-//   ・誘発の環と同じく 3 枚の staging を輪転してリードバック、CPU は前回の値との差分を取る（SwarmReadback）
+//   ・誘発の環と同じく StagingRing でリードバック、CPU は前回の値との差分を取る（SwarmReadback）
 //   ・回復の量（割合・1 秒あたりの上限）は CPU（Player/LifestealHeal）
 // ============================================================
 #include "Swarm/SwarmSystem.h"

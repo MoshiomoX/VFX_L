@@ -110,6 +110,6 @@ void SwarmBeamTargets::Dispatch(ID3D11DeviceContext* ctx, Swarm::FrameCB& frame,
 
 void SwarmBeamTargets::ReadBack(ID3D11DeviceContext* ctx)
 {
-    // 読んだ 1 枚は未写しに戻す（同じ答えを 2 度読まない。光線が止まった後に古い物が残らない）
-    m_Staging.TryRead(ctx, [&](const void* data, bool) { memcpy(m_Targets, data, sizeof(m_Targets)); }, true);
+    // 同じ写しは 2 度読まない（光線が止まった後に古い物が残らない）
+    m_Staging.TryRead(ctx, [&](const void* data, bool) { memcpy(m_Targets, data, sizeof(m_Targets)); });
 }

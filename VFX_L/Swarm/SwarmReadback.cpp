@@ -153,14 +153,23 @@ void SwarmReadback::ReadDamageTexts()
 
 void SwarmReadback::ReadBossInfo()
 {
-    m_BossStaging.TryRead(m_Context, [&](const void* data, bool) { memcpy(&m_BossInfo, data, sizeof(Swarm::BossInfo)); });
+    // 読み戻しが続けて読めない（GPU が遅れている）時はコンソールに出す。Boss の様子は毎フレーム写すので目安になる
+    constexpr uint32_t kStallLogFrames = 30;
+    const uint32_t missed = m_BossStaging.MissRun();
+    if (m_BossStaging.TryRead(m_Context, [&](const void* data, bool) { memcpy(&m_BossInfo, data, sizeof(Swarm::BossInfo)); }))
+    {
+        if (missed >= kStallLogFrames)
+            std::cout << "[Swarm] readback resumed after " << missed << " frames" << std::endl;
+    }
+    else if (m_BossStaging.MissRun() == kStallLogFrames)
+        std::cout << "[Swarm] readback stalled (" << kStallLogFrames << " frames)" << std::endl;
 }
 
 void SwarmReadback::ReadEliteInfo()
 {
-    // 読んだ 1 枚は未写しに戻す（同じ物を 2 回読まない。新しい値かどうかを通し番号で見せる）
+    // 新しい写しが読めた時だけ通し番号を進める
     const bool read = m_EliteStaging.TryRead(m_Context,
-        [&](const void* data, bool) { memcpy(&m_EliteInfo, data, sizeof(Swarm::EliteInfoBlock)); }, true);
+        [&](const void* data, bool) { memcpy(&m_EliteInfo, data, sizeof(Swarm::EliteInfoBlock)); });
     if (!read) return;
     m_EliteInfo.count = (std::min)(m_EliteInfo.count, Swarm::kMaxEliteInfo);
     ++m_EliteInfoSerial;

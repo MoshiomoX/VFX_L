@@ -3,7 +3,7 @@
 # 就職作品として渡すフォルダを作る（ゲーム本体 + ソース）。ビルドもゲームの起動もしない。
 #   <Out>\Game   : Demo ビルドの exe・DLL・Shader\*.cso と、Assets の実体（x64\Demo\Assets はジャンクションなので元から写す）
 #   <Out>\Project: slnx（VS 2026 で開く）・vcxproj・ソース・シェーダー・ThirdParty・ビルドに要る Tools と、Game と同じ Assets
-# 入れない物：内部メモ（CLAUDE.md・docs など）、個人の設定 / 進行、試しの地図、ビルドの中間物、.git / .vs
+# 入れない物：内部メモ（ルートの .md・docs）、個人の設定 / 進行、試しの地図、ビルドの中間物、.git / .vs
 #
 # 使い方:
 #   一覧だけ（既定。何も写さない）:

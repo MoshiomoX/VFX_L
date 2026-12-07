@@ -1,6 +1,6 @@
 // ============================================================
 // SwarmReadback.h
-// GPU → CPU の読み戻し（counter 以外）。どれも StagingRing で 3 枚を輪転し、待たずに 2〜3 フレーム遅れで読む。
+// GPU → CPU の読み戻し（counter 以外）。どれも StagingRing で待たずに読む（数フレーム遅れ）。
 //   ・出来事の環：誘発（タグ付きの弾が消えた場所）・敵の出来事（分裂・詠唱など）・ダメージの数字
 //   ・様子：Boss・面の固定エリート・優先度なしの一番近い敵
 //   ・累計の差分：プレイヤーが受けた打撃の向き・生まれた範囲の数・吸血で回復する量
@@ -63,6 +63,10 @@ public:
     void ConsumeDamageTexts(std::vector<Swarm::DamageText>& out);
     // Boss の数・HP・位置
     const Swarm::BossInfo& GetBossInfo() const { return m_BossInfo; }
+    // Boss の様子の写しの通し番号。BossCopies = これまでに写した数、BossInfoSerial = 今の GetBossInfo が何番目の写しか。
+    // 湧かせた時の BossCopies より大きい BossInfoSerial なら、湧かせた後の GPU の様子
+    uint32_t BossCopies() const { return m_BossStaging.Copies(); }
+    uint32_t BossInfoSerial() const { return m_BossStaging.LastReadSerial(); }
     // 面の固定エリートの槽・種類・HP・位置。serial は新しく読めた度に増える
     const Swarm::EliteInfoBlock& GetEliteInfo() const { return m_EliteInfo; }
     uint32_t GetEliteInfoSerial() const { return m_EliteInfoSerial; }

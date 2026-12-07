@@ -5,7 +5,7 @@
 //   近距離の範囲魔法のために、同じ競争を優先度なしの距離でもう 1 本やる：
 //   ・SwarmEnemyMoveCS（u4）が key = 距離 | スロットを 32B の raw buffer（Swarm::NearestTarget）の key へ InterlockedMin
 //   ・SwarmAimResolveCS（u1）が key から位置と距離を書き、key を空に戻す（次の固定ステップ用）
-//   ・3 枚の staging を輪転してリードバック（2〜3 フレーム遅れ。SwarmReadback::GetNearestEnemy）
+//   ・StagingRing でリードバック（数フレーム遅れ。SwarmReadback::GetNearestEnemy）
 //   SwarmCounters は 64B で満杯（既定で変えない構造体）なので別の buffer にした
 // ============================================================
 #include "Swarm/SwarmSystem.h"

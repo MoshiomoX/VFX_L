@@ -84,6 +84,7 @@ bool StageDirector::SpawnElite(const GridWorld& grid, const Vector3& player, flo
 
 bool StageDirector::SpawnBoss(const GridWorld& grid, const Vector3& player, SwarmSystem& swarm)
 {
+    m_SpawnCopy = swarm.Readback().BossCopies();
     const float centerAboveFeet = swarm.GetAIParams().centerAboveFeet;
     for (int attempt = 0; attempt < 24; ++attempt)
     {
@@ -206,13 +207,18 @@ void StageDirector::Update(const GridWorld& grid, const Vector3& player, float r
                 m_BossWait = 0.0f;
             }
         }
+        else if (swarm.Readback().BossInfoSerial() <= m_SpawnCopy)
+        {
+            // まだ湧かせる前の写ししか読めていない（GPU が遅れている）: 居ないとは決めずに待つ
+        }
         else if (info.alive > 0)
         {
             m_Boss = BossState::Alive;
         }
         else if ((m_BossWait += dt) > 3.0f)
         {
-            // 3 秒経っても現れない（湧く枠が無い等）: もう一度
+            // 湧かせた後の様子で 3 秒経っても現れない（湧く枠が無い等）: もう一度
+            std::cout << "[Stage] boss retry (not in readback for 3 s)" << std::endl;
             SpawnBoss(grid, m_SummonPos, swarm);
             m_BossWait = 0.0f;
         }
@@ -272,6 +278,7 @@ bool StageDirector::SpawnBossAt(const GridWorld& grid, const Vector3& pos, Swarm
     int gx = 0, gz = 0;
     grid.WorldToCell(pos, gx, gz);
     if (!grid.IsWalkable(gx, gz)) return SpawnBoss(grid, pos, swarm);
+    m_SpawnCopy = swarm.Readback().BossCopies();
     swarm.SpawnEnemy({ pos.x, grid.SampleHeight(pos.x, pos.z) + swarm.GetAIParams().centerAboveFeet, pos.z }, m_BossSpawnHp,
         (m_BossSpeedOverride >= 0.0f) ? m_BossSpeedOverride : bossSpeed, Swarm::kEnemyKindBoss);
     return true;

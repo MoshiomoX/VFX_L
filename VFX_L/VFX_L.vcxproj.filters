@@ -229,6 +229,9 @@
     <ClCompile Include="Debug\AutoTest\AutoTestFlyHit.cpp">
       <Filter>Debug\AutoTest</Filter>
     </ClCompile>
+    <ClCompile Include="Debug\AutoTest\AutoTestBossGate.cpp">
+      <Filter>Debug\AutoTest</Filter>
+    </ClCompile>
     <ClCompile Include="Debug\AutoTest\AutoTestFireIce.cpp">
       <Filter>Debug\AutoTest</Filter>
     </ClCompile>

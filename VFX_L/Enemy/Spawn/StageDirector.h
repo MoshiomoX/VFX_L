@@ -197,6 +197,7 @@ private:
     BossState m_Boss = BossState::None;
     float  m_BossSpawnHp = 0.0f;  // 呼んだ時に決めた HP（出直しても同じ）
     float  m_BossWait = 0.0f;     // 呼んでからリードバックに現れるまでの秒（長すぎたら湧かせ直す）
+    uint32_t m_SpawnCopy = 0;     // 湧かせた時の BossInfo の写しの数。これより新しい写しだけで「現れない」を判定する
     float  m_BossHpRatio = 0.0f;
     DirectX::SimpleMath::Vector3 m_BossPos;
     DirectX::SimpleMath::Vector3 m_SummonPos;   // 呼んだ時のプレイヤーの位置（湧かせ直す時に使う）

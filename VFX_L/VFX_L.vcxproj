@@ -249,6 +249,7 @@ zlibstaticd.lib;$(CoreLibraryDependencies);%(AdditionalDependencies)</Additional
     <ClCompile Include="Debug\AutoTest\AutoTestMiasma.cpp" />
     <ClCompile Include="Debug\AutoTest\AutoTestPlayerDeath.cpp" />
     <ClCompile Include="Debug\AutoTest\AutoTestFlyHit.cpp" />
+    <ClCompile Include="Debug\AutoTest\AutoTestBossGate.cpp" />
     <ClCompile Include="Debug\AutoTest\AutoTestFireIce.cpp" />
     <ClCompile Include="Debug\AutoTest\AutoTestStress.cpp" />
     <ClCompile Include="Debug\AutoTest\AutoTestGold.cpp" />

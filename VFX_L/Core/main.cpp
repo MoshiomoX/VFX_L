@@ -25,6 +25,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int)
     FILE* fp;
     freopen_s(&fp, "CONOUT$", "w", stdout);
     freopen_s(&fp, "CONIN$", "r", stdin);
+    if (GetEnvironmentVariableA("VFXL_BACKGROUND", nullptr, 0) > 0)
+        ShowWindow(GetConsoleWindow(), SW_SHOWMINNOACTIVE);   // 自動テスト用：コンソールも前に出さない
 #endif
 
     std::cout << "=== VFX Engine ===" << std::endl;

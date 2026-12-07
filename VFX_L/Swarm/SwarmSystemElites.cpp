@@ -2,7 +2,7 @@
 // SwarmSystemElites.cpp
 // 面の固定エリート（各面 2 体、どれも「予告を避ける」型）の GPU 側の準備。
 //   ・生きている一覧：SwarmEnemyKindList2CS の u5 / u6（CompactCS は mobList に入れない）
-//   ・様子のリードバック：同じ CS の u7 に EliteInfoBlock（数 + 槽・種類・HP・位置）。Boss の BossInfo と同じく 3 枚の staging を輪転
+//   ・様子のリードバック：同じ CS の u7 に EliteInfoBlock（数 + 槽・種類・HP・位置）。Boss の BossInfo と同じく StagingRing で読む
 //   ・砕け中の一覧：SwarmCorpseList3CS（SwarmCorpses）
 // 技・アフィックス・予告・当たりは CPU（Enemy/EliteAttacks）。GPU への指示は KindCB::eliteCmd / eliteMove
 // ============================================================

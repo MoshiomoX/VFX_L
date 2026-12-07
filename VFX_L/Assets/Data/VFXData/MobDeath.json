@@ -7,7 +7,7 @@
                 "boxExtents": [1.0, 1.0, 1.0], "direction": [0.0, 1.0, 0.0], "dragCoeff": 3.0,
                 "emitRate": 160.0, "emitType": 1,
                 "endColorMax": [0.70, 0.62, 0.50, 0.0], "endColorMin": [0.64, 0.57, 0.46, 0.0],
-                "gravity": [0.0, 0.6, 0.0], "innerRadius": 0.0, "lifetimeRange": [0.45, 0.7], "maxParticles": 200,
+                "gravity": [0.0, 0.6, 0.0], "innerRadius": 0.0, "lifetimeRange": [0.45, 1.0], "maxParticles": 200,
                 "position": [0.0, -0.7, 0.0], "radius": 0.35, "renderMode": 0, "rotationRange": [0.0, 6.28],
                 "sizeRange": [0.35, 0.5, 0.8, 1.1], "speedRange": [1.0, 2.2], "spreadAngle": 0.0,
                 "startColorMax": [0.78, 0.70, 0.56, 0.55], "startColorMin": [0.70, 0.63, 0.50, 0.5]

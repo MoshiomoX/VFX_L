@@ -31,5 +31,6 @@ void main(uint3 id : SV_DispatchThreadID)
     float3 sum = At(c + int3(1, 0, 0), self) + At(c - int3(1, 0, 0), self)
                + At(c + int3(0, 1, 0), self) + At(c - int3(0, 1, 0), self)
                + At(c + int3(0, 0, 1), self) + At(c - int3(0, 0, 1), self);
+    // 6 マスの平均へ g_Diffuse だけ寄せる（= ぼかす）
     g_Out[id] = float4(lerp(self, sum / 6.0, g_Diffuse), 0.0);
 }

@@ -49,7 +49,7 @@ namespace Swarm
 }
 
 // ============================================================
-// GPU の計数器。CS が RWByteAddressBuffer に手で書き、CPU が StagingRing で 3 枚輪転してリードバックする。
+// GPU の計数器。CS が RWByteAddressBuffer に手で書き、CPU が StagingRing で待たずにリードバックする。
 // killCount / playerDamage / expTotal は GPU 上で永久に累積し、CPU は前回値との差分を取る
 // ============================================================
 struct SwarmCounters

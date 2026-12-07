@@ -685,7 +685,7 @@ private:
     DirectX::SimpleMath::Vector4   m_PartPivots[8] = {};   // 部品の付け根（焼いた姿勢のノードの原点。BuildEnemyPartAnim）
 
     // ================================================================
-    // 読み戻し（GPU → CPU。どれも StagingRing で 3 枚を輪転し、待たずに 2〜3 フレーム遅れで読む）
+    // 読み戻し（GPU → CPU。どれも StagingRing で待たずに読む（数フレーム遅れ））
     // ================================================================
     // --- counter（CS が InterlockedAdd で書き、CPU がリードバック）---
     Microsoft::WRL::ComPtr<ID3D11Buffer> m_CounterBuffer;
@@ -700,15 +700,15 @@ private:
     float    m_PendingExp = 0.0f;
     std::unique_ptr<SwarmReadback> m_Readback;   // counter 以外の staging と、読んだ結果の取り出し待ち
 
-    // 誘発の環（ProjEndCS が書く）→ staging 3 枚でリードバック。総数は GPU 上で永久に累積、CPU は読んだ所まで覚える
+    // 誘発の環（ProjEndCS が書く）→ StagingRing でリードバック。総数は GPU 上で永久に累積、CPU は読んだ所まで覚える
     Microsoft::WRL::ComPtr<ID3D11Buffer>              m_TriggerBuffer;
     Microsoft::WRL::ComPtr<ID3D11UnorderedAccessView> m_TriggerUAV;
 
-    // 敵の出来事の環（EnemyAICS・CorpseTrackCS が書く）→ 誘発の環と同じく staging 3 枚でリードバック
+    // 敵の出来事の環（EnemyAICS・CorpseTrackCS が書く）→ 誘発の環と同じく StagingRing でリードバック
     Microsoft::WRL::ComPtr<ID3D11Buffer>              m_EnemyEventBuffer;
     Microsoft::WRL::ComPtr<ID3D11UnorderedAccessView> m_EnemyEventUAV;
 
-    // ダメージの数字の環（SwarmDamageTextCS が書く）→ 同じく staging 3 枚でリードバック
+    // ダメージの数字の環（SwarmDamageTextCS が書く）→ 同じく StagingRing でリードバック
     std::shared_ptr<ComputeShader> m_DamageTextCS;
     Microsoft::WRL::ComPtr<ID3D11Buffer>              m_EnemyPrevHpBuffer;     // 槽毎に前フレームの hp（死んだ槽は 0。RecycleCS が上書きした槽は新しい hp + 印 SWARM_PREVHP_RECYCLED）
     Microsoft::WRL::ComPtr<ID3D11UnorderedAccessView> m_EnemyPrevHpUAV;
@@ -722,7 +722,7 @@ private:
     static_assert(sizeof(DamageTextCB) == 16, "DamageTextCB: SwarmDamageTextCS の SwarmDamageTextCB と不一致");
     void DispatchDamageText(float dt);   // Flush の砕け散りの後
 
-    // --- Boss の様子（CompactCS が書く 32B → staging 3 枚でリードバック。counter と同じ流儀で待たない）---
+    // --- Boss の様子（CompactCS が書く 32B → StagingRing でリードバック。counter と同じ流儀で待たない）---
     Microsoft::WRL::ComPtr<ID3D11Buffer>              m_BossInfoBuffer;
     Microsoft::WRL::ComPtr<ID3D11UnorderedAccessView> m_BossInfoUAV;
 
@@ -732,7 +732,7 @@ private:
     bool LoadEliteAssets(ID3D11Device* device);
     void ClearEliteInfo();
 
-    // --- プレイヤーが受けた打撃の向き（ContactCS u6 が永久に累積する 48B = Swarm::PlayerHitInfo → staging 3 枚、CPU は差分）---
+    // --- プレイヤーが受けた打撃の向き（ContactCS u6 が永久に累積する 48B = Swarm::PlayerHitInfo → StagingRing、CPU は差分）---
     Microsoft::WRL::ComPtr<ID3D11Buffer>              m_PlayerHitBuffer;
     Microsoft::WRL::ComPtr<ID3D11UnorderedAccessView> m_PlayerHitUAV;
 
